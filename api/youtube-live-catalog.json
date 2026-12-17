@@ -1,9 +1,30 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
-  "syncedAt": "2026-12-17T13:57:53.157Z",
-  "latestVideoEmbedUrl": "https://www.youtube.com/embed/3J1RXqF_WAg",
-  "latestVideoTitle": "اسلام کا تسور اے ایجتمییت: ملکی ہلات کے تنزر میں",
+  "syncedAt": "2026-12-17T18:53:07.063Z",
+  "latestVideoEmbedUrl": "https://www.youtube.com/embed/Fd4cyQQ3l1I",
+  "latestVideoTitle": "لوے — شرح کتاب التوحید",
   "latestVideos": [
+    {
+      "id": "yt-auto-vid-Fd4cyQQ3l1I",
+      "title": "لوے — شرح کتاب التوحید",
+      "romanTitle": "Live | Dars 131 | Sharh Kitab ut Tawheed | Shaikh Inayatullah Madani | Masjid Darul Huda Saki Naka",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "Fd4cyQQ3l1I",
+      "playlistId": "",
+      "duration": "38:00",
+      "date": "2026-12-17",
+      "publishedAt": "2026-12-17T14:41:13+00:00",
+      "urduDate": "۱۷ دسمبر ۲۰۲۶ء",
+      "youtubeViews": 509,
+      "viewsCount": 509,
+      "likesCount": 41,
+      "episodeNumber": "۱۳۱",
+      "episodeLabel": "درس نمبر ۱۳۱"
+    },
     {
       "id": "yt-auto-vid-3J1RXqF_WAg",
       "title": "اسلام کا تسور اے ایجتمییت: ملکی ہلات کے تنزر میں",
@@ -19,8 +40,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T13:30:06+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 11,
-      "viewsCount": 11,
+      "youtubeViews": 83,
+      "viewsCount": 83,
       "likesCount": 15
     },
     {
@@ -38,8 +59,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T08:00:33+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 88,
-      "viewsCount": 88,
+      "youtubeViews": 148,
+      "viewsCount": 148,
       "likesCount": 15
     },
     {
@@ -78,8 +99,8 @@
       "date": "2026-12-16",
       "publishedAt": "2026-12-16T13:30:21+00:00",
       "urduDate": "۱۶ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 202,
-      "viewsCount": 202,
+      "youtubeViews": 225,
+      "viewsCount": 225,
       "likesCount": 15
     },
     {
@@ -97,8 +118,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-16T08:00:37+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 144,
-      "viewsCount": 144,
+      "youtubeViews": 171,
+      "viewsCount": 171,
       "likesCount": 15,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -117,8 +138,8 @@
       "date": "2026-12-15",
       "publishedAt": "2026-12-15T13:30:35+00:00",
       "urduDate": "۱۵ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 253,
-      "viewsCount": 253,
+      "youtubeViews": 264,
+      "viewsCount": 264,
       "likesCount": 15
     },
     {
@@ -136,8 +157,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-15T08:00:34+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 394,
-      "viewsCount": 394,
+      "youtubeViews": 405,
+      "viewsCount": 405,
       "likesCount": 15
     },
     {
@@ -155,8 +176,8 @@
       "date": "2026-12-14",
       "publishedAt": "2026-12-14T08:56:44+00:00",
       "urduDate": "۱۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 733,
-      "viewsCount": 733,
+      "youtubeViews": 751,
+      "viewsCount": 751,
       "likesCount": 35
     },
     {
@@ -174,8 +195,8 @@
       "date": "2026-11-29",
       "publishedAt": "2026-12-13T13:30:35+00:00",
       "urduDate": "۲۹ نومبر ۲۰۲۶ء",
-      "youtubeViews": 379,
-      "viewsCount": 379,
+      "youtubeViews": 386,
+      "viewsCount": 386,
       "likesCount": 15
     },
     {
@@ -193,8 +214,8 @@
       "date": "2026-11-27",
       "publishedAt": "2026-12-13T06:16:17+00:00",
       "urduDate": "۲۷ نومبر ۲۰۲۶ء",
-      "youtubeViews": 544,
-      "viewsCount": 544,
+      "youtubeViews": 549,
+      "viewsCount": 549,
       "likesCount": 15
     },
     {
@@ -294,8 +315,8 @@
       "date": "2026-11-29",
       "publishedAt": "2026-12-06T08:00:19+00:00",
       "urduDate": "۲۹ نومبر ۲۰۲۶ء",
-      "youtubeViews": 1580,
-      "viewsCount": 1580,
+      "youtubeViews": 1581,
+      "viewsCount": 1581,
       "likesCount": 15
     },
     {
@@ -395,8 +416,8 @@
       "date": "2026-12-02",
       "publishedAt": "2026-12-02T13:30:15+00:00",
       "urduDate": "۲ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 492,
-      "viewsCount": 492,
+      "youtubeViews": 493,
+      "viewsCount": 493,
       "likesCount": 15
     },
     {
@@ -414,8 +435,8 @@
       "date": "2026-12-02",
       "publishedAt": "2026-12-02T08:00:19+00:00",
       "urduDate": "۲ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 383,
-      "viewsCount": 383,
+      "youtubeViews": 384,
+      "viewsCount": 384,
       "likesCount": 15
     },
     {
@@ -1023,29 +1044,6 @@
       "seriesPlaylistTitle": "سلسلہ تفسیرِ قرآن مجید — سورۃ الفاتحہ و تدبرِ قرآن",
       "episodeNumber": "۲",
       "episodeLabel": "درس نمبر ۲"
-    },
-    {
-      "id": "vid-sj-std-77",
-      "title": "اللہ کے بارے میں اللہ کے بعد سب سے زیادہ علم رسولوں کو",
-      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
-      "category": "عقیدہ و منہجِ سلف",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "youtubeId": "Y9rzS9jT5hE",
-      "playlistId": "",
-      "duration": "25:20",
-      "date": "2026-09-12",
-      "publishedAt": "2026-10-05T11:00:39.000Z",
-      "urduDate": "۱۲ ستمبر ۲۰۲۶ء",
-      "romanTitle": "Part 7 | Allah Ke Baare mein Allah Ke Baad Sabse Zyada ilm Rasoolon Ko | Shaikh inayatullah Madani",
-      "youtubeViews": 437,
-      "viewsCount": 437,
-      "likesCount": 187,
-      "seriesPlaylistId": "pl-sj-wasitiyah",
-      "seriesPlaylistTitle": "شرح العقیدۃ الواسطیہ لشیخ الاسلام ابن تیمیہ — اسماء و صفات سیریز",
-      "episodeNumber": "۷",
-      "episodeLabel": "درس نمبر ۷"
     }
   ],
   "latestReels": [
@@ -1064,8 +1062,8 @@
       "publishedAt": "2026-11-10T17:22:20+00:00",
       "urduDate": "۱۰ نومبر ۲۰۲۶ء",
       "romanTitle": "Masjid e Nabvi mein Namaz Ka Sawab | Shaikh inayatullah Madani #masjidnabawi #masjidalharam",
-      "youtubeViews": 2681,
-      "viewsCount": 2681,
+      "youtubeViews": 2682,
+      "viewsCount": 2682,
       "likesCount": 197,
       "seriesPlaylistId": "pl-sj-imam-bukhari-manhaj",
       "seriesPlaylistTitle": "امام بخاری رحمہ اللہ اور ان کے سلفی اساتذہ کا متفقہ عقیدہ و منہج",
@@ -1108,8 +1106,8 @@
       "publishedAt": "2026-10-28T08:55:45+00:00",
       "urduDate": "۲۸ اکتوبر ۲۰۲۶ء",
       "romanTitle": "Apne Ghar Walon Ko Deen Kaise Sikhayein? | Shaikh Abu Zaid Zameer #Shorts #akhirat #abuzaidzameer",
-      "youtubeViews": 4132,
-      "viewsCount": 4132,
+      "youtubeViews": 4133,
+      "viewsCount": 4133,
       "likesCount": 232,
       "seriesPlaylistId": "pl-sj-tazeem-ilm",
       "seriesPlaylistTitle": "تعظیمِ علم اور آدابِ طالبِ علم سیریز (خلاصۃ تعظیم العلم)",
@@ -1152,8 +1150,8 @@
       "publishedAt": "2026-10-18T13:45:00+00:00",
       "urduDate": "۵ اگست ۲۰۲۶ء",
       "romanTitle": "Maal Ke Fitne se Kaise Bachein? | Shaikh inayatullah Madani #Shorts",
-      "youtubeViews": 4480,
-      "viewsCount": 4480,
+      "youtubeViews": 4481,
+      "viewsCount": 4481,
       "likesCount": 570,
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
@@ -1398,8 +1396,8 @@
       "publishedAt": "2026-07-18T17:26:38+00:00",
       "urduDate": "۲۸ جولائی ۲۰۲۶ء",
       "romanTitle": "Dayyus Kaun? | Shaikh Abu Zaid Zameer #shorts #islam #salafi #abuzaidzameer #khawateen",
-      "youtubeViews": 1967,
-      "viewsCount": 1967,
+      "youtubeViews": 1970,
+      "viewsCount": 1970,
       "likesCount": 278,
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
@@ -1420,8 +1418,8 @@
       "publishedAt": "2026-07-15T17:26:48+00:00",
       "urduDate": "۲۰ جولائی ۲۰۲۶ء",
       "romanTitle": "Kya Wafat Ke Baad Miya Biwi Ek Dusre Ko Nahi Dekh Sakte? | Shaikh inayatullah Madani #shorts #islam",
-      "youtubeViews": 2570,
-      "viewsCount": 2570,
+      "youtubeViews": 2572,
+      "viewsCount": 2572,
       "likesCount": 381,
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
