@@ -1,9 +1,51 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
-  "syncedAt": "2026-12-18T14:39:49.241Z",
-  "latestVideoEmbedUrl": "https://www.youtube.com/embed/OE_LoaI9up4",
-  "latestVideoTitle": "ایممت و ختبت و تدریس کے رہنما اوسول — تربیتی اجتماع ۲۰۲۶",
+  "syncedAt": "2026-12-18T19:28:23.960Z",
+  "latestVideoEmbedUrl": "https://www.youtube.com/embed/y898MKRex_c",
+  "latestVideoTitle": "لوے — شرح-اس-سنت",
   "latestVideos": [
+    {
+      "id": "yt-auto-vid-y898MKRex_c",
+      "title": "لوے — شرح-اس-سنت",
+      "romanTitle": "Live | Part 57 | Sharh-us-Sunnah | Shaikh inayatullah Madani | Masjid Hasan Kausa",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "حدیث و علومِ سنت",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "y898MKRex_c",
+      "playlistId": "",
+      "duration": "38:00",
+      "date": "2026-12-18",
+      "publishedAt": "2026-12-18T16:58:20+00:00",
+      "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
+      "youtubeViews": 1,
+      "viewsCount": 1,
+      "likesCount": 15,
+      "episodeNumber": "۵۷",
+      "episodeLabel": "حصہ ۵۷"
+    },
+    {
+      "id": "yt-auto-vid-DTM4zsaK_tg",
+      "title": "لوے — شرح-اس-سنت",
+      "romanTitle": "Live | Part 57 | Sharh-us-Sunnah | Shaikh inayatullah Madani | Masjid Hasan Kausa",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "حدیث و علومِ سنت",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "DTM4zsaK_tg",
+      "playlistId": "",
+      "duration": "38:00",
+      "date": "2026-12-18",
+      "publishedAt": "2026-12-18T14:54:35+00:00",
+      "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
+      "youtubeViews": 954,
+      "viewsCount": 954,
+      "likesCount": 76,
+      "episodeNumber": "۵۷",
+      "episodeLabel": "حصہ ۵۷"
+    },
     {
       "id": "yt-auto-vid-OE_LoaI9up4",
       "title": "ایممت و ختبت و تدریس کے رہنما اوسول — تربیتی اجتماع ۲۰۲۶",
@@ -19,8 +61,8 @@
       "date": "2026-12-18",
       "publishedAt": "2026-12-18T11:30:07+00:00",
       "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 62,
-      "viewsCount": 62,
+      "youtubeViews": 174,
+      "viewsCount": 174,
       "likesCount": 15
     },
     {
@@ -59,8 +101,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T13:30:06+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 132,
-      "viewsCount": 132,
+      "youtubeViews": 138,
+      "viewsCount": 138,
       "likesCount": 15
     },
     {
@@ -78,8 +120,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T08:00:33+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 235,
-      "viewsCount": 235,
+      "youtubeViews": 256,
+      "viewsCount": 256,
       "likesCount": 15
     },
     {
@@ -118,8 +160,8 @@
       "date": "2026-12-16",
       "publishedAt": "2026-12-16T13:30:21+00:00",
       "urduDate": "۱۶ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 258,
-      "viewsCount": 258,
+      "youtubeViews": 293,
+      "viewsCount": 293,
       "likesCount": 15
     },
     {
@@ -137,8 +179,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-16T08:00:37+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 184,
-      "viewsCount": 184,
+      "youtubeViews": 187,
+      "viewsCount": 187,
       "likesCount": 15,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -157,8 +199,8 @@
       "date": "2026-12-15",
       "publishedAt": "2026-12-15T13:30:35+00:00",
       "urduDate": "۱۵ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 287,
-      "viewsCount": 287,
+      "youtubeViews": 301,
+      "viewsCount": 301,
       "likesCount": 15
     },
     {
@@ -195,8 +237,8 @@
       "date": "2026-12-14",
       "publishedAt": "2026-12-14T08:56:44+00:00",
       "urduDate": "۱۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 782,
-      "viewsCount": 782,
+      "youtubeViews": 788,
+      "viewsCount": 788,
       "likesCount": 35
     },
     {
@@ -233,8 +275,8 @@
       "date": "2026-11-27",
       "publishedAt": "2026-12-13T06:16:17+00:00",
       "urduDate": "۲۷ نومبر ۲۰۲۶ء",
-      "youtubeViews": 559,
-      "viewsCount": 559,
+      "youtubeViews": 566,
+      "viewsCount": 566,
       "likesCount": 15
     },
     {
@@ -315,8 +357,8 @@
       "date": "2026-12-06",
       "publishedAt": "2026-12-06T13:30:25+00:00",
       "urduDate": "۶ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 506,
-      "viewsCount": 506,
+      "youtubeViews": 507,
+      "viewsCount": 507,
       "likesCount": 15
     },
     {
@@ -334,8 +376,8 @@
       "date": "2026-11-29",
       "publishedAt": "2026-12-06T08:00:19+00:00",
       "urduDate": "۲۹ نومبر ۲۰۲۶ء",
-      "youtubeViews": 1587,
-      "viewsCount": 1587,
+      "youtubeViews": 1592,
+      "viewsCount": 1592,
       "likesCount": 15
     },
     {
@@ -353,8 +395,8 @@
       "date": "2026-11-29",
       "publishedAt": "2026-12-05T13:32:04+00:00",
       "urduDate": "۲۹ نومبر ۲۰۲۶ء",
-      "youtubeViews": 970,
-      "viewsCount": 970,
+      "youtubeViews": 972,
+      "viewsCount": 972,
       "likesCount": 15
     },
     {
@@ -995,51 +1037,6 @@
       "seriesPlaylistId": "pl-sj-abdussalam-salafi",
       "seriesPlaylistTitle": "خطابات و دروس — فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "episodeNumber": ""
-    },
-    {
-      "id": "vid-sj-std-75",
-      "title": "اللہ کی پاکی اور رسولوں پر اس کی سلامتی کا اعلان",
-      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
-      "category": "عقیدہ و منہجِ سلف",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "youtubeId": "Nb3qg_occ-8",
-      "playlistId": "",
-      "duration": "23:52",
-      "date": "2026-09-20",
-      "publishedAt": "2026-10-08T11:00:39+00:00",
-      "urduDate": "۲۰ ستمبر ۲۰۲۶ء",
-      "romanTitle": "Part 8 | Allah Ki Paki aur Rasoolon par Uski Salamati Ka Elaan | Shaikh inayatullah Madani",
-      "youtubeViews": 1515,
-      "viewsCount": 1515,
-      "likesCount": 182,
-      "seriesPlaylistId": "pl-sj-wasitiyah",
-      "seriesPlaylistTitle": "شرح العقیدۃ الواسطیہ لشیخ الاسلام ابن تیمیہ — اسماء و صفات سیریز",
-      "episodeNumber": "۸",
-      "episodeLabel": "درس نمبر ۸"
-    },
-    {
-      "id": "vid-sj-std-76",
-      "title": "منہجِ سلف کا تعارف",
-      "speaker": "فضیلۃ الشیخ ابو زید ضمیر حفظہ اللہ",
-      "category": "عقیدہ و منہجِ سلف",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "youtubeId": "epbqocG97OQ",
-      "playlistId": "",
-      "duration": "33:59",
-      "date": "2025-01-30",
-      "publishedAt": "2026-10-07T11:00:39.000Z",
-      "urduDate": "۳۰ جنوری ۲۰۲۵ء",
-      "romanTitle": "Manhaj e Salaf Ka Ta'aruf | Shaikh Abu Zaid Zameer | Goregaon Raigad | 30 January 2025",
-      "youtubeViews": 2889,
-      "viewsCount": 2889,
-      "likesCount": 347,
-      "seriesPlaylistId": "pl-sj-tahaffuz-aqeedah",
-      "seriesPlaylistTitle": "تحفظِ عقیدہ و منہج سیمینار — گوریگاؤں رائے گڑھ",
-      "episodeNumber": ""
     }
   ],
   "latestReels": [
@@ -1102,8 +1099,8 @@
       "publishedAt": "2026-10-28T08:55:45+00:00",
       "urduDate": "۲۸ اکتوبر ۲۰۲۶ء",
       "romanTitle": "Apne Ghar Walon Ko Deen Kaise Sikhayein? | Shaikh Abu Zaid Zameer #Shorts #akhirat #abuzaidzameer",
-      "youtubeViews": 4142,
-      "viewsCount": 4142,
+      "youtubeViews": 4143,
+      "viewsCount": 4143,
       "likesCount": 232,
       "seriesPlaylistId": "pl-sj-tazeem-ilm",
       "seriesPlaylistTitle": "تعظیمِ علم اور آدابِ طالبِ علم سیریز (خلاصۃ تعظیم العلم)",
@@ -1146,8 +1143,8 @@
       "publishedAt": "2026-10-18T13:45:00+00:00",
       "urduDate": "۵ اگست ۲۰۲۶ء",
       "romanTitle": "Maal Ke Fitne se Kaise Bachein? | Shaikh inayatullah Madani #Shorts",
-      "youtubeViews": 4487,
-      "viewsCount": 4487,
+      "youtubeViews": 4496,
+      "viewsCount": 4496,
       "likesCount": 570,
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
