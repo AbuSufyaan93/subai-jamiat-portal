@@ -1,9 +1,28 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
-  "syncedAt": "2026-12-21T03:55:14.642Z",
-  "latestVideoEmbedUrl": "https://www.youtube.com/embed/XVjWKET1J9A",
-  "latestVideoTitle": "علماء اور اےمہ اے مسجد کی زمدرین — تربیتی اجتماع ۲۰۲۶",
+  "syncedAt": "2026-12-21T11:30:20.317Z",
+  "latestVideoEmbedUrl": "https://www.youtube.com/embed/1wxmuh-AkHc",
+  "latestVideoTitle": "شرت میں مسلہ کا سہیہ مفہوم — تربیتی اجتماع ۲۰۲۶",
   "latestVideos": [
+    {
+      "id": "yt-auto-vid-1wxmuh-AkHc",
+      "title": "شرت میں مسلہ کا سہیہ مفہوم — تربیتی اجتماع ۲۰۲۶",
+      "romanTitle": "Shari'at mein Masalih Ka Saheeh Mafhoom | Dr. Abdul Qayyum Basatvi Madani | Tarbiyati ijtima 2026",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر ابدل قییم بستوی مدنی حفظہ اللہ",
+      "category": "تربیتِ اولاد و نوجوانان",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "1wxmuh-AkHc",
+      "playlistId": "",
+      "duration": "38:35",
+      "date": "2026-12-21",
+      "publishedAt": "2026-12-21T08:00:13+00:00",
+      "urduDate": "۲۱ دسمبر ۲۰۲۶ء",
+      "youtubeViews": 62,
+      "viewsCount": 62,
+      "likesCount": 15
+    },
     {
       "id": "yt-auto-vid-XVjWKET1J9A",
       "title": "علماء اور اےمہ اے مسجد کی زمدرین — تربیتی اجتماع ۲۰۲۶",
@@ -19,8 +38,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T13:30:34+00:00",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 149,
-      "viewsCount": 149,
+      "youtubeViews": 218,
+      "viewsCount": 218,
       "likesCount": 15
     },
     {
@@ -38,8 +57,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T08:00:39+00:00",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 264,
-      "viewsCount": 264,
+      "youtubeViews": 350,
+      "viewsCount": 350,
       "likesCount": 15
     },
     {
@@ -57,8 +76,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-19T13:30:26+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 141,
-      "viewsCount": 141,
+      "youtubeViews": 144,
+      "viewsCount": 144,
       "likesCount": 15,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -77,8 +96,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-19T08:00:17+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 1826,
-      "viewsCount": 1826,
+      "youtubeViews": 2215,
+      "viewsCount": 2215,
       "likesCount": 18,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -139,8 +158,8 @@
       "date": "2026-12-18",
       "publishedAt": "2026-12-18T11:30:07+00:00",
       "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 338,
-      "viewsCount": 338,
+      "youtubeViews": 363,
+      "viewsCount": 363,
       "likesCount": 15
     },
     {
@@ -179,8 +198,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T13:30:06+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 259,
-      "viewsCount": 259,
+      "youtubeViews": 290,
+      "viewsCount": 290,
       "likesCount": 15
     },
     {
@@ -198,8 +217,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T08:00:33+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 369,
-      "viewsCount": 369,
+      "youtubeViews": 374,
+      "viewsCount": 374,
       "likesCount": 15
     },
     {
@@ -238,8 +257,8 @@
       "date": "2026-12-16",
       "publishedAt": "2026-12-16T13:30:21+00:00",
       "urduDate": "۱۶ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 342,
-      "viewsCount": 342,
+      "youtubeViews": 344,
+      "viewsCount": 344,
       "likesCount": 15
     },
     {
@@ -257,8 +276,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-16T08:00:37+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 203,
-      "viewsCount": 203,
+      "youtubeViews": 205,
+      "viewsCount": 205,
       "likesCount": 15,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -277,8 +296,8 @@
       "date": "2026-12-15",
       "publishedAt": "2026-12-15T13:30:35+00:00",
       "urduDate": "۱۵ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 329,
-      "viewsCount": 329,
+      "youtubeViews": 332,
+      "viewsCount": 332,
       "likesCount": 15
     },
     {
@@ -296,8 +315,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-15T08:00:34+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 436,
-      "viewsCount": 436,
+      "youtubeViews": 438,
+      "viewsCount": 438,
       "likesCount": 15
     },
     {
@@ -315,8 +334,8 @@
       "date": "2026-12-14",
       "publishedAt": "2026-12-14T08:56:44+00:00",
       "urduDate": "۱۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 809,
-      "viewsCount": 809,
+      "youtubeViews": 812,
+      "viewsCount": 812,
       "likesCount": 35
     },
     {
@@ -353,8 +372,8 @@
       "date": "2026-11-27",
       "publishedAt": "2026-12-13T06:16:17+00:00",
       "urduDate": "۲۷ نومبر ۲۰۲۶ء",
-      "youtubeViews": 606,
-      "viewsCount": 606,
+      "youtubeViews": 609,
+      "viewsCount": 609,
       "likesCount": 15
     },
     {
@@ -1004,28 +1023,6 @@
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
       "episodeNumber": ""
-    },
-    {
-      "id": "vid-sj-std-72",
-      "title": "«علمی جواب» کا علمی جائزہ: شبہات کا مدلل ازالہ",
-      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
-      "category": "عقیدہ و منہجِ سلف",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "youtubeId": "9NEuu68Kas4",
-      "playlistId": "",
-      "duration": "40:27",
-      "date": "2026-10-25",
-      "publishedAt": "2026-10-29T08:00:33+00:00",
-      "urduDate": "۲۵ اکتوبر ۲۰۲۶ء",
-      "romanTitle": "\"ilmi Jawab\" Ka ilmi Jayeza: Shub'haat Ka izala | Shaikh inayatullah Madani ",
-      "youtubeViews": 23680,
-      "viewsCount": 23680,
-      "likesCount": 2688,
-      "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
-      "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
-      "episodeNumber": ""
     }
   ],
   "latestReels": [
@@ -1044,8 +1041,8 @@
       "publishedAt": "2026-11-10T17:22:20+00:00",
       "urduDate": "۱۰ نومبر ۲۰۲۶ء",
       "romanTitle": "Masjid e Nabvi mein Namaz Ka Sawab | Shaikh inayatullah Madani #masjidnabawi #masjidalharam",
-      "youtubeViews": 2694,
-      "viewsCount": 2694,
+      "youtubeViews": 2696,
+      "viewsCount": 2696,
       "likesCount": 197,
       "seriesPlaylistId": "pl-sj-imam-bukhari-manhaj",
       "seriesPlaylistTitle": "امام بخاری رحمہ اللہ اور ان کے سلفی اساتذہ کا متفقہ عقیدہ و منہج",
@@ -1088,8 +1085,8 @@
       "publishedAt": "2026-10-28T08:55:45+00:00",
       "urduDate": "۲۸ اکتوبر ۲۰۲۶ء",
       "romanTitle": "Apne Ghar Walon Ko Deen Kaise Sikhayein? | Shaikh Abu Zaid Zameer #Shorts #akhirat #abuzaidzameer",
-      "youtubeViews": 4157,
-      "viewsCount": 4157,
+      "youtubeViews": 4159,
+      "viewsCount": 4159,
       "likesCount": 232,
       "seriesPlaylistId": "pl-sj-tazeem-ilm",
       "seriesPlaylistTitle": "تعظیمِ علم اور آدابِ طالبِ علم سیریز (خلاصۃ تعظیم العلم)",
