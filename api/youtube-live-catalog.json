@@ -1,9 +1,30 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
-  "syncedAt": "2026-12-22T02:18:15.147Z",
-  "latestVideoEmbedUrl": "https://www.youtube.com/embed/qaiMJfk_tuA",
-  "latestVideoTitle": "اہلِ حدیث اور تہفز اے عقیدہ و منہج — تلولی",
+  "syncedAt": "2026-12-22T09:21:47.431Z",
+  "latestVideoEmbedUrl": "https://www.youtube.com/embed/DEhftBszfUc",
+  "latestVideoTitle": "سورۃ فتہہ اور سلات — تفسیر اے قرآن",
   "latestVideos": [
+    {
+      "id": "yt-auto-vid-DEhftBszfUc",
+      "title": "سورۃ فتہہ اور سلات — تفسیر اے قرآن",
+      "romanTitle": "Part 3 | Surah Fatiha aur Salaat | Tafseer e Quran | Shaikh Abdur Rasheed Salafi",
+      "speaker": "فضیلۃ الشیخ عبد الرشید سلفی حفظہ اللہ",
+      "category": "تفسیر و علومِ قرآن",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "DEhftBszfUc",
+      "playlistId": "",
+      "duration": "14:23",
+      "date": "2026-12-22",
+      "publishedAt": "2026-12-22T08:00:36+00:00",
+      "urduDate": "۲۲ دسمبر ۲۰۲۶ء",
+      "youtubeViews": 20,
+      "viewsCount": 20,
+      "likesCount": 15,
+      "episodeNumber": "۳",
+      "episodeLabel": "حصہ ۳"
+    },
     {
       "id": "yt-auto-vid-qaiMJfk_tuA",
       "title": "اہلِ حدیث اور تہفز اے عقیدہ و منہج — تلولی",
@@ -19,8 +40,8 @@
       "date": "2026-12-04",
       "publishedAt": "2026-12-21T13:30:07+00:00",
       "urduDate": "۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 287,
-      "viewsCount": 287,
+      "youtubeViews": 418,
+      "viewsCount": 418,
       "likesCount": 20
     },
     {
@@ -38,8 +59,8 @@
       "date": "2026-12-21",
       "publishedAt": "2026-12-21T08:00:13+00:00",
       "urduDate": "۲۱ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 196,
-      "viewsCount": 196,
+      "youtubeViews": 244,
+      "viewsCount": 244,
       "likesCount": 15
     },
     {
@@ -57,8 +78,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T13:30:34+00:00",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 286,
-      "viewsCount": 286,
+      "youtubeViews": 307,
+      "viewsCount": 307,
       "likesCount": 15
     },
     {
@@ -76,8 +97,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T08:00:39+00:00",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 421,
-      "viewsCount": 421,
+      "youtubeViews": 454,
+      "viewsCount": 454,
       "likesCount": 15
     },
     {
@@ -95,8 +116,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-19T13:30:26+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 150,
-      "viewsCount": 150,
+      "youtubeViews": 152,
+      "viewsCount": 152,
       "likesCount": 15,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -115,8 +136,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-19T08:00:17+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 2768,
-      "viewsCount": 2768,
+      "youtubeViews": 3486,
+      "viewsCount": 3486,
       "likesCount": 18,
       "seriesPlaylistTitle": "تربیتی اجتماع"
     },
@@ -177,8 +198,8 @@
       "date": "2026-12-18",
       "publishedAt": "2026-12-18T11:30:07+00:00",
       "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 396,
-      "viewsCount": 396,
+      "youtubeViews": 409,
+      "viewsCount": 409,
       "likesCount": 15
     },
     {
@@ -217,8 +238,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T13:30:06+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 305,
-      "viewsCount": 305,
+      "youtubeViews": 309,
+      "viewsCount": 309,
       "likesCount": 15
     },
     {
@@ -236,8 +257,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-17T08:00:33+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 385,
-      "viewsCount": 385,
+      "youtubeViews": 386,
+      "viewsCount": 386,
       "likesCount": 15
     },
     {
@@ -334,8 +355,8 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-15T08:00:34+00:00",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 445,
-      "viewsCount": 445,
+      "youtubeViews": 446,
+      "viewsCount": 446,
       "likesCount": 15
     },
     {
@@ -353,8 +374,8 @@
       "date": "2026-12-14",
       "publishedAt": "2026-12-14T08:56:44+00:00",
       "urduDate": "۱۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 820,
-      "viewsCount": 820,
+      "youtubeViews": 822,
+      "viewsCount": 822,
       "likesCount": 35
     },
     {
@@ -998,28 +1019,6 @@
       "seriesPlaylistTitle": "حقوق و معاملات سیریز — تجارت اور مالی معاملات کے شرعی احکام",
       "episodeNumber": "۳۰",
       "episodeLabel": "قسط نمبر ۳۰"
-    },
-    {
-      "id": "vid-sj-std-60",
-      "title": "اولاد کی دینی تربیت",
-      "speaker": "فضیلۃ الشیخ خورشید عالم مدنی حفظہ اللہ",
-      "category": "دعوتِ حق و سالانہ کانفرنسز",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "youtubeId": "LHJh1STKVZA",
-      "playlistId": "",
-      "duration": "28:41",
-      "date": "2026-01-18",
-      "publishedAt": "2026-11-04T08:00:03+00:00",
-      "urduDate": "۱۸ جنوری ۲۰۲۶ء",
-      "romanTitle": "Aulaad Ki Deeni Tarbiyat | Shaikh Khursheed Alam Madani | Dawat e Haq Conference | 18/01/2026",
-      "youtubeViews": 3870,
-      "viewsCount": 3870,
-      "likesCount": 464,
-      "seriesPlaylistId": "pl-sj-dharavi-conf",
-      "seriesPlaylistTitle": "دعوتِ حق کانفرنس — دھاراوی ممبئی (مکمل خطابات)",
-      "episodeNumber": ""
     }
   ],
   "latestReels": [
@@ -1038,8 +1037,8 @@
       "publishedAt": "2026-11-10T17:22:20+00:00",
       "urduDate": "۱۰ نومبر ۲۰۲۶ء",
       "romanTitle": "Masjid e Nabvi mein Namaz Ka Sawab | Shaikh inayatullah Madani #masjidnabawi #masjidalharam",
-      "youtubeViews": 2700,
-      "viewsCount": 2700,
+      "youtubeViews": 2701,
+      "viewsCount": 2701,
       "likesCount": 197,
       "seriesPlaylistId": "pl-sj-imam-bukhari-manhaj",
       "seriesPlaylistTitle": "امام بخاری رحمہ اللہ اور ان کے سلفی اساتذہ کا متفقہ عقیدہ و منہج",
@@ -1082,8 +1081,8 @@
       "publishedAt": "2026-10-28T08:55:45+00:00",
       "urduDate": "۲۸ اکتوبر ۲۰۲۶ء",
       "romanTitle": "Apne Ghar Walon Ko Deen Kaise Sikhayein? | Shaikh Abu Zaid Zameer #Shorts #akhirat #abuzaidzameer",
-      "youtubeViews": 4174,
-      "viewsCount": 4174,
+      "youtubeViews": 4182,
+      "viewsCount": 4182,
       "likesCount": 232,
       "seriesPlaylistId": "pl-sj-tazeem-ilm",
       "seriesPlaylistTitle": "تعظیمِ علم اور آدابِ طالبِ علم سیریز (خلاصۃ تعظیم العلم)",
@@ -1460,8 +1459,8 @@
       "publishedAt": "2026-06-27T17:41:27+00:00",
       "urduDate": "۵ جولائی ۲۰۲۶ء",
       "romanTitle": "Kitna ilm Hasil Karna Compulsory Hai? | Dr. Farooq Abdullah Madani #Shorts #ilm #islam",
-      "youtubeViews": 2607,
-      "viewsCount": 2607,
+      "youtubeViews": 2608,
+      "viewsCount": 2608,
       "likesCount": 377,
       "seriesPlaylistId": "pl-sj-kitab-ut-tawheed",
       "seriesPlaylistTitle": "شرح کتاب التوحید للشیخ محمد بن عبد الوہاب رحمہ اللہ — مکمل دروس سیریز",
