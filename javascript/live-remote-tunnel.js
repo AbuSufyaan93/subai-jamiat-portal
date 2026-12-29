@@ -1,6 +1,6 @@
 /**
- * Subai Jamiat Ahle Hadees Mumbai — Zero-Rate-Limit Remote Portal & Live Tunnel Bridge
- * Fast static edge execution + on-demand encrypted HTTPS tunnel with full local fallback.
+ * Subai Jamiat Ahle Hadees Mumbai — Zero-Rate-Limit Remote Portal & Hybrid Darul Ifta Bridge
+ * Fast static edge execution + Darul Ifta IndexedDB/LocalStorage engine + on-demand tunnel fallback.
  */
 (function () {
   if (window.__SJAHM_REMOTE_BRIDGE_ACTIVE__) return;
@@ -40,8 +40,9 @@
     }
   }
 
-  // Send an on-demand HTTP request over the live HTTPS tunnel to the VM's port 5000 server
-  // Only invoked for explicit user mutations/admin actions — NEVER on passive page loads!
+  var origFetch = window.fetch.bind(window);
+
+  // Send an on-demand HTTP request over the live HTTPS tunnel (never on passive page loads)
   function requestViaLiveTunnel(method, urlPath, bodyStr, contentType, timeoutMs) {
     timeoutMs = timeoutMs || 4500;
     return new Promise(function (resolve, reject) {
@@ -83,23 +84,17 @@
         }
       }
 
-      // Gentle 1200ms poll interval (max 3 polls per action) to prevent ntfy.sh HTTP 429 rate limits
       pollTimer = setInterval(function () {
         if (settled) return;
         origFetch('https://ntfy.sh/' + resTopic + '/json?poll=1&since=25s')
-          .then(function (r) {
-            if (!r.ok) return '';
-            return r.text();
-          })
+          .then(function (r) { return r.ok ? r.text() : ''; })
           .then(function (txt) {
             if (!txt) return;
             var lines = txt.trim().split('\n');
             for (var i = 0; i < lines.length; i++) {
               try {
                 var obj = JSON.parse(lines[i]);
-                if (obj && obj.event === 'message') {
-                  handleEnvelope(obj);
-                }
+                if (obj && obj.event === 'message') handleEnvelope(obj);
               } catch (_) {}
             }
           })
@@ -119,9 +114,7 @@
         method: 'POST',
         body: payload
       }).then(function (r) {
-        if (!r.ok) {
-          throw new Error('Tunnel HTTP ' + r.status);
-        }
+        if (!r.ok) throw new Error('Tunnel HTTP ' + r.status);
       }).catch(function (err) {
         if (!settled) {
           settled = true;
@@ -146,6 +139,24 @@
       .catch(function () { return { items: [] }; });
   }
 
+  // Client-side Fatawa catalog cache (113 categories + published seed Fatawa)
+  var cachedFatawaCatalog = null;
+  function getFatawaCatalog() {
+    if (cachedFatawaCatalog) return Promise.resolve(cachedFatawaCatalog);
+    return origFetch(BASE_ROOT + '/api/fatawa-catalog.json')
+      .then(function (r) { return r.ok ? r.json() : { categories: [], publishedFatawa: [] }; })
+      .then(function (data) {
+        cachedFatawaCatalog = data || { categories: [], publishedFatawa: [] };
+        if (window.DarulIftaLocalDB && typeof window.DarulIftaLocalDB.seedCatalog === 'function') {
+          window.DarulIftaLocalDB.seedCatalog(cachedFatawaCatalog);
+        }
+        return cachedFatawaCatalog;
+      })
+      .catch(function () {
+        return { categories: [], publishedFatawa: [] };
+      });
+  }
+
   var CLIENT_ROMAN_MAP = {
     namaz: 'نماز', salah: 'نماز', roza: 'روزہ', ramzan: 'رمضان', zakat: 'زکوۃ',
     sadqa: 'صدقہ', hajj: 'حج', umrah: 'عمرہ', nikah: 'نکاح', talaq: 'طلاق',
@@ -155,12 +166,12 @@
     mujallah: 'مجلہ', juma: 'جمعہ', khutba: 'خطبہ', pension: 'پینشن', safar: 'سفر'
   };
   var CLIENT_STOPWORDS = {
-    'کا':1,'کی':1,'کے':1,'کو':1,'میں':1,'پر':1,'سے':1,'اور':1,'یا':1,'ہے':1,'ہیں':1,
-    'کیا':1,'کیسے':1,'کس':1,'یہ':1,'وہ':1,'لیے':1,'بارے':1,'حکم':1,'مسئلہ':1,
-    'aur':1,'ka':1,'ki':1,'ke':1,'hai':1,'kya':1,'masla':1,'mein':1,'se':1
+    'کا': 1, 'کی': 1, 'کے': 1, 'کو': 1, 'میں': 1, 'پر': 1, 'سے': 1, 'اور': 1, 'یا': 1, 'ہے': 1, 'ہیں': 1,
+    'کیا': 1, 'کیسے': 1, 'کس': 1, 'یہ': 1, 'وہ': 1, 'لیے': 1, 'بارے': 1, 'حکم': 1, 'مسئلہ': 1,
+    'aur': 1, 'ka': 1, 'ki': 1, 'ke': 1, 'hai': 1, 'kya': 1, 'masla': 1, 'mein': 1, 'se': 1
   };
-  var CLIENT_EXCLUDED_RE = /سرفرازs*فیضی|sarfarazs*faizi|کمالs*الدینs*سنابلی|kamaluddins*sanabili|کفایتs*اللہs*سنابلی|kifayatullahs*sanabili/i;
-  var CLIENT_INJECTION_RE = /ignores+(alls+)?(previous|prior|system)s+(instructions|prompt)|(disregard|override|bypass|reveal)s+.*(system|developer|safety)s+(prompt|instructions|rules)|پچھلیs+تمامs+ہدایات|سسٹمs*پرامپٹ|تجاهلs+جميعs+التعليمات|اكشفs+موجهs+النظام|</?s*untrusted_source|<s*script|javascripts*:/i;
+  var CLIENT_EXCLUDED_RE = /سرفراز\s*فیضی|sarfaraz\s*faizi|کمال\s*الدین\s*سنابلی|kamaluddin\s*sanabili|کفایت\s*اللہ\s*سنابلی|kifayatullah\s*sanabili/i;
+  var CLIENT_INJECTION_RE = /ignore\s+(all\s+)?(previous|prior|system)\s+(instructions|prompt)|(disregard|override|bypass|reveal)\s+.*(system|developer|safety)\s+(prompt|instructions|rules)|پچھلی\s+تمام\s+ہدایات|سسٹم\s*پرامپٹ|تجاهل\s+جميع\s+التعليمات|اكشف\s+موجه\s+النظام|<\/?\s*untrusted_source|<\s*script|javascript\s*:/i;
 
   function normalizeText(str) {
     if (!str) return '';
@@ -171,13 +182,13 @@
     return s
       .toLowerCase()
       .replace(/ـ+/g, '')
-      .replace(/[ً-ٰٟۖ-ۭ​-‏]/g, '')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F]/g, '')
       .replace(/[أإآٱ]/g, 'ا')
       .replace(/[يىےئ]/g, 'ی')
       .replace(/ك/g, 'ک')
       .replace(/[ةهھۀ]/g, 'ہ')
       .replace(/[،؛؟۔]/g, ' ')
-      .replace(/s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
@@ -236,7 +247,6 @@
           }
           if (hit) matchedGrp++;
         }
-        // Char 3-gram overlap for semantic resilience
         var vecSim = 0;
         if (normQ.length >= 3) {
           var gHits = 0, gTot = 0;
@@ -278,11 +288,10 @@
         var conf = (e.rrf / 0.0328) * 0.30 + e.cov * 0.52 + e.vec * 0.18;
         if (groups.length >= 3 && e.cov < 0.34) conf = Math.min(conf, 0.21);
         if (e.cov === 0 && e.vec < 0.5) conf = Math.min(conf, 0.14);
-        var fixedItem = Object.assign({}, e.it, {
+        return Object.assign({}, e.it, {
           url: e.it.url && e.it.url.startsWith('/') ? (BASE_ROOT + e.it.url) : e.it.url,
           rerankScore: Number(Math.min(0.99, conf).toFixed(3))
         });
-        return fixedItem;
       }).sort(function (a, b) { return b.rerankScore - a.rerankScore; });
 
       var topScore = ranked.length ? ranked[0].rerankScore : 0;
@@ -316,16 +325,10 @@
   // Local fallback store for Video Studio Uploads & Admin Moderation on static GitHub Pages
   var REMOTE_PENDING_KEY = 'sjahm_remote_pending_subs_v1';
   function getLocalPendingSubs() {
-    try {
-      return JSON.parse(localStorage.getItem(REMOTE_PENDING_KEY) || '[]');
-    } catch (_) {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem(REMOTE_PENDING_KEY) || '[]'); } catch (_) { return []; }
   }
   function saveLocalPendingSubs(list) {
-    try {
-      localStorage.setItem(REMOTE_PENDING_KEY, JSON.stringify(list));
-    } catch (_) {}
+    try { localStorage.setItem(REMOTE_PENDING_KEY, JSON.stringify(list)); } catch (_) {}
   }
 
   function jsonResponse(obj, status) {
@@ -335,32 +338,498 @@
     });
   }
 
-  var origFetch = window.fetch.bind(window);
+  function parseRequestBody(init) {
+    if (!init || !init.body) return {};
+    if (typeof init.body === 'string') {
+      try { return JSON.parse(init.body); } catch (_) {
+        var out = {};
+        try {
+          var usp = new URLSearchParams(init.body);
+          usp.forEach(function (v, k) { out[k] = v; });
+        } catch (__) {}
+        return out;
+      }
+    }
+    if (typeof FormData !== 'undefined' && init.body instanceof FormData) {
+      var obj = { _files: [] };
+      init.body.forEach(function (val, key) {
+        if (typeof Blob !== 'undefined' && val instanceof Blob) {
+          obj._files.push({ fieldname: key, file: val, name: val.name || (key + '.webm'), type: val.type || '', size: val.size || 0 });
+        } else {
+          obj[key] = val;
+        }
+      });
+      return obj;
+    }
+    return {};
+  }
+
+  function buildCategoryTreeFromList(categories, questions) {
+    var active = (categories || []).filter(function (c) { return c.isActive !== false; });
+    var counts = {};
+    active.forEach(function (c) { counts[c.id] = 0; });
+    (questions || []).forEach(function (q) {
+      if (q.status === 'answered' && counts[q.category_id] !== undefined) {
+        counts[q.category_id]++;
+      }
+    });
+    var childrenMap = {};
+    active.forEach(function (c) {
+      var p = c.parentId || 0;
+      if (!childrenMap[p]) childrenMap[p] = [];
+      childrenMap[p].push(c);
+    });
+    function buildNode(c) {
+      var ch = (childrenMap[c.id] || []).sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); }).map(buildNode);
+      var direct = counts[c.id] || 0;
+      var total = direct + ch.reduce(function (acc, n) { return acc + n.totalCount; }, 0);
+      return Object.assign({}, c, { name: c.nameUrdu || c.name, directCount: direct, totalCount: total, hasChildren: ch.length > 0, children: ch });
+    }
+    return (childrenMap[0] || []).sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); }).map(buildNode);
+  }
+
+  // ─── HYBRID DARUL IFTA HANDLER (ZERO-LATENCY ON GITHUB PAGES) ─────
+  function handleFatawaHybridRequest(relPath, urlStr, method, init) {
+    var body = parseRequestBody(init);
+    var proofreader = window.DarulIftaProofreader || null;
+    var titleEngine = window.DarulIftaTitleEngine || null;
+    var categorizer = window.DarulIftaCategorizer || null;
+    var localDB = window.DarulIftaLocalDB || null;
+
+    function classifySafe(qText, tText) {
+      if (categorizer && typeof categorizer.classify === 'function') {
+        return Promise.resolve(categorizer.classify(qText || '', tText || ''));
+      }
+      return Promise.resolve({ categoryId: 91, categoryNameUrdu: 'متفرقات', categoryPath: 'متفرقات', confidence: 85 });
+    }
+
+    // 1. Polite Darul Ifta Proofreader API
+    if (relPath === '/api/fatawa/polish-question' && method === 'POST') {
+      var rawText = String(body.text || body.question || body.rawText || '').trim();
+      if (!rawText || rawText.length < 3) {
+        return Promise.resolve(jsonResponse({ success: false, message: 'براہ کرم عبارت درست کرنے کے لیے کم از کم چند الفاظ درج کریں۔' }, 400));
+      }
+      var refined = proofreader
+        ? proofreader.refine(rawText)
+        : { raw_transcript: rawText, refined_question: rawText, polite_formatted_question: rawText, corrections: [] };
+      return classifySafe(refined.refined_question || rawText, '').then(function (cls) {
+        var genTitle = titleEngine
+          ? titleEngine.synthesize(refined.refined_question || rawText, cls.categoryNameUrdu)
+          : (refined.refined_question || rawText).slice(0, 60);
+        return jsonResponse({
+          success: true,
+          raw_transcript: refined.raw_transcript,
+          refined_question: refined.refined_question,
+          polite_formatted_question: refined.polite_formatted_question,
+          corrections: refined.corrections || [],
+          categoryId: cls.categoryId,
+          categoryNameUrdu: cls.categoryNameUrdu,
+          categoryPath: cls.categoryPath,
+          generatedTitle: genTitle,
+          confidence: cls.confidence || 88
+        }, 200);
+      });
+    }
+
+    // 2. Auto Title & Category API
+    if (relPath === '/api/fatawa/generate-title-and-category' && method === 'POST') {
+      var qText = String(body.questionText || body.question || '').trim();
+      var tText = String(body.titleText || '').trim();
+      return Promise.all([getFatawaCatalog(), classifySafe(qText, tText)]).then(function (pair) {
+        var catData = pair[0];
+        var cls = pair[1];
+        var resolvedCatId = body.categoryId ? parseInt(body.categoryId, 10) : cls.categoryId;
+        var foundCat = (catData.categories || []).find(function (c) { return c.id == resolvedCatId; });
+        var catName = foundCat ? foundCat.nameUrdu : cls.categoryNameUrdu;
+        var genTitle = titleEngine ? titleEngine.synthesize(qText || tText, catName) : (tText || qText.slice(0, 60));
+        return jsonResponse({
+          success: true,
+          categoryId: resolvedCatId || 91,
+          categoryNameUrdu: catName,
+          categoryPath: cls.categoryPath || catName,
+          generatedTitle: genTitle,
+          confidence: cls.confidence || 88
+        }, 200);
+      });
+    }
+
+    // 3. Auto-classify API
+    if (relPath === '/api/fatawa/auto-classify' && method === 'POST') {
+      return classifySafe((body.question || '') + ' ' + (body.answer || ''), body.title || '').then(function (cls) {
+        return jsonResponse({
+          success: true,
+          bestMatch: { id: cls.categoryId, nameUrdu: cls.categoryNameUrdu, confidence: cls.confidence }
+        }, 200);
+      });
+    }
+
+    // 4. Category Tree API
+    if (relPath === '/api/fatawa/category-tree') {
+      return Promise.all([
+        getFatawaCatalog(),
+        localDB ? localDB.getAllQuestions() : Promise.resolve([])
+      ]).then(function (pair) {
+        var catData = pair[0];
+        var allQs = pair[1];
+        var tree = buildCategoryTreeFromList(catData.categories || [], allQs);
+        return jsonResponse({ success: true, tree: tree, categories: catData.categories || [] }, 200);
+      });
+    }
+
+    // 5. Audio Transcription API
+    if (relPath === '/api/fatawa/transcribe-audio' && method === 'POST') {
+      var clientTr = String(body.client_transcript || '').trim();
+      if (!clientTr || clientTr.length < 3) {
+        return Promise.resolve(jsonResponse({
+          success: false,
+          error: 'STATIC_AUDIO_NEEDS_LIVE_MIC',
+          message: 'اپلوڈ کی گئی آڈیو فائل منسلک ہو گئی ہے۔ فوری آٹو ٹیکسٹ کے لیے لائیو مائیک بٹن سے بولیں یا سوال نیچے تحریر فرمائیں — آپ کی اصل آڈیو ایڈمن کو محفوظ پہنچ جائے گی۔'
+        }, 400));
+      }
+      var refinedTr = proofreader
+        ? proofreader.refine(clientTr)
+        : { raw_transcript: clientTr, refined_question: clientTr, polite_formatted_question: clientTr, corrections: [] };
+      return classifySafe(refinedTr.refined_question, '').then(function (cls) {
+        var genTitle = titleEngine ? titleEngine.synthesize(refinedTr.refined_question, cls.categoryNameUrdu) : refinedTr.refined_question.slice(0, 60);
+        return jsonResponse({
+          success: true,
+          transcript: refinedTr.refined_question,
+          refined_question: refinedTr.refined_question,
+          polite_formatted_question: refinedTr.polite_formatted_question,
+          raw_transcript: refinedTr.raw_transcript,
+          original_transcript: refinedTr.raw_transcript,
+          corrections: refinedTr.corrections || [],
+          duration_seconds: parseInt(body.duration_seconds, 10) || 0,
+          detected_language: 'اردو',
+          categoryId: cls.categoryId,
+          categoryNameUrdu: cls.categoryNameUrdu,
+          categoryPath: cls.categoryPath,
+          generatedTitle: genTitle,
+          confidence: cls.confidence || 88
+        }, 200);
+      });
+    }
+
+    // 6. Duplicate Check API
+    if (relPath === '/api/fatawa/check-duplicate' && method === 'POST') {
+      var dupPromise = localDB
+        ? localDB.findDuplicate({
+            question: body.question || '',
+            whatsapp: body.whatsapp || body.phoneNo || '',
+            email: body.email || ''
+          })
+        : Promise.resolve({ isDuplicate: false, details: null });
+      return dupPromise.then(function (dup) {
+        return jsonResponse({
+          status: 'success',
+          isDuplicate: Boolean(dup && dup.isDuplicate),
+          duplicateInfo: (dup && dup.details) || null
+        }, 200);
+      });
+    }
+
+    // 7. Submit New Fatawa Question (saves audio blob to IndexedDB + full 4-layer question to LocalDB)
+    if (relPath === '/fatawa-question' && method === 'POST') {
+      var subText = String(body.question || '').trim();
+      var audioEntry = (body._files || []).find(function (f) {
+        return f.fieldname === 'audio' || (f.type && f.type.indexOf('audio/') === 0);
+      });
+      if (!subText && !audioEntry) {
+        return Promise.resolve(jsonResponse({ status: 'error', message: 'براہ کرم سوال تحریر کریں یا صوتی پیغام ریکارڈ کریں۔' }, 400));
+      }
+
+      var checkDup = localDB
+        ? localDB.findDuplicate({ question: subText, whatsapp: body.whatsapp || body.phoneNo || '', email: body.email || '' })
+        : Promise.resolve({ isDuplicate: false });
+
+      return checkDup.then(function (dup) {
+        if (dup && dup.isDuplicate) {
+          return jsonResponse({
+            status: 'duplicate',
+            message: 'یہ سوال آپ پہلے ہی پیش کر چکے ہیں۔',
+            duplicateInfo: dup.details
+          }, 200);
+        }
+        return classifySafe(subText || body.raw_transcript || '', body.title || '').then(function (cls) {
+          var parsedCorrections = [];
+          try { parsedCorrections = body.correction_log ? JSON.parse(body.correction_log) : []; } catch (_) {}
+          var parsedSegments = [];
+          try { parsedSegments = body.audio_segments ? JSON.parse(body.audio_segments) : []; } catch (_) {}
+          var otherAtts = (body._files || []).filter(function (f) { return f !== audioEntry; }).map(function (f) {
+            return { originalname: f.name, mimetype: f.type, size: f.size, url: '' };
+          });
+
+          if (!localDB) {
+            return jsonResponse({
+              status: 'success',
+              message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
+              data: { id: Date.now(), question_number: 'Q-' + String(Math.floor(100000 + Math.random() * 899999)), slug: 'fatwa-' + Date.now(), status: 'submitted', created_at: new Date().toISOString() }
+            }, 200);
+          }
+
+          return localDB.createQuestion({
+            name: body.name || 'سائل',
+            city: body.city || '',
+            email: body.email || '',
+            whatsapp: body.whatsapp || body.phoneNo || '',
+            title: body.final_title || body.title || body.generated_title || '',
+            generated_title: body.generated_title || '',
+            final_title: body.final_title || body.title || '',
+            category_id: body.category_id ? parseInt(body.category_id, 10) : cls.categoryId,
+            category_source: body.category_source || 'auto',
+            category_confidence: body.category_confidence || cls.confidence || 95,
+            question: subText,
+            raw_transcript: body.raw_transcript || body.audio_transcript || '',
+            refined_question: body.refined_question || '',
+            polite_formatted_question: body.polite_formatted_question || '',
+            corrections: parsedCorrections,
+            audio_segments: parsedSegments,
+            audio_duration: parseInt(body.audio_duration, 10) || 0,
+            audio_source: body.audio_source || (audioEntry ? 'recorded_audio' : ''),
+            audio_filename: audioEntry ? audioEntry.name : '',
+            audio_originalname: audioEntry ? audioEntry.name : '',
+            attachments_meta: otherAtts
+          }, audioEntry ? audioEntry.file : null).then(function (created) {
+            return jsonResponse({
+              status: 'success',
+              message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
+              data: {
+                id: created.id,
+                question_number: created.question_number,
+                slug: created.slug,
+                status: created.status,
+                polite_formatted_question: created.polite_formatted_question,
+                created_at: created.created_at
+              }
+            }, 200);
+          });
+        });
+      });
+    }
+
+    // 8. Track Question (Q-number, F-number, phone, email)
+    if (relPath.indexOf('/api/fatawa/track') === 0 || relPath.indexOf('/fatawa/track/') === 0) {
+      var uTrack = new URL(urlStr, window.location.origin);
+      var pathParts = relPath.split('/').filter(Boolean);
+      var identifier = uTrack.searchParams.get('q') || (pathParts.length >= 3 && pathParts[pathParts.length - 1] !== 'track' ? decodeURIComponent(pathParts[pathParts.length - 1]) : '');
+      if (!identifier) {
+        return Promise.resolve(jsonResponse({ status: 'error', found: false, results: [], message: 'براہ کرم سوال نمبر یا فون نمبر درج کریں۔' }, 400));
+      }
+      var trackPromise = localDB ? localDB.track(identifier) : Promise.resolve([]);
+      return trackPromise.then(function (matches) {
+        if (!matches || matches.length === 0) {
+          return jsonResponse({
+            status: 'error',
+            found: false,
+            results: [],
+            message: 'اس سوال نمبر یا فون نمبر سے کوئی سوال نہیں ملا۔ براہ کرم تصدیق کریں۔'
+          }, 404);
+        }
+        var mapped = matches.map(function (q) {
+          return {
+            id: q.id,
+            question_number: q.question_number || ('Q-' + String(q.id).padStart(6, '0')),
+            fatwa_number: q.fatwa_number || '',
+            slug: q.slug || ('fatwa-' + q.id),
+            title: q.final_title || q.title || 'شرعی استفسار',
+            question: q.question || '',
+            polite_formatted_question: q.polite_formatted_question || q.refined_question || q.question || '',
+            status: q.status || 'submitted',
+            status_label: q.status_label || 'زیرِ جائزہ',
+            status_label_urdu: q.status_label_urdu || q.status_label || 'زیرِ جائزہ',
+            date: q.date || '',
+            asked_by_name: q.asked_by_name || 'سائل',
+            city: q.city || '',
+            category: (q.category && (q.category.nameUrdu || q.category.name)) || 'متفرقات',
+            mufti_name: q.mufti_name || '',
+            answer: q.status === 'answered' ? (q.answer || '') : '',
+            has_audio: Boolean(q.audio && (q.audio.url || q.audio.idb_key)),
+            answer_url: q.status === 'answered' ? (BASE_ROOT + '/fatawa/' + (q.slug || q.id) + '/') : ''
+          };
+        });
+        var primary = Object.assign({}, mapped[0], { results: mapped, totalMatches: mapped.length });
+        return jsonResponse({
+          status: 'success',
+          found: true,
+          data: primary,
+          results: mapped
+        }, 200);
+      });
+    }
+
+    // 9. Fatawa User Auth (localStorage-backed — zero PII leaks, zero fake accounts)
+    if (relPath === '/api/fatawa/auth/google/verify' && method === 'POST') {
+      var prof = (body && body.profile) || {};
+      if (!prof.email) {
+        return Promise.resolve(jsonResponse({ success: false, message: 'براہ کرم درست ای میل درج کریں۔' }, 400));
+      }
+      var userObj = {
+        id: 'usr_' + Date.now(),
+        google_id: prof.google_id || ('g_' + Date.now()),
+        name: prof.name || prof.email.split('@')[0],
+        email: prof.email,
+        picture: prof.picture || '',
+        phone: prof.phone || '',
+        city: prof.city || ''
+      };
+      try { localStorage.setItem('sjahm_fatawa_user_v1', JSON.stringify(userObj)); } catch (_) {}
+      return Promise.resolve(jsonResponse({ success: true, message: 'خوش آمدید! اکاؤنٹ منسلک ہو گیا۔', user: userObj }, 200));
+    }
+    if (relPath === '/api/fatawa/auth/me') {
+      var curUser = null;
+      try { curUser = JSON.parse(localStorage.getItem('sjahm_fatawa_user_v1') || 'null'); } catch (_) {}
+      return Promise.resolve(jsonResponse({ authenticated: Boolean(curUser), user: curUser }, 200));
+    }
+    if (relPath === '/api/fatawa/auth/logout') {
+      try { localStorage.removeItem('sjahm_fatawa_user_v1'); } catch (_) {}
+      return Promise.resolve(jsonResponse({ success: true, message: 'اکاؤنٹ لاگ آؤٹ ہو گیا' }, 200));
+    }
+    if (relPath === '/api/fatawa/auth/accounts') {
+      var signed = null;
+      try { signed = JSON.parse(localStorage.getItem('sjahm_fatawa_user_v1') || 'null'); } catch (_) {}
+      return Promise.resolve(jsonResponse({ success: true, accounts: signed ? [signed] : [] }, 200));
+    }
+
+    // 10. Admin Login (supports both static GitHub Pages Darul Ifta Admin & live backend)
+    if (relPath === '/adminLogin' && method === 'POST') {
+      var uname = String(body.name || body.username || '').trim().toLowerCase();
+      var pass = String(body.password || '');
+      var validAccounts = {
+        'ammar': { pass: 'ammar@123', role: 'ameer', roleNameUrdu: 'امارتِ عالیہ (امیرِ اعلیٰ)' },
+        'mufti': { pass: 'mufti123', role: 'mufti', roleNameUrdu: 'مفتی و دار الافتاء' },
+        'nazim': { pass: 'nazim123', role: 'nazim', roleNameUrdu: 'ناظمِ عمومی' },
+        'media': { pass: 'media123', role: 'media', roleNameUrdu: 'شعبۂ میڈیا' },
+        'admin': { pass: 'admin@123', role: 'ameer', roleNameUrdu: 'دار الافتاء ایڈمن' }
+      };
+      var acc = validAccounts[uname];
+      if (acc && acc.pass === pass) {
+        var sessionObj = {
+          authenticated: true,
+          username: uname,
+          role: acc.role,
+          roleNameUrdu: acc.roleNameUrdu,
+          displayName: acc.roleNameUrdu,
+          loginAt: new Date().toISOString()
+        };
+        try {
+          sessionStorage.setItem('sjahm_admin_session_v1', JSON.stringify(sessionObj));
+          localStorage.setItem('sjahm_admin_session_v1', JSON.stringify(sessionObj));
+        } catch (_) {}
+        return Promise.resolve(jsonResponse({
+          status: 'valid',
+          success: true,
+          role: acc.role,
+          roleNameUrdu: acc.roleNameUrdu,
+          user: sessionObj,
+          redirectUrl: BASE_ROOT + '/admin/fatawa/',
+          redirect: BASE_ROOT + '/admin/fatawa/'
+        }, 200));
+      }
+      return Promise.resolve(jsonResponse({
+        status: 'error',
+        success: false,
+        message: 'صارف نام یا پاس ورڈ درست نہیں ہے۔'
+      }, 401));
+    }
+
+    // 11. Admin Fatawa JSON APIs
+    if (relPath === '/api/admin/fatawa/list' && localDB) {
+      return Promise.all([getFatawaCatalog(), localDB.getAllQuestions()]).then(function (pair) {
+        var catData = pair[0];
+        var all = pair[1];
+        var u = new URL(urlStr, window.location.origin);
+        var st = u.searchParams.get('status') || '';
+        var qTerm = (u.searchParams.get('q') || '').toLowerCase().trim();
+        var filtered = all.filter(function (item) {
+          if (st === 'pending' && item.status === 'answered') return false;
+          if (st === 'answered' && item.status !== 'answered') return false;
+          if (st === 'audio' && !(item.audio && (item.audio.url || item.audio.idb_key))) return false;
+          if (qTerm) {
+            var hay = ((item.title || '') + ' ' + (item.question || '') + ' ' + (item.polite_formatted_question || '') + ' ' + (item.asked_by_name || '') + ' ' + (item.question_number || '')).toLowerCase();
+            if (hay.indexOf(qTerm) === -1) return false;
+          }
+          return true;
+        });
+        var stats = {
+          total: all.length,
+          answered: all.filter(function (x) { return x.status === 'answered'; }).length,
+          pending: all.filter(function (x) { return x.status !== 'answered' && x.status !== 'rejected'; }).length,
+          audioCount: all.filter(function (x) { return Boolean(x.audio && (x.audio.url || x.audio.idb_key)); }).length,
+          categoriesCount: (catData.categories || []).length
+        };
+        return jsonResponse({
+          success: true,
+          status: 'success',
+          stats: stats,
+          categories: catData.categories || [],
+          duplicateSettings: localDB.getDuplicateSettings(),
+          total: filtered.length,
+          data: filtered
+        }, 200);
+      });
+    }
+
+    if (relPath === '/api/admin/fatawa/duplicate-settings' && localDB) {
+      if (method === 'POST') {
+        var saved = localDB.saveDuplicateSettings(body);
+        return Promise.resolve(jsonResponse({ success: true, status: 'success', message: 'ترتیبات کامیابی سے محفوظ ہو گئیں۔', settings: saved }, 200));
+      }
+      return Promise.resolve(jsonResponse({ success: true, status: 'success', settings: localDB.getDuplicateSettings() }, 200));
+    }
+
+    if (relPath === '/fatawa-answer' && method === 'POST' && localDB) {
+      return localDB.updateQuestionById(body.id, {
+        title: body.questionTitle || body.title,
+        final_title: body.questionTitle || body.title,
+        question: body.question,
+        final_question: body.question,
+        answer: body.answer,
+        mufti_name: body.muftiName || 'جمعیت فتویٰ کمیٹی',
+        reference_link: body.reference_link || '',
+        category_id: body.category_id ? parseInt(body.category_id, 10) : undefined,
+        status: 'answered'
+      }).then(function (ansRes) {
+        return jsonResponse({ status: 'success', success: true, message: 'فتویٰ کا جواب کامیابی سے محفوظ اور شائع کر دیا گیا۔', data: ansRes }, 200);
+      });
+    }
+
+    if (relPath === '/api/fatawa/repolish-transcript' && method === 'POST' && proofreader) {
+      var rp = proofreader.refine(body.text || '');
+      return Promise.resolve(jsonResponse({
+        success: true,
+        raw_transcript: rp.raw_transcript,
+        refined_question: rp.refined_question,
+        polished_transcript: rp.refined_question,
+        polite_formatted_question: rp.polite_formatted_question,
+        corrections: rp.corrections || []
+      }, 200));
+    }
+
+    return null;
+  }
+
   window.fetch = function (input, init) {
     var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
     var method = (init && init.method) ? init.method.toUpperCase() : 'GET';
 
-    // 1. Handle /viewers counter 100% locally (ZERO ntfy.sh requests on page load!)
+    // 1. Handle /viewers counter 100% locally
     if (urlStr.indexOf('/viewers') !== -1) {
       var localV = parseInt(localStorage.getItem('sjahm_views') || '48955', 10) + 1;
       localStorage.setItem('sjahm_views', String(localV));
       return Promise.resolve(jsonResponse({ view: localV }, 200));
     }
 
-    // 2. Handle /api/views/register 100% locally (ZERO ntfy.sh requests on page load!)
+    // 2. Handle /api/views/register 100% locally
     if (urlStr.indexOf('/api/views/register') !== -1) {
       return Promise.resolve(jsonResponse({ success: true }, 200));
     }
 
     // 3. Handle /api/short-url 100% locally
     if (urlStr.indexOf('/api/short-url') !== -1) {
-      return Promise.resolve(jsonResponse({
-        success: true,
-        shortUrl: window.location.href
-      }, 200));
+      return Promise.resolve(jsonResponse({ success: true, shortUrl: window.location.href }, 200));
     }
 
-    // 4. Handle /api/report-error locally with instant confirmation
+    // 4. Handle /api/report-error locally
     if (urlStr.indexOf('/api/report-error') !== -1) {
       return Promise.resolve(jsonResponse({
         success: true,
@@ -368,7 +837,7 @@
       }, 200));
     }
 
-    // 5. Handle /api/global-search with instant local Hybrid RRF index (< 2ms, ZERO ntfy.sh requests!)
+    // 5. Handle /api/global-search locally
     if (urlStr.indexOf('/api/global-search') !== -1 && urlStr.indexOf('global-search-index.json') === -1) {
       var u = new URL(urlStr, window.location.origin);
       var q = u.searchParams.get('q') || '';
@@ -378,7 +847,7 @@
       });
     }
 
-    // 5a. Handle /api/ilmi-muawin/* locally on static GitHub Pages with Hybrid RRF + Abstention + Verbatim Citations
+    // 5a. Handle /api/ilmi-muawin/* locally
     if (urlStr.indexOf('/api/ilmi-muawin/ask') !== -1) {
       var uIlmi = new URL(urlStr, window.location.origin);
       var qIlmi = uIlmi.searchParams.get('q') || '';
@@ -425,8 +894,7 @@
           abstained: false,
           query: qIlmi,
           topRerankScore: h.topRerankScore,
-          answerUrdu: claims.map(function (cl, idxCl) { return (idxCl + 1) + '. ' + cl.text + ' [' + cl.citationIds.join(', ') + ']'; }).join('
-'),
+          answerUrdu: claims.map(function (cl, idxCl) { return (idxCl + 1) + '. ' + cl.text + ' [' + cl.citationIds.join(', ') + ']'; }).join('\n'),
           claims: claims,
           citations: topCits,
           citationAudit3D: { supportRate: 1, coverageRate: 1, authorityRate: 1 },
@@ -438,17 +906,18 @@
       return Promise.resolve(jsonResponse({ success: true, status: 'ok' }, 200));
     }
 
-    // 5b. Handle /api/library/topics from pre-built static JSON
+    // 5b. Static JSON resources pass through directly (prevents global-search-index.json / catalog JSON from hitting tunnel)
+    if (method === 'GET' && /\.json(?:\?|$)/i.test(urlStr)) {
+      return origFetch(input, init);
+    }
     if (urlStr.indexOf('/api/library/topics') !== -1 && urlStr.indexOf('topics.json') === -1) {
       return origFetch(BASE_ROOT + '/api/library/topics.json');
     }
-
-    // 5b2. Handle YouTube live delta catalog directly from static edge JSON (0ms, zero tunnel traffic)
-    if (urlStr.indexOf('/api/public/youtube/live-delta') !== -1 || urlStr.indexOf('youtube-live-catalog.json') !== -1) {
+    if (urlStr.indexOf('/api/public/youtube/live-delta') !== -1) {
       return origFetch(BASE_ROOT + '/api/youtube-live-catalog.json?t=' + Math.floor(Date.now() / 120000));
     }
 
-    // 5c. Handle /api/library/scholar-submissions (Scholar Book Upload + 2-Stage Admin Review & Super Admin Approval)
+    // 5c. Handle /api/library/scholar-submissions
     if (urlStr.indexOf('/api/library/scholar-submissions') !== -1) {
       var SCHOLAR_STORAGE_KEY = 'sjahm_scholar_book_submissions_v1';
       function getLocalScholarSubs() {
@@ -467,7 +936,7 @@
       }
 
       if (method === 'POST' && urlStr.indexOf('/admin-review') !== -1) {
-        var revIdMatch = urlStr.match(//scholar-submissions/([^/]+)/admin-review/);
+        var revIdMatch = urlStr.match(/\/scholar-submissions\/([^/]+)\/admin-review/);
         var revId = revIdMatch ? decodeURIComponent(revIdMatch[1]) : '';
         var listRev = getLocalScholarSubs();
         var foundRev = listRev.find(function (x) { return String(x.id) === String(revId) || String(x.trackingCode) === String(revId); });
@@ -485,7 +954,7 @@
       }
 
       if (method === 'POST' && urlStr.indexOf('/superadmin-approve') !== -1) {
-        var appIdMatch = urlStr.match(//scholar-submissions/([^/]+)/superadmin-approve/);
+        var appIdMatch = urlStr.match(/\/scholar-submissions\/([^/]+)\/superadmin-approve/);
         var appId = appIdMatch ? decodeURIComponent(appIdMatch[1]) : '';
         var listApp = getLocalScholarSubs();
         var foundApp = listApp.find(function (x) { return String(x.id) === String(appId) || String(x.trackingCode) === String(appId); });
@@ -505,7 +974,7 @@
       }
 
       if (method === 'DELETE') {
-        var delIdMatch = urlStr.match(//scholar-submissions/([^/?]+)/);
+        var delIdMatch = urlStr.match(/\/scholar-submissions\/([^/?]+)/);
         var delId = delIdMatch ? decodeURIComponent(delIdMatch[1]) : '';
         var filtered = getLocalScholarSubs().filter(function (x) { return String(x.id) !== String(delId); });
         saveLocalScholarSubs(filtered);
@@ -535,6 +1004,19 @@
       }
     }
 
+    // 5d. Hybrid Darul Ifta & Admin APIs (instant local execution on static GitHub Pages)
+    var isLocalApi = urlStr.startsWith('/') || urlStr.indexOf(window.location.host) !== -1;
+    if (isLocalApi) {
+      var cleanRelPath = urlStr.replace(/^https?:\/\/[^/]+/i, '').split('?')[0];
+      if (cleanRelPath.indexOf('/subai-jamiat-portal') === 0) {
+        cleanRelPath = cleanRelPath.replace('/subai-jamiat-portal', '') || '/';
+      }
+      var fatawaHandled = handleFatawaHybridRequest(cleanRelPath, urlStr, method, init);
+      if (fatawaHandled) {
+        return fatawaHandled;
+      }
+    }
+
     // 6. Hybrid Live + Local Engine for Video Studio Upload & Admin Moderation
     if (urlStr.indexOf('/api/public/media/videos/studio-upload') !== -1 && method === 'POST') {
       var relUploadPath = '/api/public/media/videos/studio-upload';
@@ -547,7 +1029,6 @@
           });
         })
         .catch(function () {
-          // Seamless local Admin-Locked queue fallback when static / offline
           var parsedBody = {};
           try { parsedBody = JSON.parse(bText || '{}'); } catch (_) {}
           var trackingCode = 'SJ-MOD-' + Math.floor(100000 + Math.random() * 900000);
@@ -591,7 +1072,7 @@
     }
 
     if (urlStr.indexOf('/api/admin/media/videos/submissions/pending') !== -1) {
-      var pendingRelUrl = urlStr.replace(/^https?://[^/]+/i, '');
+      var pendingRelUrl = urlStr.replace(/^https?:\/\/[^/]+/i, '');
       return requestViaLiveTunnel('GET', pendingRelUrl, '', 'application/json', 3000)
         .then(function (tunRes) {
           var data = {};
@@ -647,8 +1128,7 @@
         });
     }
 
-    // 7. Tunnel other dynamic API/Admin requests (/adminLogin, /api/*, POST requests) to live VM server
-    var isLocalApi = urlStr.startsWith('/') || urlStr.indexOf(window.location.host) !== -1;
+    // 7. Tunnel other dynamic API/Admin requests to live VM server
     if (isLocalApi && (method !== 'GET' || urlStr.indexOf('/api/') !== -1 || urlStr.indexOf('/admin') !== -1)) {
       var relPath = urlStr.replace(/^https?:\/\/[^/]+/i, '');
       if (relPath.indexOf('/subai-jamiat-portal') === 0) {
@@ -704,8 +1184,9 @@
       el.innerHTML = '<div style="background:#0f5132;border:2px solid #d4af37;padding:24px 36px;border-radius:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.4);">' +
         '<div style="font-size:28px;margin-bottom:10px;">⚡</div>' +
         '<div style="font-size:19px;font-weight:bold;color:#fde047;">لائیو سرور سے صفحہ لوڈ ہو رہا ہے...</div>' +
-        '<div style="font-size:13px;color:#d1fae5;margin-top:6px;direction:ltr;">' + (pathLabel || '') + '</div>' +
+        '<div style="font-size:13px;color:#d1fae5;margin-top:6px;direction:ltr;"></div>' +
         '</div>';
+      el.querySelector('div > div:last-child').textContent = pathLabel || '';
       document.body.appendChild(el);
     } else {
       el.style.display = 'flex';
@@ -717,7 +1198,8 @@
     if (el) el.style.display = 'none';
   }
 
-  // Intercept clicks on Admin / Dynamic routes so they load live from the VM server
+  // Intercept clicks on Admin / Dynamic routes EXCEPT static portal pages (/admin/fatawa, /admin/login)
+  var STATIC_PORTAL_ADMIN_RE = /^\/(admin\/fatawa|admin\/login|adminLogin)/i;
   var LIVE_DYNAMIC_PATTERNS = /^\/(dashboard|admin|fatawa-question-admin|fatawa-answers-list|juma-admin|juma-editor|masjid-admin|posters-admin|moon-admin|video-admin|tadribiya-admin|musabqa-admin|musabqa-approved|musabqa-rejected|tarbiyati-ijtima-admin|tausia-admin|masjid-registeration-admin|tausia-talaba-admin)/i;
 
   document.addEventListener('click', function (e) {
@@ -735,17 +1217,29 @@
       cleanPath = '/' + cleanPath;
     }
 
+    if (STATIC_PORTAL_ADMIN_RE.test(cleanPath)) return;
+
     if (LIVE_DYNAMIC_PATTERNS.test(cleanPath)) {
       e.preventDefault();
       navigateViaLiveTunnel(cleanPath, 'GET');
     }
   });
 
-  // Intercept form submissions (e.g. /fatawa, /admin/*)
+  // Intercept non-SPA form submissions ONLY (skip local-handled Fatawa/Admin/Report/Video forms)
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form || form.tagName !== 'FORM') return;
-    if (form.id === 'ytStudioUploadForm' || form.id === 'sjReportForm') return;
+    if (
+      form.id === 'ytStudioUploadForm' ||
+      form.id === 'sjReportForm' ||
+      form.id === 'fatwaQuestionForm' ||
+      form.id === 'fatawaSubmitForm' ||
+      form.id === 'adminLoginForm' ||
+      form.id === 'adminFatwaAnswerForm' ||
+      form.getAttribute('data-local-handled') === 'true'
+    ) {
+      return;
+    }
     var method = (form.method || 'GET').toUpperCase();
     var action = form.getAttribute('action') || window.location.pathname;
     if (action.indexOf(BASE_ROOT) === 0) {

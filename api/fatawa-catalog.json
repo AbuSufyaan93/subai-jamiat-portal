@@ -1,0 +1,2214 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "parentId": null,
+      "nameUrdu": "قرآن و علومِ قرآن",
+      "slug": "quran-o-uloom-e-quran",
+      "fullSlug": "quran-o-uloom-e-quran",
+      "level": 1,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "قرآن",
+        "آیت",
+        "سورۃ",
+        "تفسیر",
+        "تلاوت",
+        "تجوید",
+        "قراءات",
+        "ترتیل",
+        "قاری",
+        "مصحف",
+        "شان نزول"
+      ]
+    },
+    {
+      "id": 2,
+      "parentId": 1,
+      "nameUrdu": "تفسیر قرآن",
+      "slug": "tafseer-quran",
+      "fullSlug": "quran-o-uloom-e-quran/tafseer-quran",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "تفسیر",
+        "ابن کثیر",
+        "طبری",
+        "قرطبی",
+        "معانی"
+      ]
+    },
+    {
+      "id": 3,
+      "parentId": 1,
+      "nameUrdu": "قراءت و تجوید",
+      "slug": "qiraat-wa-tajweed",
+      "fullSlug": "quran-o-uloom-e-quran/qiraat-wa-tajweed",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "تجوید",
+        "مخارج",
+        "قراءت",
+        "ترتیل",
+        "مد",
+        "غنہ"
+      ]
+    },
+    {
+      "id": 4,
+      "parentId": 1,
+      "nameUrdu": "فضائل و احکامِ تلاوت",
+      "slug": "fazail-o-ahkam-tilawat",
+      "fullSlug": "quran-o-uloom-e-quran/fazail-o-ahkam-tilawat",
+      "level": 2,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "فضیلت",
+        "سجدہ تلاوت",
+        "چھونا",
+        "بے وضو تلاوت"
+      ]
+    },
+    {
+      "id": 5,
+      "parentId": 1,
+      "nameUrdu": "علوم القرآن",
+      "slug": "uloom-ul-quran",
+      "fullSlug": "quran-o-uloom-e-quran/uloom-ul-quran",
+      "level": 2,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "ناسخ",
+        "منسوخ",
+        "مکی",
+        "مدنی",
+        "اسباب النزول",
+        "محکم",
+        "متشابہ"
+      ]
+    },
+    {
+      "id": 6,
+      "parentId": null,
+      "nameUrdu": "حدیث و علومِ حدیث",
+      "slug": "hadith-o-uloom-e-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith",
+      "level": 1,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "حدیث",
+        "رسول اللہ",
+        "نبی کریم",
+        "روایت",
+        "سند",
+        "متن",
+        "صحیحین",
+        "بخاری",
+        "مسلم",
+        "ترمذی",
+        "ابوداؤد",
+        "نسائی",
+        "ابن ماجہ"
+      ]
+    },
+    {
+      "id": 7,
+      "parentId": 6,
+      "nameUrdu": "تحقیق حدیث",
+      "slug": "tahqeeq-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith/tahqeeq-hadith",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "تحقیق",
+        "صحت",
+        "ضعیف",
+        "موضوع",
+        "منکر",
+        "شاذ",
+        "محدثین",
+        "البانی"
+      ]
+    },
+    {
+      "id": 8,
+      "parentId": 6,
+      "nameUrdu": "اصول حدیث",
+      "slug": "usool-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith/usool-hadith",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "اصول",
+        "مصطلح الحديث",
+        "تواتر",
+        "آحاد",
+        "مرفوع",
+        "موقوف",
+        "مقطوع",
+        "مرسل"
+      ]
+    },
+    {
+      "id": 9,
+      "parentId": 6,
+      "nameUrdu": "کتب حدیث",
+      "slug": "kutub-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith/kutub-hadith",
+      "level": 2,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "صحاح ستہ",
+        "مسند احمد",
+        "موطا امام مالک",
+        "سنن الدارمی",
+        "کتاب"
+      ]
+    },
+    {
+      "id": 10,
+      "parentId": 6,
+      "nameUrdu": "تراجم حدیث",
+      "slug": "tarajim-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith/tarajim-hadith",
+      "level": 2,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "ترجمہ",
+        "شرح حدیث",
+        "فتح الباری",
+        "نووی",
+        "تحفۃ الاحوذی"
+      ]
+    },
+    {
+      "id": 11,
+      "parentId": 6,
+      "nameUrdu": "فہم حدیث",
+      "slug": "fahm-hadith",
+      "fullSlug": "hadith-o-uloom-e-hadith/fahm-hadith",
+      "level": 2,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "فہم حدیث",
+        "معنی حدیث",
+        "فقہ الحدیث",
+        "درایت"
+      ]
+    },
+    {
+      "id": 12,
+      "parentId": null,
+      "nameUrdu": "عقیدہ و منہج",
+      "slug": "aqeedah-o-manhaj",
+      "fullSlug": "aqeedah-o-manhaj",
+      "level": 1,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "عقیدہ",
+        "توحید",
+        "ایمان",
+        "شرک",
+        "سلفیت",
+        "منہج",
+        "اہل سنت",
+        "سلف صالحین",
+        "بدعت",
+        "کفر",
+        "نفاق"
+      ]
+    },
+    {
+      "id": 13,
+      "parentId": 12,
+      "nameUrdu": "ایمانیات",
+      "slug": "imaniyat",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ایمان",
+        "اسلام",
+        "ارکان ایمان",
+        "عقائد"
+      ]
+    },
+    {
+      "id": 14,
+      "parentId": 13,
+      "nameUrdu": "ذات باری تعالیٰ",
+      "slug": "zat-e-bari-taala",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/zat-e-bari-taala",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "اللہ",
+        "عرش",
+        "استواء",
+        "صفات باری",
+        "کلام الہی",
+        "دیدار الہی"
+      ]
+    },
+    {
+      "id": 15,
+      "parentId": 13,
+      "nameUrdu": "انبیاء و رسل",
+      "slug": "anbiya-o-rusul",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/anbiya-o-rusul",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "نبی",
+        "رسول",
+        "پیغمبر",
+        "معجزہ",
+        "عصمت انبیاء",
+        "ختم نبوت"
+      ]
+    },
+    {
+      "id": 16,
+      "parentId": 13,
+      "nameUrdu": "ملائکہ و جنات",
+      "slug": "malaika-o-jinnat",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/malaika-o-jinnat",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "فرشتے",
+        "جبریل",
+        "ملائکہ",
+        "جن",
+        "ابلیس",
+        "شیاطین",
+        "جادو",
+        "نظر بد"
+      ]
+    },
+    {
+      "id": 17,
+      "parentId": 13,
+      "nameUrdu": "قدر و جبر",
+      "slug": "qadr-o-jabr",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/qadr-o-jabr",
+      "level": 3,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "تقدیر",
+        "قضاء و قدر",
+        "نوشتہ تقدیر",
+        "مشیت",
+        "ارادہ"
+      ]
+    },
+    {
+      "id": 18,
+      "parentId": 13,
+      "nameUrdu": "قبر و حشر",
+      "slug": "qabr-o-hashr",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/qabr-o-hashr",
+      "level": 3,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "عذاب قبر",
+        "نعیم قبر",
+        "منکر نکیر",
+        "حشر",
+        "نشر",
+        "بعث بعد الموت"
+      ]
+    },
+    {
+      "id": 19,
+      "parentId": 13,
+      "nameUrdu": "قیامت و آخرت",
+      "slug": "qayamat-o-aakhirat",
+      "fullSlug": "aqeedah-o-manhaj/imaniyat/qayamat-o-aakhirat",
+      "level": 3,
+      "sortOrder": 6,
+      "isActive": true,
+      "keywords": [
+        "قیامت",
+        "علامات قیامت",
+        "دجال",
+        "میزان",
+        "پل صراط",
+        "جنت",
+        "جہنم",
+        "شفاعت"
+      ]
+    },
+    {
+      "id": 20,
+      "parentId": 12,
+      "nameUrdu": "توحید",
+      "slug": "tauheed",
+      "fullSlug": "aqeedah-o-manhaj/tauheed",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "توحید",
+        "لا الہ الا اللہ",
+        "یگانگت",
+        "اخلاص"
+      ]
+    },
+    {
+      "id": 21,
+      "parentId": 20,
+      "nameUrdu": "توحید ربوبیت",
+      "slug": "tauheed-ruboobiyat",
+      "fullSlug": "aqeedah-o-manhaj/tauheed/tauheed-ruboobiyat",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ربوبیت",
+        "خالق",
+        "مالک",
+        "رازق",
+        "مدبر"
+      ]
+    },
+    {
+      "id": 22,
+      "parentId": 20,
+      "nameUrdu": "توحید الوہیت",
+      "slug": "tauheed-ulooheyat",
+      "fullSlug": "aqeedah-o-manhaj/tauheed/tauheed-ulooheyat",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "الوہیت",
+        "عبادت",
+        "دعا",
+        "نذر",
+        "نیاز",
+        "ذبح",
+        "توکل"
+      ]
+    },
+    {
+      "id": 23,
+      "parentId": 20,
+      "nameUrdu": "توحید اسماء و صفات",
+      "slug": "tauheed-asma-wa-sifaat",
+      "fullSlug": "aqeedah-o-manhaj/tauheed/tauheed-asma-wa-sifaat",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "اسماء و صفات",
+        "الرحمن",
+        "الرحیم",
+        "تاویل",
+        "تعطیل",
+        "تمثیل"
+      ]
+    },
+    {
+      "id": 24,
+      "parentId": 12,
+      "nameUrdu": "شرک",
+      "slug": "shirk",
+      "fullSlug": "aqeedah-o-manhaj/shirk",
+      "level": 2,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "شرک",
+        "مشرک",
+        "شرک اکبر",
+        "شرک اصغر",
+        "ریاکاری",
+        "غیر اللہ کی قسم",
+        "تعویذ",
+        "گنڈا"
+      ]
+    },
+    {
+      "id": 25,
+      "parentId": 12,
+      "nameUrdu": "کفر",
+      "slug": "kufr",
+      "fullSlug": "aqeedah-o-manhaj/kufr",
+      "level": 2,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "کفر",
+        "کافر",
+        "ارتداد",
+        "تکفیر",
+        "کفر اکبر",
+        "کفر اصغر",
+        "طغیان"
+      ]
+    },
+    {
+      "id": 26,
+      "parentId": 12,
+      "nameUrdu": "نفاق",
+      "slug": "nifaq",
+      "fullSlug": "aqeedah-o-manhaj/nifaq",
+      "level": 2,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "نفاق",
+        "منافق",
+        "نفاق اکبر",
+        "نفاق اصغر",
+        "جھوٹ",
+        "امانت میں خیانت"
+      ]
+    },
+    {
+      "id": 27,
+      "parentId": 12,
+      "nameUrdu": "بدعت",
+      "slug": "bidaat",
+      "fullSlug": "aqeedah-o-manhaj/bidaat",
+      "level": 2,
+      "sortOrder": 6,
+      "isActive": true,
+      "keywords": [
+        "بدعت",
+        "محدثات",
+        "دین میں نئی بات",
+        "میلا",
+        "عرس",
+        "تیجہ",
+        "چالیسواں"
+      ]
+    },
+    {
+      "id": 28,
+      "parentId": 12,
+      "nameUrdu": "منہج",
+      "slug": "manhaj",
+      "fullSlug": "aqeedah-o-manhaj/manhaj",
+      "level": 2,
+      "sortOrder": 7,
+      "isActive": true,
+      "keywords": [
+        "منہج",
+        "طریقہ کار",
+        "سلفیت",
+        "دعوت"
+      ]
+    },
+    {
+      "id": 29,
+      "parentId": 28,
+      "nameUrdu": "سلفیت",
+      "slug": "salafiyat",
+      "fullSlug": "aqeedah-o-manhaj/manhaj/salafiyat",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "سلفی",
+        "اہل حدیث",
+        "فہم سلف",
+        "اتباع سنت",
+        "صحابہ کرام",
+        "ائمہ دین"
+      ]
+    },
+    {
+      "id": 30,
+      "parentId": 28,
+      "nameUrdu": "امر بالمعروف و نہی عن المنکر",
+      "slug": "amr-bil-maroof",
+      "fullSlug": "aqeedah-o-manhaj/manhaj/amr-bil-maroof",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "امر بالمعروف",
+        "نہی عن المنکر",
+        "نصیحت",
+        "اصلاح",
+        "برائی روکنا"
+      ]
+    },
+    {
+      "id": 31,
+      "parentId": 28,
+      "nameUrdu": "دعوت و جہاد",
+      "slug": "dawat-o-jihad",
+      "fullSlug": "aqeedah-o-manhaj/manhaj/dawat-o-jihad",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "دعوت",
+        "تبلیغ",
+        "جہاد",
+        "حکمت",
+        "غیر مسلموں کو دعوت",
+        "سعودی عرب",
+        "حرم",
+        "مدینہ منورہ"
+      ]
+    },
+    {
+      "id": 32,
+      "parentId": null,
+      "nameUrdu": "تقابل ادیان و مسالک",
+      "slug": "taqabul-e-adyan-o-masalik",
+      "fullSlug": "taqabul-e-adyan-o-masalik",
+      "level": 1,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "تقابل ادیان",
+        "یہودیت",
+        "عیسائیت",
+        "ہندودھرم",
+        "شیعہ",
+        "روافض",
+        "قادیانی",
+        "پرویزیت",
+        "معتزلہ",
+        "خوارج"
+      ]
+    },
+    {
+      "id": 33,
+      "parentId": 32,
+      "nameUrdu": "فرق باطلہ و گمراہ فرقے",
+      "slug": "firaq-e-batilah",
+      "fullSlug": "taqabul-e-adyan-o-masalik/firaq-e-batilah",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "شیعہ",
+        "قادیانی",
+        "خوارج",
+        "مرجئہ",
+        "معتزلہ",
+        "بریلویت"
+      ]
+    },
+    {
+      "id": 34,
+      "parentId": 32,
+      "nameUrdu": "غیر مسلم مذاہب",
+      "slug": "ghair-muslim-mazahib",
+      "fullSlug": "taqabul-e-adyan-o-masalik/ghair-muslim-mazahib",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "عیسائی",
+        "یہودی",
+        "ہندو",
+        "سکھ",
+        "بودھ",
+        "الحاد",
+        "دہریت"
+      ]
+    },
+    {
+      "id": 35,
+      "parentId": null,
+      "nameUrdu": "عبادات",
+      "slug": "ibadat",
+      "fullSlug": "ibadat",
+      "level": 1,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "عبادت",
+        "ارکان اسلام",
+        "نماز",
+        "روزہ",
+        "زکوٰۃ",
+        "حج",
+        "طہارت"
+      ]
+    },
+    {
+      "id": 36,
+      "parentId": 35,
+      "nameUrdu": "نماز",
+      "slug": "namaz",
+      "fullSlug": "ibadat/namaz",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "نماز",
+        "صلوٰۃ",
+        "رکعت",
+        "قیام",
+        "رکوع",
+        "سجدہ",
+        "تشہد",
+        "سلام"
+      ]
+    },
+    {
+      "id": 37,
+      "parentId": 36,
+      "nameUrdu": "اذان و اقامت",
+      "slug": "azan-o-iqamat",
+      "fullSlug": "ibadat/namaz/azan-o-iqamat",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "اذان",
+        "اقامت",
+        "مؤذن",
+        "اذان کے کلمات",
+        "اذان کا جواب",
+        "اذان کے بعد کی دعا"
+      ]
+    },
+    {
+      "id": 38,
+      "parentId": 36,
+      "nameUrdu": "جمعہ و عیدین",
+      "slug": "jumah-o-eidain",
+      "fullSlug": "ibadat/namaz/jumah-o-eidain",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "جمعہ",
+        "نماز جمعہ",
+        "خطبہ جمعہ",
+        "عیدین",
+        "عید الفطر",
+        "عید الاضحی",
+        "تکبیرات تشریق"
+      ]
+    },
+    {
+      "id": 39,
+      "parentId": 36,
+      "nameUrdu": "اوقات نماز",
+      "slug": "auqat-e-namaz",
+      "fullSlug": "ibadat/namaz/auqat-e-namaz",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "وقت نماز",
+        "فجر",
+        "ظہر",
+        "عصر",
+        "مغرب",
+        "عشاء",
+        "مکروہ اوقات",
+        "قضا نماز"
+      ]
+    },
+    {
+      "id": 40,
+      "parentId": 36,
+      "nameUrdu": "فرائض و واجبات",
+      "slug": "faraiz-o-wajibat-namaz",
+      "fullSlug": "ibadat/namaz/faraiz-o-wajibat-namaz",
+      "level": 3,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "فرائض نماز",
+        "واجبات نماز",
+        "شروط صلوٰۃ",
+        "ارکان صلوٰۃ"
+      ]
+    },
+    {
+      "id": 41,
+      "parentId": 36,
+      "nameUrdu": "اذکار و ادعیہ",
+      "slug": "azkar-o-adiah",
+      "fullSlug": "ibadat/namaz/azkar-o-adiah",
+      "level": 3,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "اذکار",
+        "دعائے قنوت",
+        "دعائے استفتاح",
+        "نماز کے بعد کے اذکار",
+        "تسبیحات"
+      ]
+    },
+    {
+      "id": 42,
+      "parentId": 36,
+      "nameUrdu": "نوافل و سنن",
+      "slug": "nawafil-o-sunan",
+      "fullSlug": "ibadat/namaz/nawafil-o-sunan",
+      "level": 3,
+      "sortOrder": 6,
+      "isActive": true,
+      "keywords": [
+        "سنتیں",
+        "نفل",
+        "اشراق",
+        "چاشت",
+        "اوابین",
+        "تحیۃ المسجد",
+        "صلوٰۃ التوبہ",
+        "صلوٰۃ الاستخارہ"
+      ]
+    },
+    {
+      "id": 43,
+      "parentId": 36,
+      "nameUrdu": "مساجد",
+      "slug": "masajid",
+      "fullSlug": "ibadat/namaz/masajid",
+      "level": 3,
+      "sortOrder": 7,
+      "isActive": true,
+      "keywords": [
+        "مسجد",
+        "مسجد نبوی",
+        "مسجد حرام",
+        "مسجد کے آداب",
+        "تحیۃ المسجد",
+        "وقف مسجد"
+      ]
+    },
+    {
+      "id": 44,
+      "parentId": 36,
+      "nameUrdu": "نماز باجماعت",
+      "slug": "namaz-bajamaat",
+      "fullSlug": "ibadat/namaz/namaz-bajamaat",
+      "level": 3,
+      "sortOrder": 8,
+      "isActive": true,
+      "keywords": [
+        "جماعت",
+        "نماز باجماعت",
+        "صف بندی",
+        "مسبوق",
+        "امام کے پیچھے قراءت"
+      ]
+    },
+    {
+      "id": 45,
+      "parentId": 36,
+      "nameUrdu": "امامت",
+      "slug": "imamat",
+      "fullSlug": "ibadat/namaz/imamat",
+      "level": 3,
+      "sortOrder": 9,
+      "isActive": true,
+      "keywords": [
+        "امام",
+        "امامت",
+        "مقتدی",
+        "امامت کے شرائط",
+        "نابالغ کی امامت"
+      ]
+    },
+    {
+      "id": 46,
+      "parentId": 36,
+      "nameUrdu": "نماز جنازہ",
+      "slug": "namaz-e-janaza",
+      "fullSlug": "ibadat/namaz/namaz-e-janaza",
+      "level": 3,
+      "sortOrder": 10,
+      "isActive": true,
+      "keywords": [
+        "جنازہ",
+        "نماز جنازہ",
+        "تکبیرات جنازہ",
+        "میت",
+        "قبر",
+        "تعزیت",
+        "کفن"
+      ]
+    },
+    {
+      "id": 47,
+      "parentId": 36,
+      "nameUrdu": "تہجد و تراویح",
+      "slug": "tahajjud-o-tarawih",
+      "fullSlug": "ibadat/namaz/tahajjud-o-tarawih",
+      "level": 3,
+      "sortOrder": 11,
+      "isActive": true,
+      "keywords": [
+        "تہجد",
+        "قیام اللیل",
+        "تراویح",
+        "وتر",
+        "آٹھ رکعت"
+      ]
+    },
+    {
+      "id": 48,
+      "parentId": 36,
+      "nameUrdu": "سجدۂ سہو و تلاوت",
+      "slug": "sajda-sahw-o-tilawat",
+      "fullSlug": "ibadat/namaz/sajda-sahw-o-tilawat",
+      "level": 3,
+      "sortOrder": 12,
+      "isActive": true,
+      "keywords": [
+        "سجدہ سہو",
+        "سجدۂ سہو",
+        "بھول",
+        "شک",
+        "تشہد",
+        "چھوٹ جائے",
+        "سجدہ تلاوت",
+        "سجدہ شکر"
+      ]
+    },
+    {
+      "id": 49,
+      "parentId": 36,
+      "nameUrdu": "نماز کا طریقہ",
+      "slug": "namaz-ka-tareeqa",
+      "fullSlug": "ibadat/namaz/namaz-ka-tareeqa",
+      "level": 3,
+      "sortOrder": 13,
+      "isActive": true,
+      "keywords": [
+        "طریقہ نماز",
+        "رفع الیدین",
+        "ہاتھ باندھنا",
+        "جلسہ استراحت",
+        "تورک",
+        "افترارش"
+      ]
+    },
+    {
+      "id": 50,
+      "parentId": 36,
+      "nameUrdu": "تارکِ نماز",
+      "slug": "tarik-e-namaz",
+      "fullSlug": "ibadat/namaz/tarik-e-namaz",
+      "level": 3,
+      "sortOrder": 14,
+      "isActive": true,
+      "keywords": [
+        "بے نمازی",
+        "تارک صلوٰۃ",
+        "نماز چھوڑنا",
+        "سستی"
+      ]
+    },
+    {
+      "id": 51,
+      "parentId": 36,
+      "nameUrdu": "نمازِ قصر و جمع",
+      "slug": "namaz-e-qasr",
+      "fullSlug": "ibadat/namaz/namaz-e-qasr",
+      "level": 3,
+      "sortOrder": 15,
+      "isActive": true,
+      "keywords": [
+        "مسافر",
+        "قصر",
+        "سفر کی نماز",
+        "جمع بین الصلاتین",
+        "مریض کی نماز"
+      ]
+    },
+    {
+      "id": 52,
+      "parentId": 35,
+      "nameUrdu": "طہارت",
+      "slug": "taharat",
+      "fullSlug": "ibadat/taharat",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "طہارت",
+        "پاکیزگی",
+        "وضو",
+        "غسل",
+        "ناپاکی",
+        "تیمم",
+        "حیض",
+        "نفاس",
+        "استنجا",
+        "موزوں پر مسح"
+      ]
+    },
+    {
+      "id": 53,
+      "parentId": 52,
+      "nameUrdu": "وضو کا بیان",
+      "slug": "wuzu",
+      "fullSlug": "ibadat/taharat/wuzu",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "وضو",
+        "نواقض وضو",
+        "فرائض وضو",
+        "مسواک",
+        "کلی"
+      ]
+    },
+    {
+      "id": 54,
+      "parentId": 52,
+      "nameUrdu": "غسل کا بیان",
+      "slug": "ghusl",
+      "fullSlug": "ibadat/taharat/ghusl",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "غسل",
+        "جنابت",
+        "غسل کا طریقہ",
+        "واجبات غسل"
+      ]
+    },
+    {
+      "id": 55,
+      "parentId": 52,
+      "nameUrdu": "حیض و نفاس و استحاضہ",
+      "slug": "haiz-o-nifas",
+      "fullSlug": "ibadat/taharat/haiz-o-nifas",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "حیض",
+        "نفاس",
+        "استحاضہ",
+        "ماہواری",
+        "خون"
+      ]
+    },
+    {
+      "id": 56,
+      "parentId": 52,
+      "nameUrdu": "نجاسات اور استنجا",
+      "slug": "najasat-o-istinjjah",
+      "fullSlug": "ibadat/taharat/najasat-o-istinjjah",
+      "level": 3,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "نجاست",
+        "پیشاب",
+        "پاخانہ",
+        "منی",
+        "مذی",
+        "ودی",
+        "استنجا"
+      ]
+    },
+    {
+      "id": 57,
+      "parentId": 35,
+      "nameUrdu": "زکوٰۃ",
+      "slug": "zakat",
+      "fullSlug": "ibadat/zakat",
+      "level": 2,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "زکوٰۃ",
+        "صدقہ",
+        "نصاب",
+        "عشر",
+        "صدقۃ الفطر",
+        "مالداری",
+        "مصارف زکوٰۃ"
+      ]
+    },
+    {
+      "id": 58,
+      "parentId": 57,
+      "nameUrdu": "اموال زکوٰۃ و نصاب",
+      "slug": "amwal-e-zakat-o-nisab",
+      "fullSlug": "ibadat/zakat/amwal-e-zakat-o-nisab",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "نصاب زکوٰۃ",
+        "سونا چاندی",
+        "نقدی",
+        "مال تجارت",
+        "بکریاں گائے اونٹ"
+      ]
+    },
+    {
+      "id": 59,
+      "parentId": 57,
+      "nameUrdu": "مصارف زکوٰۃ",
+      "slug": "masarif-e-zakat",
+      "fullSlug": "ibadat/zakat/masarif-e-zakat",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "مستحقین زکوٰۃ",
+        "فقراء",
+        "مساکین",
+        "عاملین",
+        "فی سبیل اللہ",
+        "ابن السبیل"
+      ]
+    },
+    {
+      "id": 60,
+      "parentId": 57,
+      "nameUrdu": "صدقۃ الفطر و نفلی صدقات",
+      "slug": "sadqa-e-fitr",
+      "fullSlug": "ibadat/zakat/sadqa-e-fitr",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "فطرانہ",
+        "صدقہ فطر",
+        "نفلی صدقہ",
+        "خیرات"
+      ]
+    },
+    {
+      "id": 61,
+      "parentId": 35,
+      "nameUrdu": "روزہ",
+      "slug": "roza",
+      "fullSlug": "ibadat/roza",
+      "level": 2,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "روزہ",
+        "صوم",
+        "رمضان",
+        "سحری",
+        "افطاری",
+        "اعتکاف",
+        "فدیہ",
+        "کفارہ روزہ"
+      ]
+    },
+    {
+      "id": 62,
+      "parentId": 61,
+      "nameUrdu": "رمضان و روزے کے مسائل",
+      "slug": "masail-e-ramadan",
+      "fullSlug": "ibadat/roza/masail-e-ramadan",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ماہ رمضان",
+        "روزہ کے احکام",
+        "مفطرات",
+        "روزہ توڑنے والی چیزیں"
+      ]
+    },
+    {
+      "id": 63,
+      "parentId": 61,
+      "nameUrdu": "قضا و فدیہ و کفارہ",
+      "slug": "qaza-o-fidya",
+      "fullSlug": "ibadat/roza/qaza-o-fidya",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "قضا روزہ",
+        "بیمار کا روزہ",
+        "حاملہ کا روزہ",
+        "فدیہ",
+        "کفارہ"
+      ]
+    },
+    {
+      "id": 64,
+      "parentId": 61,
+      "nameUrdu": "نفلی روزے اور اعتکاف",
+      "slug": "nawafil-roza-o-aitikaf",
+      "fullSlug": "ibadat/roza/nawafil-roza-o-aitikaf",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "شوال کے چھ روزے",
+        "عاشوراء",
+        "عرفہ کا روزہ",
+        "ایام بیض",
+        "اعتکاف",
+        "شب قدر"
+      ]
+    },
+    {
+      "id": 65,
+      "parentId": 35,
+      "nameUrdu": "حج و عمرہ",
+      "slug": "hajj-o-umrah",
+      "fullSlug": "ibadat/hajj-o-umrah",
+      "level": 2,
+      "sortOrder": 5,
+      "isActive": true,
+      "keywords": [
+        "حج",
+        "عمرہ",
+        "طواف",
+        "سعی",
+        "احرام",
+        "میقات",
+        "منیٰ",
+        "مزدلفہ",
+        "عرفات",
+        "جمرات",
+        "قربانی"
+      ]
+    },
+    {
+      "id": 66,
+      "parentId": 65,
+      "nameUrdu": "احکام احرام و میقات",
+      "slug": "ahkam-e-ihram",
+      "fullSlug": "ibadat/hajj-o-umrah/ahkam-e-ihram",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "احرام",
+        "میقات",
+        "ممنوعات احرام",
+        "دم",
+        "جنایات"
+      ]
+    },
+    {
+      "id": 67,
+      "parentId": 65,
+      "nameUrdu": "مناسک حج و عمرہ",
+      "slug": "manasik-hajj-o-umrah",
+      "fullSlug": "ibadat/hajj-o-umrah/manasik-hajj-o-umrah",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "طواف",
+        "سعی",
+        "صفا مروہ",
+        "وقوف عرفہ",
+        "رمی جمار",
+        "حلق و تقصیر"
+      ]
+    },
+    {
+      "id": 68,
+      "parentId": 65,
+      "nameUrdu": "زیارت مدینہ منورہ",
+      "slug": "ziyarat-madinah",
+      "fullSlug": "ibadat/hajj-o-umrah/ziyarat-madinah",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "زیارت مسجد نبوی",
+        "مسجد قبا",
+        "شہداء احد",
+        "بقیع"
+      ]
+    },
+    {
+      "id": 69,
+      "parentId": null,
+      "nameUrdu": "معاملات",
+      "slug": "muamalat",
+      "fullSlug": "muamalat",
+      "level": 1,
+      "sortOrder": 6,
+      "isActive": true,
+      "keywords": [
+        "معاملات",
+        "لین دین",
+        "نکاح",
+        "طلاق",
+        "خرید و فروخت",
+        "وراثت",
+        "معاشرت"
+      ]
+    },
+    {
+      "id": 70,
+      "parentId": 69,
+      "nameUrdu": "نکاح",
+      "slug": "nikah",
+      "fullSlug": "muamalat/nikah",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "نکاح",
+        "شادی",
+        "رشتہ",
+        "مہر",
+        "ولی",
+        "گواہ",
+        "ایجاب و قبول",
+        "ولیمہ",
+        "حرمت نکاح"
+      ]
+    },
+    {
+      "id": 71,
+      "parentId": 70,
+      "nameUrdu": "ارکان و شرائط نکاح",
+      "slug": "sharaait-nikah",
+      "fullSlug": "muamalat/nikah/sharaait-nikah",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ولی کی اجازت",
+        "گواہ",
+        "خطبہ نکاح",
+        "بغیر ولی نکاح"
+      ]
+    },
+    {
+      "id": 72,
+      "parentId": 70,
+      "nameUrdu": "مہر و نفقہ",
+      "slug": "mahr-o-nafaqa",
+      "fullSlug": "muamalat/nikah/mahr-o-nafaqa",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "حق مہر",
+        "مہر معجل",
+        "مہر مؤجل",
+        "نان نفقہ",
+        "بیوی کا خرچ"
+      ]
+    },
+    {
+      "id": 73,
+      "parentId": 70,
+      "nameUrdu": "محرمات نکاح و کفو",
+      "slug": "muharramat-nikah",
+      "fullSlug": "muamalat/nikah/muharramat-nikah",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "محرم عورتیں",
+        "رضاعت",
+        "دودھ کا رشتہ",
+        "کفو"
+      ]
+    },
+    {
+      "id": 74,
+      "parentId": 69,
+      "nameUrdu": "طلاق",
+      "slug": "talaq",
+      "fullSlug": "muamalat/talaq",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "طلاق",
+        "خلع",
+        "عدت",
+        "رجوع",
+        "فسخ نکاح",
+        "تین طلاق",
+        "طلاق مغلظہ"
+      ]
+    },
+    {
+      "id": 75,
+      "parentId": 74,
+      "nameUrdu": "احکام طلاق",
+      "slug": "ahkam-talaq",
+      "fullSlug": "muamalat/talaq/ahkam-talaq",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ایک مجلس کی تین طلاق",
+        "طلاق رجعی",
+        "طلاق بائن",
+        "غصے میں طلاق"
+      ]
+    },
+    {
+      "id": 76,
+      "parentId": 74,
+      "nameUrdu": "خلع و فسخ",
+      "slug": "khula-o-faskh",
+      "fullSlug": "muamalat/talaq/khula-o-faskh",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "خلع",
+        "فسخ نکاح",
+        "عدالتی تنسیخ",
+        "حق مہر کی واپسی"
+      ]
+    },
+    {
+      "id": 77,
+      "parentId": 74,
+      "nameUrdu": "عدت و سوگ",
+      "slug": "iddat-o-sog",
+      "fullSlug": "muamalat/talaq/iddat-o-sog",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "عدت طلاق",
+        "عدت وفات",
+        "حاملہ کی عدت",
+        "سوگ کے احکام"
+      ]
+    },
+    {
+      "id": 78,
+      "parentId": 69,
+      "nameUrdu": "مالی معاملات",
+      "slug": "mali-muamalat",
+      "fullSlug": "muamalat/mali-muamalat",
+      "level": 2,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "مال",
+        "خرید و فروخت",
+        "تجارت",
+        "سود",
+        "ربا",
+        "بینک",
+        "کرنسی",
+        "قرض",
+        "انشورنس",
+        "نوکری",
+        "پینشن",
+        "حصص",
+        "شیئرز"
+      ]
+    },
+    {
+      "id": 79,
+      "parentId": 78,
+      "nameUrdu": "بیوع و تجارت",
+      "slug": "buyoo-o-tijarat",
+      "fullSlug": "muamalat/mali-muamalat/buyoo-o-tijarat",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "خرید و فروخت",
+        "بیع",
+        "خیار",
+        "دکان",
+        "سامان بیچنا",
+        "سگریٹ",
+        "گٹکا",
+        "حلال روزی",
+        "والد کی دکان",
+        "والد کا تعاون",
+        "کام میں ہاتھ بٹانا"
+      ]
+    },
+    {
+      "id": 80,
+      "parentId": 78,
+      "nameUrdu": "سود اور بینکاری",
+      "slug": "sood-o-banking",
+      "fullSlug": "muamalat/mali-muamalat/sood-o-banking",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "سود",
+        "ربا",
+        "ربا الفضل",
+        "ربا النسیئہ",
+        "بینک سود",
+        "پینشن",
+        "پینشن بیچنا",
+        "پینشن بیچنے",
+        "پیشگی رقم",
+        "سودی قرض"
+      ]
+    },
+    {
+      "id": 81,
+      "parentId": 78,
+      "nameUrdu": "جدید مالیاتی مسائل",
+      "slug": "jadeed-maliyati-masail",
+      "fullSlug": "muamalat/mali-muamalat/jadeed-maliyati-masail",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "کریپٹو",
+        "بٹ کوائن",
+        "شیئر مارکیٹ",
+        "انشورنس",
+        "تکافل",
+        "آن لائن کمائی",
+        "نیٹ ورک مارکیٹنگ"
+      ]
+    },
+    {
+      "id": 82,
+      "parentId": 78,
+      "nameUrdu": "قرض و رہن و امانت",
+      "slug": "qarz-o-rehn",
+      "fullSlug": "muamalat/mali-muamalat/qarz-o-rehn",
+      "level": 3,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "قرض",
+        "رہن",
+        "گروی",
+        "امانت",
+        "ودیعت",
+        "ضمانت"
+      ]
+    },
+    {
+      "id": 83,
+      "parentId": 69,
+      "nameUrdu": "معاشرت و حقوق",
+      "slug": "muasharat-o-huqooq",
+      "fullSlug": "muamalat/muasharat-o-huqooq",
+      "level": 2,
+      "sortOrder": 4,
+      "isActive": true,
+      "keywords": [
+        "معاشرت",
+        "والدین کے حقوق",
+        "رشتہ دار",
+        "پڑوسی",
+        "حسن اخلاق",
+        "صلہ رحمی",
+        "قطع رحمی"
+      ]
+    },
+    {
+      "id": 84,
+      "parentId": 83,
+      "nameUrdu": "حقوق الوالدین و اولاد",
+      "slug": "huqooq-walidain-o-aulad",
+      "fullSlug": "muamalat/muasharat-o-huqooq/huqooq-walidain-o-aulad",
+      "level": 3,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "والدین کی اطاعت",
+        "نافرمانی",
+        "گناہ کے کام میں مدد",
+        "اولاد کی تربیت",
+        "عقیقہ"
+      ]
+    },
+    {
+      "id": 85,
+      "parentId": 83,
+      "nameUrdu": "حقوق الزوجین",
+      "slug": "huqooq-e-zaujain",
+      "fullSlug": "muamalat/muasharat-o-huqooq/huqooq-e-zaujain",
+      "level": 3,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "میاں بیوی کے حقوق",
+        "حسن معاشرت",
+        "نشوز",
+        "مارپیٹ"
+      ]
+    },
+    {
+      "id": 86,
+      "parentId": 83,
+      "nameUrdu": "صلہ رحمی و پڑوسی",
+      "slug": "sila-rehmi",
+      "fullSlug": "muamalat/muasharat-o-huqooq/sila-rehmi",
+      "level": 3,
+      "sortOrder": 3,
+      "isActive": true,
+      "keywords": [
+        "رشتہ دار",
+        "پڑوسی کے حقوق",
+        "دوستی",
+        "میل جول"
+      ]
+    },
+    {
+      "id": 87,
+      "parentId": null,
+      "nameUrdu": "مسالک، تقلید اور ردِ بدعات",
+      "slug": "adyan-o-masalik",
+      "fullSlug": "adyan-o-masalik",
+      "level": 1,
+      "sortOrder": 7,
+      "isActive": true,
+      "keywords": [
+        "مسلک",
+        "مذہب",
+        "دیوبندی",
+        "بریلوی",
+        "اہل تشیع",
+        "رافضی",
+        "اہل حدیث"
+      ]
+    },
+    {
+      "id": 88,
+      "parentId": 87,
+      "nameUrdu": "مسالک اربعہ اور تقلید",
+      "slug": "taqleed-o-masalik",
+      "fullSlug": "adyan-o-masalik/taqleed-o-masalik",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "تقلید",
+        "اجتہاد",
+        "حنفی",
+        "شافعی",
+        "مالکی",
+        "حنبلی"
+      ]
+    },
+    {
+      "id": 89,
+      "parentId": 87,
+      "nameUrdu": "ردِ بدعات و رسومات",
+      "slug": "radd-e-bidaat",
+      "fullSlug": "adyan-o-masalik/radd-e-bidaat",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "تعزیہ",
+        "مزارات",
+        "قبر پرستی",
+        "فاتحہ خوانی",
+        "نذر و نیاز"
+      ]
+    },
+    {
+      "id": 90,
+      "parentId": null,
+      "nameUrdu": "زبان، ادب اور مزاح",
+      "slug": "zaban-adab-o-mizah",
+      "fullSlug": "zaban-adab-o-mizah",
+      "level": 1,
+      "sortOrder": 8,
+      "isActive": true,
+      "keywords": [
+        "ادب",
+        "شاعری",
+        "مزاح",
+        "مذاق",
+        "جھوٹ",
+        "فلمیں",
+        "ڈرامے",
+        "موسیقی",
+        "گانے"
+      ]
+    },
+    {
+      "id": 91,
+      "parentId": null,
+      "nameUrdu": "متفرقات",
+      "slug": "mutafarriqat",
+      "fullSlug": "mutafarriqat",
+      "level": 1,
+      "sortOrder": 9,
+      "isActive": true,
+      "keywords": [
+        "متفرق",
+        "عام مسائل",
+        "جدید فقہی مسائل",
+        "سواری",
+        "کھیل کود",
+        "لباس"
+      ]
+    },
+    {
+      "id": 92,
+      "parentId": null,
+      "nameUrdu": "اسلام اور عصر حاضر",
+      "slug": "islam-aur-asr-e-hazir",
+      "fullSlug": "islam-aur-asr-e-hazir",
+      "level": 1,
+      "sortOrder": 10,
+      "isActive": true,
+      "keywords": [
+        "عصر حاضر",
+        "سیاست",
+        "جمہوریت",
+        "ووٹ",
+        "بین الاقوامی تعلقات",
+        "غیر مسلم ممالک کا سفر",
+        "سعودی عرب",
+        "وزٹ ویزا"
+      ]
+    },
+    {
+      "id": 93,
+      "parentId": 92,
+      "nameUrdu": "سیاسی و بین الاقوامی امور",
+      "slug": "siyasi-o-bainul-aqwami",
+      "fullSlug": "islam-aur-asr-e-hazir/siyasi-o-bainul-aqwami",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "سیاست",
+        "حکمران کی اطاعت",
+        "خروج",
+        "غیر مسلم ریاستیں",
+        "سعودی عرب کی حکومت",
+        "مملکت"
+      ]
+    },
+    {
+      "id": 94,
+      "parentId": 92,
+      "nameUrdu": "جدید تمدن اور اسلام",
+      "slug": "jadeed-tamaddun",
+      "fullSlug": "islam-aur-asr-e-hazir/jadeed-tamaddun",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "میڈیا",
+        "انٹرنیٹ",
+        "سوشل میڈیا",
+        "مصنوعی ذہانت",
+        "فیشن"
+      ]
+    },
+    {
+      "id": 95,
+      "parentId": null,
+      "nameUrdu": "تاریخ و سیرت",
+      "slug": "tareekh-o-seerat",
+      "fullSlug": "tareekh-o-seerat",
+      "level": 1,
+      "sortOrder": 11,
+      "isActive": true,
+      "keywords": [
+        "سیرت",
+        "تاریخ",
+        "نبی کریم کی زندگی",
+        "صحابہ",
+        "خلفائے راشدین",
+        "تابعین"
+      ]
+    },
+    {
+      "id": 96,
+      "parentId": 95,
+      "nameUrdu": "سیرت النبی ﷺ",
+      "slug": "seerat-un-nabi",
+      "fullSlug": "tareekh-o-seerat/seerat-un-nabi",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "ولادت",
+        "بعثت",
+        "ہجرت",
+        "غزوات",
+        "وفات",
+        "شمائل نبوی"
+      ]
+    },
+    {
+      "id": 97,
+      "parentId": 95,
+      "nameUrdu": "تاریخ صحابہ و ائمہ",
+      "slug": "tareekh-sahaba",
+      "fullSlug": "tareekh-o-seerat/tareekh-sahaba",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "ابوبکر",
+        "عمر",
+        "عثمان",
+        "علی",
+        "عائشہ",
+        "صحابہ کرام"
+      ]
+    },
+    {
+      "id": 98,
+      "parentId": null,
+      "nameUrdu": "علاج و معالجہ",
+      "slug": "ilaaj-o-mualaja",
+      "fullSlug": "ilaaj-o-mualaja",
+      "level": 1,
+      "sortOrder": 12,
+      "isActive": true,
+      "keywords": [
+        "علاج",
+        "دوا",
+        "ڈاکٹر",
+        "دم",
+        "رقیہ شرعیہ",
+        "طب نبوی",
+        "پوسٹ مارٹم",
+        "خون دینا",
+        "عضا کا عطیہ"
+      ]
+    },
+    {
+      "id": 99,
+      "parentId": 98,
+      "nameUrdu": "رقیہ شرعیہ و دم",
+      "slug": "ruqyah-shariyyah",
+      "fullSlug": "ilaaj-o-mualaja/ruqyah-shariyyah",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "دم",
+        "جھاڑ پھونک",
+        "سحر",
+        "نظر",
+        "آسیب",
+        "تعویذ"
+      ]
+    },
+    {
+      "id": 100,
+      "parentId": 98,
+      "nameUrdu": "طبی مسائل",
+      "slug": "tibbi-masail",
+      "fullSlug": "ilaaj-o-mualaja/tibbi-masail",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "آپریشن",
+        "خون چڑھانا",
+        "اعضاء کی پیوند کاری",
+        "اسقاط حمل",
+        "ٹیسٹ ٹیوب بے بی"
+      ]
+    },
+    {
+      "id": 101,
+      "parentId": null,
+      "nameUrdu": "فقہ اور اصول فقہ",
+      "slug": "fiqh-aur-usool-e-fiqh",
+      "fullSlug": "fiqh-aur-usool-e-fiqh",
+      "level": 1,
+      "sortOrder": 13,
+      "isActive": true,
+      "keywords": [
+        "فقہ",
+        "اصول فقہ",
+        "اجماع",
+        "قیاس",
+        "استدلال",
+        "قواعد فقہیہ"
+      ]
+    },
+    {
+      "id": 102,
+      "parentId": null,
+      "nameUrdu": "اجتماعی نظام",
+      "slug": "ijtimaee-nizam",
+      "fullSlug": "ijtimaee-nizam",
+      "level": 1,
+      "sortOrder": 14,
+      "isActive": true,
+      "keywords": [
+        "اجتماعی",
+        "جماعت",
+        "امیر",
+        "شورٰی",
+        "نظم و ضبط",
+        "بیت المال"
+      ]
+    },
+    {
+      "id": 103,
+      "parentId": null,
+      "nameUrdu": "خواتین واطفال",
+      "slug": "khawateen-wa-atfal",
+      "fullSlug": "khawateen-wa-atfal",
+      "level": 1,
+      "sortOrder": 15,
+      "isActive": true,
+      "keywords": [
+        "خواتین",
+        "عورت",
+        "حجاب",
+        "پردہ",
+        "بچے",
+        "تربیت اطفال",
+        "زیورات"
+      ]
+    },
+    {
+      "id": 104,
+      "parentId": 103,
+      "nameUrdu": "حجاب و پردہ",
+      "slug": "hijab-o-parda",
+      "fullSlug": "khawateen-wa-atfal/hijab-o-parda",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "پردہ",
+        "برقع",
+        "نقاب",
+        "بے پردگی",
+        "غیر محرم",
+        "محرم"
+      ]
+    },
+    {
+      "id": 105,
+      "parentId": 103,
+      "nameUrdu": "خواتین کے مخصوص مسائل",
+      "slug": "khawateen-makhsoos-masail",
+      "fullSlug": "khawateen-wa-atfal/khawateen-makhsoos-masail",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "عورتوں کی نماز",
+        "خوشبو لگانا",
+        "نوکری",
+        "بیوٹی پارلر",
+        "بال کٹوانا"
+      ]
+    },
+    {
+      "id": 106,
+      "parentId": null,
+      "nameUrdu": "اسلام اور تصوف",
+      "slug": "islam-aur-tasawwuf",
+      "fullSlug": "islam-aur-tasawwuf",
+      "level": 1,
+      "sortOrder": 16,
+      "isActive": true,
+      "keywords": [
+        "تصوف",
+        "صوفیت",
+        "پیر",
+        "مرید",
+        "بیعت",
+        "کشف",
+        "الہام",
+        "وحدت الوجود"
+      ]
+    },
+    {
+      "id": 107,
+      "parentId": null,
+      "nameUrdu": "بحث اور مباحثہ",
+      "slug": "behs-aur-mubahisa",
+      "fullSlug": "behs-aur-mubahisa",
+      "level": 1,
+      "sortOrder": 17,
+      "isActive": true,
+      "keywords": [
+        "مناظرہ",
+        "مباحثہ",
+        "اختلافی مسائل",
+        "آداب اختلاف"
+      ]
+    },
+    {
+      "id": 108,
+      "parentId": null,
+      "nameUrdu": "اسلام اور ٹیکنالوجی",
+      "slug": "islam-aur-technology",
+      "fullSlug": "islam-aur-technology",
+      "level": 1,
+      "sortOrder": 18,
+      "isActive": true,
+      "keywords": [
+        "ٹیکنالوجی",
+        "کمپیوٹر",
+        "موبائل",
+        "آن لائن سافٹ ویئر",
+        "گیمز"
+      ]
+    },
+    {
+      "id": 109,
+      "parentId": null,
+      "nameUrdu": "حجیت حدیث",
+      "slug": "hujjiyat-e-hadith",
+      "fullSlug": "hujjiyat-e-hadith",
+      "level": 1,
+      "sortOrder": 19,
+      "isActive": true,
+      "keywords": [
+        "حجیت حدیث",
+        "منکرین حدیث",
+        "پرویزیت",
+        "اطاعت رسول"
+      ]
+    },
+    {
+      "id": 110,
+      "parentId": null,
+      "nameUrdu": "تعلیم و تعلم",
+      "slug": "taleem-o-taallum",
+      "fullSlug": "taleem-o-taallum",
+      "level": 1,
+      "sortOrder": 20,
+      "isActive": true,
+      "keywords": [
+        "تعلیم",
+        "تعلم",
+        "استاد",
+        "شاگرد",
+        "مدرسہ",
+        "کتاب العلم",
+        "طلب علم"
+      ]
+    },
+    {
+      "id": 111,
+      "parentId": 110,
+      "nameUrdu": "کتاب العلم",
+      "slug": "kitab-ul-ilm",
+      "fullSlug": "taleem-o-taallum/kitab-ul-ilm",
+      "level": 2,
+      "sortOrder": 1,
+      "isActive": true,
+      "keywords": [
+        "طلب علم فریضہ",
+        "عالم",
+        "متعلم",
+        "علم نافع",
+        "آداب علم"
+      ]
+    },
+    {
+      "id": 112,
+      "parentId": 110,
+      "nameUrdu": "متفرقات تعلیم",
+      "slug": "mutafarriqat-taleem",
+      "fullSlug": "taleem-o-taallum/mutafarriqat-taleem",
+      "level": 2,
+      "sortOrder": 2,
+      "isActive": true,
+      "keywords": [
+        "سکول",
+        "کالج",
+        "مخلوط تعلیم",
+        "امتحانات"
+      ]
+    },
+    {
+      "id": 113,
+      "parentId": null,
+      "nameUrdu": "جمعیت فتویٰ کمیٹی",
+      "slug": "jamiat-fatwa-committee",
+      "fullSlug": "jamiat-fatwa-committee",
+      "level": 1,
+      "sortOrder": 21,
+      "isActive": true,
+      "keywords": [
+        "جمعیت",
+        "فتویٰ کمیٹی",
+        "دار الافتاء",
+        "صوبائی جمعیت",
+        "اکابر اہل حدیث"
+      ]
+    }
+  ],
+  "fatawa": [
+    {
+      "id": 9,
+      "question_number": "Q-000009",
+      "fatwa_number": "F-000004",
+      "slug": "hai-me-me-9",
+      "title": "میں سفر میں تھا اور جمعہ کا دن تھا کیا مجھ پر جمعہ فرض تھا یا نہیں تھا میں نے ظہر پڑھ لی ت...",
+      "final_title": "میں سفر میں تھا اور جمعہ کا دن تھا کیا مجھ پر جمعہ فرض تھا یا نہیں تھا میں نے ظہر پڑھ لی ت...",
+      "category_id": 30,
+      "question": "میرا سوال یہ ہے کہ میں سفر میں تھا اور جمعہ کا دن تھا کیا مجھ پر جمعہ فرض تھا یا نہیں تھا میں نے ظہر پڑھ لی تھی اس کا شرعی حکم کیا ہے؟",
+      "original_question_text": "میرا سوال یہ ہے کہ میں سفر میں تھا اور جمعہ کا دن تھا کیا مجھ پر جمعہ فرض تھا یا نہیں تھا میں نے ظہر پڑھ لی تھی اس کا شرعی حکم کیا ہے؟",
+      "refined_question": "میرا سوال یہ ہے کہ میں سفر میں تھا اور جمعہ کا دن تھا کیا مجھ پر جمعہ فرض تھا یا نہیں تھا میں نے ظہر پڑھ لی تھی اس کا شرعی حکم کیا ہے؟",
+      "original_transcript": "میرا سوال یہ ہے کہ جی میں سفر میں تھا اور جمعہ کا دن تھا تو جی کیا میرے اوپر جمعہ فرض تھا یا نہیں تھا مطلب میں نے ظہر پڑھ لی تھی تو اس کا کیا حکم ہے؟",
+      "answer": "اگر مسافر کسی ایسے مقام پر مقیم نہ ہو جہاں جمعہ قائم ہو، یا دورانِ سفر ہو تو اس پر نمازِ جمعہ فرض نہیں ہے بلکہ وہ نمازِ ظہر قصر کرکے ادا کرے گا۔ اگر اس نے نمازِ ظہر ادا کر لی ہے تو اس کی نماز درست ہے۔",
+      "asked_by_name": "عبد اللہ بن سلیمان",
+      "city": "ممبئی",
+      "mufti_name": "جمعیت فتویٰ کمیٹی",
+      "reference_link": "",
+      "date": "28/9/2026",
+      "status": "answered",
+      "visibility": "public",
+      "views_count": 7,
+      "is_featured": false,
+      "is_important": false,
+      "audio": {
+        "url": "/uploads/fatawa_attachments/sample-voice.webm",
+        "filename": "audio-question.webm",
+        "originalname": "صوتی سوال",
+        "mimetype": "audio/webm",
+        "size": 0,
+        "duration": "02:18",
+        "duration_seconds": 138,
+        "source": "recorded_audio",
+        "processing_status": "transcribed",
+        "detected_language": "اردو",
+        "confidence": 95,
+        "has_multiple_questions": false,
+        "multiple_questions_details": "",
+        "segments": [
+          {
+            "timestamp": "00:00",
+            "start_seconds": 0,
+            "end_seconds": 12,
+            "text": "میرا سوال یہ ہے کہ جی میں سفر میں تھا",
+            "confidence": 96
+          },
+          {
+            "timestamp": "00:12",
+            "start_seconds": 12,
+            "end_seconds": 28,
+            "text": "اور جمعہ کا دن تھا تو جی کیا میرے اوپر جمعہ فرض تھا یا نہیں تھا",
+            "confidence": 94
+          },
+          {
+            "timestamp": "00:28",
+            "start_seconds": 28,
+            "end_seconds": 48,
+            "text": "مطلب میں نے ظہر پڑھ لی تھی تو اس کا کیا حکم ہے؟",
+            "confidence": 95
+          }
+        ],
+        "uploaded_at": "2026-09-28T11:38:13.081Z"
+      },
+      "created_at": "2026-09-28T11:38:13.131Z"
+    },
+    {
+      "id": 1,
+      "question_number": "Q-000001",
+      "fatwa_number": "F-000001",
+      "slug": "gunah-ke-kam-me-walid-ki-madad-karna-kaisa-hai-1",
+      "title": "گناہ کے کام میں والد محترم کی مدد کرنا کیسا ہے؟",
+      "final_title": "گناہ کے کام میں والد محترم کی مدد کرنا کیسا ہے؟",
+      "category_id": 79,
+      "question": "میرے والد کی ایک دکان ہے، جہاں سے وہ کول ڈرنک، آئیس کریم اور الکٹرک کے سامان فروخت کرتے ہیں، اور اس کے ساتھ میں سگریٹ اور گٹکا بھی بیچتے ہیں۔ والد صاحب کو کئی بار سمجھایا کے یہ سب نہیں بیچنا چاہیے وہ نہیں سمجھ رہے، ایسی صورت میں ہمیں کیا کرنا چاہئے؟ میرے پاس کوئی کام نہیں ہے، اور میں اپنے والد کے ساتھ دکان پر ان کے کام میں ہاتھ بٹا رہا ہوں، ذرا میری رہنمائی فرمائیں کہ ایسی صورت میں مجھے کیا کرنا چاہیے؟",
+      "original_question_text": "میرے والد کی ایک دکان ہے، جہاں سے وہ کول ڈرنک، آئیس کریم اور الکٹرک کے سامان فروخت کرتے ہیں، اور اس کے ساتھ میں سگریٹ اور گٹکا بھی بیچتے ہیں۔ والد صاحب کو کئی بار سمجھایا کے یہ سب نہیں بیچنا چاہیے وہ نہیں سمجھ رہے، ایسی صورت میں ہمیں کیا کرنا چاہئے؟ میرے پاس کوئی کام نہیں ہے، اور میں اپنے والد کے ساتھ دکان پر ان کے کام میں ہاتھ بٹا رہا ہوں، ذرا میری رہنمائی فرمائیں کہ ایسی صورت میں مجھے کیا کرنا چاہیے؟",
+      "refined_question": "میرے والد کی ایک دکان ہے، جہاں سے وہ کول ڈرنک، آئیس کریم اور الکٹرک کے سامان فروخت کرتے ہیں، اور اس کے ساتھ میں سگریٹ اور گٹکا بھی بیچتے ہیں۔ والد صاحب کو کئی بار سمجھایا کے یہ سب نہیں بیچنا چاہیے وہ نہیں سمجھ رہے، ایسی صورت میں ہمیں کیا کرنا چاہئے؟ میرے پاس کوئی کام نہیں ہے، اور میں اپنے والد کے ساتھ دکان پر ان کے کام میں ہاتھ بٹا رہا ہوں، ذرا میری رہنمائی فرمائیں کہ ایسی صورت میں مجھے کیا کرنا چاہیے؟",
+      "original_transcript": "",
+      "answer": "صورت مسؤلہ میں ہمیں یہ بات جان لینی چاہیے کہ اسلامی شریعت میں ہر وہ چیز حرام ہے جو نشہ اور سکر کا باعث ہے، جیسا کہ حدیث مبارک میں ہے ’’كُلُّ مُسْكِرٍ خَمْرٌ، وكُلُّ مُسْكِرٍ حَرامٌ‘‘  کہ ہر نشہ آور چیز خمر ہے اور ہر قسم کا نشہ حرام ہے۔ [صحیح مسلم: ٢٠٠٣]\nاور یہ بات بھی جان لینی چاہیے کہ نشے کی مقدار چاہے  کم ہو یازیادہ ہو اسے بھی حرام قرار دیا گیاہے ،’’ما أسْكرَ كثيرُهُ فقليلُهُ حرامٌ‘‘  يعني جس کی زیادہ مقدار نشہ پیدا کرے تو اس کی کم مقدار بھی حرام ہے۔ [سنن النسائی: ٥٦٠٧، حسن صحیح]\nچنانچہ یہ بات واضح ہو گئی کہ شراب یا نشہ پیدا کرنے والی تمام چیزیں ،اس کی گولیاں ،ڈرگس ،تمباکو اور سیکریٹ وغیرہ کی تمام نوعیتیں چاہے کم ہوں یا زیادہ ہوں یہ سب کے سب اس حکم میں داخل ہیں ۔\nاوریہ شرعی قاعدہ ہے کہ جو چیزیں حرام ہیں یا حرمت میں داخل ہیں تو ان کی تجارت کرنا، خرید و فروخت کرنا، اس سے نفع حاصل کرنا، اسے کمائی کا ذریعہ بنانا بھی شرعی طور پر حرام ہے۔ \nاس لئے  آپ کو چاہیے کہ فرمان باری: (وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ) کی بنیادوں پر چلیں ،جہاں نیکی ہو اچھائی ہو وہاں آپ اپنے والد کا تعاون کریں اور جہاں برائی ،حرام کام ہو، اللہ کی ناراضگی کا باعث بننے والے امور ہوں تو انھیں نصیحت کریں اوران سے دور رہیں۔ اللہ رب العالمین ہم سب کو نیک توفیق دے۔ھذاماعندی واللہ اعلم بالصواب۔",
+      "asked_by_name": "اقبال الھندی",
+      "city": "ممبئی",
+      "mufti_name": "ابوالمظفر  عبدالحکیم عبدالمعبود المدنی",
+      "reference_link": "",
+      "date": "29/08/ 2023",
+      "status": "answered",
+      "visibility": "public",
+      "views_count": 153,
+      "is_featured": false,
+      "is_important": false,
+      "audio": null,
+      "created_at": "2023-08-29T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "question_number": "Q-000002",
+      "fatwa_number": "F-000002",
+      "slug": "pension-bechne-ki-shari-hasiyat-kya-hai-2",
+      "title": "پینشن بیچنے کی شرعی حیثیت کیا ہے؟",
+      "final_title": "پینشن بیچنے کی شرعی حیثیت کیا ہے؟",
+      "category_id": 58,
+      "question": "گورنمنٹ سرونٹ جب سبکدوش ہوتے ہیں تو حکومت کی جانب سے وہ پینشن کے حقدار قرار پاتے ہیں جو انہیں ماہانہ ادا کی جاتی ہے ۔\nحکومت کی پالیسی کے مطابق پینشنر اپنی پینشن کا چالیس فیصد تک کا حصہ اپنی مرضی سے بیچ سکتا ہے ،اسے پینشن کا بیچنا (commutation of pension )  کہتے ہیں ۔اس کے عوض پینشنر کو ایک اندازے کے مطابق چالیس فیصد حصہ کے سو گنا تک رقم پیشگی ادا کر دی جاتی ہے لیکن اس کے بدلے میں پینشن کا چالیس فیصد حصہ پندرہ سال(180ماہ) تک روک دیا جاتاہے ۔ اگر پندرہ سال سے پہلے ہی پینشنر کی وفات ہوجاتی ہے تو حکومت کی جانب سے کوئی رقم وصول نہیں کی جاتی۔        مثال: \n(1)  زید کی پینشن 2500 روپے مقرر کی گئی ۔ \n(2 )  زید اپنی پینشن کا چالیس فیصد تک حصہ یعنی 1000روپے تک بیچ سکتا ہے ۔\n(3)   اس کے عوض زید کو 1000 کا تقریبا سو گنا یعنی ایک لاکھ روپے پیشگی وصول ہونگے ۔\n(4)  لیکن اب زید کو پندرہ سالوں تک 2500 روپے کی بجائے 1500 پینشن ملینگی ۔\n(5)  یعنی حکومت زید سے پیشگی رقم ایک لاکھ کے عوض پندرہ سال میں ایک لاکھ اسی ہزار روپے (180000) وصول کرےگی ۔\n(6)  لیکن اگر پندرہ سال سے قبل ہی زید کی وفات ہوجاتی ہے تو  ذید کے اہل خانہ سے کوئی رقم وصول نہیں کی جائےگی ۔\n(7)   حکومت کی پالیسی کے مطابق زید کو پینشن بیچنا لاذمی نہیں ہے ۔\n       ایسی صورت میں اگر کوئی شخص  اپنی پینشن بیچ کر پیشگی رقم حاصل کرنا چاہتا ہے تو اس عمل کی شرعی حیثیت کیا ہونگی ۔ کیا یہ لیں دین  سود ی عمل ہوگا؟ برائے مہربانی رہنمائی فرمائے۔",
+      "original_question_text": "گورنمنٹ سرونٹ جب سبکدوش ہوتے ہیں تو حکومت کی جانب سے وہ پینشن کے حقدار قرار پاتے ہیں جو انہیں ماہانہ ادا کی جاتی ہے ۔\nحکومت کی پالیسی کے مطابق پینشنر اپنی پینشن کا چالیس فیصد تک کا حصہ اپنی مرضی سے بیچ سکتا ہے ،اسے پینشن کا بیچنا (commutation of pension )  کہتے ہیں ۔اس کے عوض پینشنر کو ایک اندازے کے مطابق چالیس فیصد حصہ کے سو گنا تک رقم پیشگی ادا کر دی جاتی ہے لیکن اس کے بدلے میں پینشن کا چالیس فیصد حصہ پندرہ سال(180ماہ) تک روک دیا جاتاہے ۔ اگر پندرہ سال سے پہلے ہی پینشنر کی وفات ہوجاتی ہے تو حکومت کی جانب سے کوئی رقم وصول نہیں کی جاتی۔        مثال: \n(1)  زید کی پینشن 2500 روپے مقرر کی گئی ۔ \n(2 )  زید اپنی پینشن کا چالیس فیصد تک حصہ یعنی 1000روپے تک بیچ سکتا ہے ۔\n(3)   اس کے عوض زید کو 1000 کا تقریبا سو گنا یعنی ایک لاکھ روپے پیشگی وصول ہونگے ۔\n(4)  لیکن اب زید کو پندرہ سالوں تک 2500 روپے کی بجائے 1500 پینشن ملینگی ۔\n(5)  یعنی حکومت زید سے پیشگی رقم ایک لاکھ کے عوض پندرہ سال میں ایک لاکھ اسی ہزار روپے (180000) وصول کرےگی ۔\n(6)  لیکن اگر پندرہ سال سے قبل ہی زید کی وفات ہوجاتی ہے تو  ذید کے اہل خانہ سے کوئی رقم وصول نہیں کی جائےگی ۔\n(7)   حکومت کی پالیسی کے مطابق زید کو پینشن بیچنا لاذمی نہیں ہے ۔\n       ایسی صورت میں اگر کوئی شخص  اپنی پینشن بیچ کر پیشگی رقم حاصل کرنا چاہتا ہے تو اس عمل کی شرعی حیثیت کیا ہونگی ۔ کیا یہ لیں دین  سود ی عمل ہوگا؟ برائے مہربانی رہنمائی فرمائے۔",
+      "refined_question": "گورنمنٹ سرونٹ جب سبکدوش ہوتے ہیں تو حکومت کی جانب سے وہ پینشن کے حقدار قرار پاتے ہیں جو انہیں ماہانہ ادا کی جاتی ہے ۔\nحکومت کی پالیسی کے مطابق پینشنر اپنی پینشن کا چالیس فیصد تک کا حصہ اپنی مرضی سے بیچ سکتا ہے ،اسے پینشن کا بیچنا (commutation of pension )  کہتے ہیں ۔اس کے عوض پینشنر کو ایک اندازے کے مطابق چالیس فیصد حصہ کے سو گنا تک رقم پیشگی ادا کر دی جاتی ہے لیکن اس کے بدلے میں پینشن کا چالیس فیصد حصہ پندرہ سال(180ماہ) تک روک دیا جاتاہے ۔ اگر پندرہ سال سے پہلے ہی پینشنر کی وفات ہوجاتی ہے تو حکومت کی جانب سے کوئی رقم وصول نہیں کی جاتی۔        مثال: \n(1)  زید کی پینشن 2500 روپے مقرر کی گئی ۔ \n(2 )  زید اپنی پینشن کا چالیس فیصد تک حصہ یعنی 1000روپے تک بیچ سکتا ہے ۔\n(3)   اس کے عوض زید کو 1000 کا تقریبا سو گنا یعنی ایک لاکھ روپے پیشگی وصول ہونگے ۔\n(4)  لیکن اب زید کو پندرہ سالوں تک 2500 روپے کی بجائے 1500 پینشن ملینگی ۔\n(5)  یعنی حکومت زید سے پیشگی رقم ایک لاکھ کے عوض پندرہ سال میں ایک لاکھ اسی ہزار روپے (180000) وصول کرےگی ۔\n(6)  لیکن اگر پندرہ سال سے قبل ہی زید کی وفات ہوجاتی ہے تو  ذید کے اہل خانہ سے کوئی رقم وصول نہیں کی جائےگی ۔\n(7)   حکومت کی پالیسی کے مطابق زید کو پینشن بیچنا لاذمی نہیں ہے ۔\n       ایسی صورت میں اگر کوئی شخص  اپنی پینشن بیچ کر پیشگی رقم حاصل کرنا چاہتا ہے تو اس عمل کی شرعی حیثیت کیا ہونگی ۔ کیا یہ لیں دین  سود ی عمل ہوگا؟ برائے مہربانی رہنمائی فرمائے۔",
+      "original_transcript": "",
+      "answer": "الحمد للہ رب العالمین، والصلاۃ والسلام علی أشرف الأنبیاء والمرسلین، ومن تبعھم بإحسان إلی یوم الدین، وبعد:\nالجواب بعون الله الوهاب.\n        صورت مسؤولہ میں واضح ہوکہ:    مذکورہ معاملہ شریعت کی رو سے ناجائز ہے، کیونکہ:\nاولاً:       اس میں سود کی دونوں شکلیں (ایک جنس کی چیز کو کمی بیشی کے ساتھ بیچنا اور اُدھار بیچنا) پائی جاتی ہیں: \nچنانچہ کمپنی  پینشنر سے ایک لاکھ کے عوض ایک لاکھ اَسی ہزار روپئے وصول کرتی ہے، یہ ایک ہی جنس کی مالیت کو کمی بیشی کے ساتھ بیچنا ہے۔\nاسی طرح  پینشنر چالیس فیصد حصے کو اُدھار کے عوض بیچتا ہے جو خریدار کو کمپنی سے بعد میں ملے گا، جبکہ یہ رقم اُسے خریدار سے نقد مل جاتی ہے۔ \nیہ دونوں ہی شکلیں سود کہلاتی ہیں اور احادیث رسول ﷺ میں دونوں صریح الفاظ میں ممنوع ہیں ، نبی کریم ﷺ کا ارشاد ہے:\n’’لا تبيعوا الذهب بالذهب، إلا مثلا بمثل، ولا تشفوا بعضھا على بعض، ولا تبيعوا الورق بالورق، إلا مثلا بمثل، ولا تشفوا بعضھا على بعض، ولا تبيعوا منھا غائبا بناجز‘‘.(صحیح مسلم، حدیث: ۱۵۸۴)۔\nسونے کو سونے کے بدلے برابر سرابر ہی بیچو، اس میں ایک دوسرے سے کمی بیشی نہ کرو، اور چاندی کو چاندی کے بدلے برابر سرابر ہی بیچو، اس میں ایک دوسرے سے کمی بیشی نہ کرو، اور اس میں کسی اُدھار کو نقد سے نہ بیچو۔\nاسی طرح ابوسعید خدری رضی اللہ عنہ فرماتے ہیں: کہ میرے کانوں نے رسول اللہ ﷺکو فرماتے ہوئے سنا: \n’’لا تبيعوا الذهب بالذهب، ولا تبيعوا الورق بالورق، إلا مثلا بمثل، ولا تشفوا بعضه على بعض، ولا تبيعوا شيئا غائبا منه بناجز، إلا يدا بيد‘‘.(صحیح مسلم، حدیث: ۱۵۸۴)\nسونے کو سونے کے بدلے اور چاندی کو چاندی کے بدلے برابر سرابر ہی بیچو،اس میں آپس میں کمی بیشی نہ کرو، نہ اس میں سے کسی ادھار کو نقد کے بدلے بیچو، الا یہ کہ ہاتھوں ہاتھ ہو۔\nایک روایت میں الفاظ یہ ہیں:\n’’لا تبيعوا الذهب بالذهب، ولا الورق بالورق، إلا وزنا بوزن، مثلا بمثل، سواء بسواء’’(صحیح مسلم، حدیث: ۱۵۸۴)۔\nسونے کو سونے کے عوض اور چاندی کو چاندی کے عوض نہ بیچو ، سوائے برابر وزن کے ساتھ، بالکل یکساں، اور بالکل برابر۔\nعثمان غنی رضی اللہ عنہ بیان کرتے ہیں کہ رسول اللہ ﷺ نے فرمایا: \n’’لا تبيعوا الدينار بالدينارين، ولا الدرهم بالدرهمين“ (صحیح مسلم، حدیث: ۱۵۸۵)۔\nایک دینار کو دو دیناروں کے بدلے نہ بیچو، نہ ایک درہم کو دو درہموں کے بدلے۔\nصحیح بخاری میں حضرات براء بن عازب اور زید بن ارقم رضی اللہ عنہما کی تجارت کا واقعہ منقول ہے، چنانچہ ابو المنہال بیان کرتے ہیں کہ میں نے براء بن عازب اور زید بن ارقم رضی اللہ عنہما سے ’’صرف‘‘(سونے کو سونے کے بدلے یا چاندی کو چاندی کے بدلے خریدو فروخت کرنے) کے بارے میں پوچھا تو انہوں نے فرمایا: \n’’كُنَّا تَاجِرَيْنِ عَلَى عَهْدِ رَسُولِ اللَّهِ صلی اللہ علیہ وسلم ، فَسَأَلْنَا رَسُولَ اللَّهِ صلی اللہ علیہ وسلم  عَنِ الصَّرْفِ، فَقَالَ: إِنْ كَانَ يَدًا بِيَدٍ فَلاَ بَأْسَ، وَإِنْ كَانَ نَسَاءً فَلاَ يَصْلُحُ “(صحيح البخاري، حدیث: ۲۰۶۰، نیز دیکھئے: ۲۴۹۷)۔\nہم رسول اللہ ﷺ کے زمانے میں تجارت کرتے تھے لہٰذا ہم نے رسول اللہ ﷺ سے’’صرف‘‘ کےبارے میں پوچھاتو آپ ﷺ نے فرمایا: اگر ہاتھوں ہاتھ ہو تو کوئی حرج نہیں، اور اگر ادھار ہو تو درست نہیں ہے۔ \nاور دوسری روایت میں فرمایا:’’مَا كَانَ يَدًا بِيَدٍ، فَخُذُوهُ وَمَا كَانَ نَسِيئَةً فَذَرُوهُ’’ (جو ہاتھو ہاتھ ہو اُسے لے لو، اور جو ادھار ہو اُسے چھوڑ دو)۔ \nثانیاً:   اس معاملہ میں دوسری  قباحت یہ ہےکہ اس میں ایک ایسی چیز کو فروخت کیا جارہا ہے جو بیچنے والے کے پاس موجود نہیں ہے، اور ایسی چیزکو بیچنا منع ہے۔ چنانچہ حکیم بن حزام رضی اللہ عنہ بیان کرتے ہیں کہ میں نے پوچھا: اے اللہ کے رسول ! ایک شخص مجھ سے بیچنے کا مطالبہ کررہا ہے ، جبکہ وہ چیز ابھی میرے پاس موجود نہیں ہے، تو کیا میں اُس چیز کوبیچ سکتا ہوں؟ آپ ﷺ نے فرمایا: ’’لَا تَبِعْ مَا لَيْسَ عِنْدَكَ ‘‘.(جو چیز تمہارے پا س نہ ہو اُسے نہ بیچو) (سنن ابن ماجہ،حدیث:۲۱۸۷، علامہ البانی رحمہ اللہ نے اسے صحیح قرار دیا ہے)۔\nثالثاً:  آج کل دنیا  کے مختلف ممالک میں رائج کرنسیوں کا حکم بھی وہی ہے جو درہم ودینار کا ہے، جیساکہ مخفی نہیں۔\nلہٰذا مذکورہ معاملہ شریعت کی رو سے ناجائز ہے، اور چونکہ حکومت کی پالیسی کے مطابق پینشن بیچنا لازمی بھی نہیں ہے اس لئے اس معاملہ سے اجتناب کیا جائے۔         \nھذا ما عندنا، واللہ أعلم بالصواب۔                                                        \n                                               (شعبۂ إفتاء صوبائی جمعیت اہل حدیث ممبئی)",
+      "asked_by_name": "سائل",
+      "city": "ممبئی",
+      "mufti_name": "ابو عبد اللہ عنایت اللہ بن حفیظ اللہ المدنی",
+      "reference_link": "https://drive.google.com/file/d/11VP-uVGOyN6or-FNrZk_I2G-rX4BPA2e/view",
+      "date": "۲۴/اکتوبر ۲۰۲۳ء",
+      "status": "answered",
+      "visibility": "public",
+      "views_count": 103,
+      "is_featured": false,
+      "is_important": false,
+      "audio": null,
+      "created_at": "2023-10-24T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "question_number": "Q-000003",
+      "fatwa_number": "F-000003",
+      "slug": "ghair-muslimon-ka-madinah-munawwarah-me-dakhil-hona-3",
+      "title": "غیر مسلموں کا مدینہ منورہ میں داخل ہونا کیسا ہے؟",
+      "final_title": "غیر مسلموں کا مدینہ منورہ میں داخل ہونا کیسا ہے؟",
+      "category_id": 31,
+      "question": "غیر مسلموں کے مدینہ منورہ میں داخل ہونے کا  شرعی حکم کیا ہے؟ کتاب وسنت اور فہم سلف کی روشنی میں وضاحت فرمائیں۔ جزاکم اللہ خیرا",
+      "original_question_text": "غیر مسلموں کے مدینہ منورہ میں داخل ہونے کا  شرعی حکم کیا ہے؟ کتاب وسنت اور فہم سلف کی روشنی میں وضاحت فرمائیں۔ جزاکم اللہ خیرا",
+      "refined_question": "غیر مسلموں کے مدینہ منورہ میں داخل ہونے کا  شرعی حکم کیا ہے؟ کتاب وسنت اور فہم سلف کی روشنی میں وضاحت فرمائیں۔ جزاکم اللہ خیرا",
+      "original_transcript": "",
+      "answer": "✺ چند دنوں قبل ہندوستان کی وزیر برائے اقلیتی امور اسمرتی ایرانی سعودی عرب کے دورے پر تھیں، مدینہ منورہ میں بھی ان کی آمد ہوئی اور انہوں نے مسجد قبا اور مسجد نبوی کے اردگرد وزٹ کیا جس کی کچھ تصاویر سوشل میڈیا پر گردش کر رہی ہیں۔\nاور اس پر ہر آدمی اپنے اپنے حساب سے فتوی جاری کر رہا ہے. \n☜ یوں تو ہر مسئلہ کو کتاب و سنت کی روشنی میں سمجھنا چاہیے، لیکن شرعی مسائل کو بالخصوص جذبات کے بجائے کتاب و سنت اور اقوال علماء کی روشنی میں ہی سمجھنے کی کوشش کرنی چاہیے، اپنے نزاع اور آپسی اختلاف کے حل کیلئے کتاب و سنت کو ہی فیصل ماننا چاہیے، وہاں سے جو فیصلہ ملے بسر چشم اسے قبول کرنا چاہیے.. \n⦿ اصل مسئلہ کی وضاحت سے قبل چند چیزوں کا جان لینا بہت ضروری ہے تاکہ تحریر پڑھتے وقت کسی قسم کی الجھن کا شکار ہونے سے بچا جا سکے. \n   ◈ أ - جب لفظ حجاز بولا جاتا ہے تو اس میں مدینہ منورہ داخل ہوتا ہے. \n   ◈ ب - مکہ، مدینہ بلکہ حجاز کے پورے علاقے میں غیر مسلموں کو رہائش اختیار کرنے کی اجازت دینا بالاتفاق درست نہیں ہے الا یہ کہ کوئی خاص مصلحت ہو، لیکن دائمی قیام کہ اجازت درست نہیں. \n   ◈ ج - ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِنَّمَا الْمُشْرِكُونَ نَجَسٌ فَلَا يَقْرَبُوا الْمَسْجِدَ الْحَرَامَ بَعْدَ عَامِهِمْ هَٰذَا ۚ وَإِنْ خِفْتُمْ عَيْلَةً فَسَوْفَ يُغْنِيكُمُ اللَّهُ مِن فَضْلِهِ إِن شَاءَ ۚ إِنَّ اللَّهَ عَلِيمٌ حَكِيمٌ﴾ [التوبة ٢٨]. \nاے ایمان والو! بے شک مشرک بالکل ہی نجس ہیں، وه اس سال کے بعد مسجد حرام کے پاس بھی نہ پھٹکنے پائیں، اگر تمہیں مفلسی کا خوف ہے تو اللہ تمہیں دولت مند کر دے گا اپنے فضل سے اگر چاہے اللہ علم وحکمت واﻻ ہے. \nیہ آیت صرف حرم مکی کیلئے خاص ہے جس کی تفصیل ذیل کی سطور میں آئے گی ان شاء اللہ.. \n   ◈ د - حرم مکی اور حرم مدنی کے احکام میں علمائے کرام نے تفریق کی ہے. \n   ◈ ھ - ہم اس تحریر میں دو مسئلے کی وضاحت ضروری سمجھتے ہیں. \nپہلا مسئلہ: غیر مسلموں کے مدینہ منورہ میں داخل ہونے کا شریعت میں کیا حکم ہے؟\nدوسرا مسئلہ: غیر مسلموں کے مسجد نبوی میں داخل ہونے کا کیا حکم ہے؟\n\n◙ پہلا مسئلہ:  \nبغرض مصلحت غیر مسلموں کے مدینہ منورہ میں داخل ہونے کے جواز پر فقہائے کرام کا اتفاق ہے. [الموسوعة الفقهية الكويتية: ١٧؍۲۰۵]\n❍ امام نووی رحمہ اللہ فرماتے ہیں: \n\"علمائے کرام فرماتے ہیں: غیر مسلم حجاز کے علاقے میں سفر کر سکتے ہیں، انہیں روکا نہیں جائے گا، تاہم انہیں وہاں تین دن سے زیادہ ٹھہرنے نہیں دیا جائے، جیسا کہ امام شافعی رحمہ اللہ اور ان سے اتفاق رکھنے والے کہتے ہیں، البتہ حرم مکی کے حدود میں غیر مسلموں کو کسی بھی صورت میں داخل ہونے کی اجازت دینا جائز نہیں...\"\n[المنهاج: ١١؍ ۹٤]\n\n❍ امام ابو محمد الحسين بن مسعود بغوی رحمہ اللہ فرماتے ہیں: غیر مسلموں کیلئے اسلامی ممالک میں داخل ہونے کے تئیں تین قسم کے احکام ہیں:\n❶ حرم مکی: اس کے حدود میں غیر مسلموں کو کسی بھی صورت میں داخل ہونے کی اجازت دینا جائز نہیں گرچہ وہ غیر مسلم ذمی ہی کیوں نہ ہو.\n❐ کیونکہ اللہ رب العالمین نے فرمایا: \n﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِنَّمَا الْمُشْرِكُونَ نَجَسٌ فَلَا يَقْرَبُوا الْمَسْجِدَ الْحَرَامَ بَعْدَ عَامِهِمْ هَٰذَا ۚ وَإِنْ خِفْتُمْ عَيْلَةً فَسَوْفَ يُغْنِيكُمُ اللَّهُ مِن فَضْلِهِ إِن شَاءَ ۚ إِنَّ اللَّهَ عَلِيمٌ حَكِيمٌ﴾ [التوبة ٢٨]. \nاے ایمان والو! بے شک مشرک بالکل ہی نجس ہیں، وه اس سال کے بعد مسجد حرام کے پاس بھی نہ پھٹکنے پائیں، اگر تمہیں مفلسی کا خوف ہے تو اللہ تمہیں دولت مند کر دے گا اپنے فضل سے اگر چاہے اللہ علم وحکمت واﻻ ہے.\n☜ اگر دار الکفر سے کوئی حکومتی قاصد حرم مکی کے حاکم سے ملنے آئے تو اسے بھی داخل ہونے نہ دیا جائے، بلکہ امام وقت حدود حرم سے باہر نکل کر اس سے گفتگو کرے، یا اپنے کسی نائب کو بھیجے. \n❷ حجاز کا علاقہ (اس میں مدینہ منورہ بھی داخل ہے): حاکم وقت کی اجازت سے کافر وہاں جا سکتے ہیں، لیکن سفر کی مدت سے زیادہ وہاں وہ قیام نہیں کر سکتے، کیونکہ عمر رضی اللہ عنہ نے جب انہیں جلا وطن کیا تھا تو اس کے بعد  انہیں بغرض تجارت وغیرہ آنے کی اجازت دیتے تھے. \n❸ حرم مکی اور حجاز کے علاوہ دیگر مسلم ممالک میں ذمی کی حیثیت سے غیر مسلمین جاکر قیام کر سکتے ہیں. \n[شرح السنة: ١١؍۱۸۳]\n❍ حافظ ابن رجب رحمہ اللہ فرماتے ہیں: \n\"عمر بن عبدالعزیز رحمہ اللہ نے ولید بن عبد الملک کے دور حکومت میں مسجد نبوی کی تعمیر و ترمیم کیلئے نصرانی مزدور کو اجرت پر رکھا تھا\".\n[فتح الباري: ٣؍۲۹۷]\n❍ ابن قدامہ رحمہ اللہ فرماتے ہیں: \n\"غیر مسلمین کو حجاز کے علاقے  میں بسنے کی اجازت نہیں دی جا سکتی، تاہم انہیں داخل ہونے کی اجازت دینا درست ہے، کیوں کہ وہ لوگ امیر المومنین عمر اور عثمان رضی اللہ عنہما کے زمانے میں اور ان کے بعد کے خلفا کے زمانے میں وہاں جایا کرتے تھے، ہاں بلا اجازت داخل نہیں ہو سکتے، حجاز میں ان مشرکین کا داخل ہونا مسلمانوں کی ضرورت و مصلحت کی خاطر ہے، اور یہ حاکم وقت کی رائے پر موقوف ہے کہ انہیں وہاں داخل ہونے کی اجازت دے یا نہ دے، اجازت ملنے کے بعد جب وہ حجاز کے علاقے میں داخل ہو تو تین دن سے زیادہ نہ رکے، اس کی دلیل یہ ہے کہ عمر رضی اللہ عنہ نے غیر مسلمین تاجروں کو تین دن کیلئے مدینہ میں داخل ہونے کی اجازت دی تھی..\"\n[الكافي في فقه الإمام أحمد: ٤؍۱۸۰]\n❍ ابن قدامہ رحمہ اللہ مزید فرماتے ہیں: \n\"غیر مسلموں کیلئے بغرض تجارت وغیرہ سرزمین حجاز میں داخل ہونا جائز ہے، عمر رضی اللہ عنہ کے زمانے میں نصاریٰ مدینہ منورہ میں بغرض تجارت آیا کرتے تھے.....\"\n[المغني: ٩؍ ۳۵۹]\n❍ امام ابن القیم رحمہ اللہ فرماتے جس کا خلاصہ یہ ہے کہ: \n\"غیر مسلموں کو مدینہ منورہ میں داخل ہونے سے منع نہیں کیا جائے گا، کیونکہ نبی کریم صلی اللہ علیہ و سلم نے نجران سے آنے والے نصاریٰ کے وفد کو اپنی مسجد میں ٹھہرایا تھا، اور جس آیت میں مسجد حرام میں مشرکوں کے داخل ہونے کی ممانعت ہے اس میں مدینہ منورہ شامل نہیں ہے\". \n[أحكام أهل الذمة: ١؍۳۹۷]\n❍ مزید فرماتے ہیں: \n\"جب مذکورہ بالا آیت نازل ہوئی تو یہود خیبر میں اور اس کے ارد گرد رہتے تھے، انہیں مدینہ منورہ میں آنے سے نہیں روکا جاتا تھا، بلکہ نبی کریم صلی اللہ علیہ وسلم اپنی زندگی کے آخری ایام تک ان سے معاملات کرتے رہے، چنانچہ جب آپ صلی اللہ علیہ وسلم کی وفات ہوئی تو چند صاع غلہ کے عوض آپ کی زرہ ایک یہودی کے پاس گروی تھی..\nنجران سے آنے والے نصاریٰ اور قبیلہ ثقیف کے مشرکین کو نبی کریم صلی اللہ علیہ و سلم نے اپنی مسجد میں ٹھہرایا تھا. (اور نبی کریم کی صلی اللہ علیہ و سلم کی مسجد میں ٹھہرنے کیلئے مدینہ میں داخل ہونا ضروری ہے)\". \n[أحكام أهل الذمة: ١؍٤٠٢]\n❍ شیخ ابن باز رحمہ اللہ فرماتے ہیں:\n\"آیت بالا سے غیر مسلمین کے مدینہ منورہ میں داخل ہونے کی حرمت ثابت نہیں ہوتی، کیونکہ نجران کے نصاریٰ اور قبیلہ ثقیف کا مشرک وفد نبی کریم صلی اللہ علیہ و سلم سے ملنے کیلئے مدینہ میں داخل ہوا تھا، اس سے یہ بات واضح ہوتی ہے کہ حرم مدنی کا حکم حرم مکی جیسا نہیں ہے..\" \n❍ شیخ ابن عثيمين رحمہ اللہ فرماتے ہیں:\n\"حرم مکی میں مشرکین داخل نہیں ہو سکتے جب کہ مدینہ منورہ میں داخل ہو سکتے ہیں\". \n[مجموع فتاوى ورسائل العثيمين: ٢٢؍٢٤٠]\n❍ شيخ صالح الفوزان حفظه الله فرماتے ہیں:\n \"مدینہ مکہ طرح نہیں ہے کہ اس میں کفار داخل نہیں ہو سکتے، گرچہ مدینہ بھی مکہ کی طرح حرم ہے، لیکن کفار مدینہ منورہ میں داخل ہو سکتے ہیں، کیونکہ نبی کریم صلی اللہ علیہ و سلم کی زندگی کے آخری ایام میں نجران کے نصاریٰ اور بعض مشرکین مدینہ منورہ میں داخل ہوئے تھے...\" [آڈیو]\n\n◙ دوسرا مسئلہ:\nاور رہی بات کہ کفار و مشرکین مسجد نبوی میں داخل ہوسکتے ہیں یا نہیں؟ \n☜ تو اس کا جواب یہ ہے کہ: ضرورت و مصلحت کی غرض سے غیر مسلمین مسجد نبوی میں داخل ہو سکتے ہیں جس کی بعض دلیلیں سطور بالا میں گذریں، مزید دلیل ملاحظہ فرمائیں: \n❍ ثمامہ بن اثال رضی اللہ عنہ کو اسلام لانے سے قبل آپ صلی اللہ علیہ وسلم نے مسجد نبوی کے کھمبے سے باندھ دیا تھا. \n[صحیح بخاری: ٤٣٧٢]\n❍ جبیر بن مطعم رضی اللہ عنہ جب حالت شرک میں تھے تو مغرب کی نماز کے وقت مسجد نبوی میں داخل ہوئے تھے. \n[مسند احمد: ١٦٩٦٦]\nشیخ البانی رحمہ اللہ نے اسے صحیح قرار دیا ہے [الثمر المستطاب: ٢؍ ۷۷۲]\n❍ شیخ البانی رحمہ اللہ فرماتے ہیں: \n\"آیت بالا میں خصوصیت کے ساتھ مسجد حرام کا ذکر کرنا اس بات کی دلیل ہے کہ مسجد حرام کے علاوہ دیگر مساجد میں کفار و مشرکین داخل ہو سکتے ہیں، جس کی تائید مذکورہ بالا احادیث سے ہوتی ہے\". \n[الثمر المستطاب: ٢؍ ۷۷۲]\n\n✺ سعودی عرب کے خلاف برصغیر کے ایران نواز شیعہ و روافض خاص طور پر، اور ایسے ہی بعض متعصب دیوبندی، بریلوی، جماعت اسلامی اور ان کے افکار سے متاثر لوگ عام طور پر سب سے زیادہ بولتے ہیں، افواہیں پھیلاتے اور غلط پروپیگنڈہ کرتے ہیں، اور کسی مسئلہ کا شرعی حکم جانے بغیر سعودی عرب پر طرح طرح کے الزامات لگاتے ہیں، ان تینوں مکاتب فکر کا تعلق فقہ حنفی سے ہے، اور فقہ حنفی کے مطابق تو مدینہ منورہ کے ساتھ ساتھ مکہ مکرمہ میں بھی غیر مسلمین جا سکتے ہیں، جب کہ جمہور علمائے کرام نے حرم مکی میں غیر مسلمین کے دخول کو کسی بھی حالت میں جائز قرار نہیں دیا ہے.\nاگر یہ افراد کسی مسئلہ میں سعودی عرب کے خلاف بولنے سے قبل اس کا شرعی حکم جان لیتے، اپنے علما سے دریافت کرلیتے تو زیادہ بہتر ہوتا، اور زبان و قلم کا وقار بھی مجروح نہیں ہوتا. \n\n☜ خلاصہ کلام یہ کہ: \nبغرض مصلحت و ضرورت حاکم وقت کی اجازت سے غیر مسلمین مدینہ منورہ میں داخل ہو سکتے ہیں، اس بات پر علمائے کرام کا اتفاق ہے. \nواللہ اعلم\n\n(اضافہ: مشروط اجازت کی قید سے اس بات کی وضاحت ہوجاتی ہے ایسی مقدس جگہوں کو عام سیاحتی تفریح گاہ نہیں بنایا جاسکتا)۔",
+      "asked_by_name": "ابو عبد الرحمن",
+      "city": "ممبئی",
+      "mufti_name": "ابو احمد کلیم الدین یوسف مدنیؔ حفظہ اللہ",
+      "reference_link": "",
+      "date": "۱۰؍ جنوری ۲۰۲۴ء ، مطابق: ۲۷؍ جمادی الثانی ۱۴۴۵ھ",
+      "status": "answered",
+      "visibility": "public",
+      "views_count": 181,
+      "is_featured": false,
+      "is_important": false,
+      "audio": null,
+      "created_at": "2024-01-10T10:00:00.000Z"
+    }
+  ],
+  "generatedAt": "2026-12-29T20:30:00Z"
+}

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
-  <script>window.__SJAHM_REL_PREFIX__ = ".";</script>
-  <script src="./javascript/live-remote-tunnel.js?v=v13"></script>
+  <script>window.__SJAHM_REL_PREFIX__ = "..";</script>
+  <script src="./javascript/fatawa-voice-engine.js?v=v20"></script>
+  <script src="./javascript/live-remote-tunnel.js?v=v20"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -2549,15 +2550,16 @@
       color: #0f172a;
     }
   </style>
-  <link rel="canonical" href="http://127.0.0.1:5000/fatawa">
+  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v20">
+  <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
   <meta property="og:description" content="قرآن و سنت کی روشنی میں اپنے شرعی، فقہی، عائلی اور معاشی مسائل کے مستند جوابات کے لیے دار الافتاء صوبائی جمعیت اہل حدیث ممبئی سے رجوع کریں۔">
-  <meta property="og:url" content="http://127.0.0.1:5000/fatawa">
+  <meta property="og:url" content="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
   <meta name="twitter:description" content="قرآن و سنت کی روشنی میں اپنے شرعی، فقہی، عائلی اور معاشی مسائل کے مستند جوابات کے لیے دار الافتاء صوبائی جمعیت اہل حدیث ممبئی سے رجوع کریں۔">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"http://127.0.0.1:5000/#organization","name":"صوبائی جمعیت اہل حدیث ممبئی — Subai Jamiat Ahle Hadees Mumbai","alternateName":"Subai Jamiat Ahle Hadees Mumbai","url":"http://127.0.0.1:5000","logo":"http://127.0.0.1:5000/images/logo-square.png","sameAs":["https://www.facebook.com/subaijamiatahlehadeesmumbai1/","https://twitter.com/JamiatSubai","https://www.youtube.com/@SubaiJamiatAhleHadeesMumbai","https://t.me/SubaiJamiatAhleHadeesMumbai1"]},{"@type":"WebSite","@id":"http://127.0.0.1:5000/#website","url":"http://127.0.0.1:5000","name":"صوبائی جمعیت اہل حدیث ممبئی","inLanguage":"ur","publisher":{"@id":"http://127.0.0.1:5000/#organization"},"potentialAction":{"@type":"SearchAction","target":"http://127.0.0.1:5000/search?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"سرورق","item":"http://127.0.0.1:5000"},{"@type":"ListItem","position":2,"name":"دار الافتاء — سوال پوچھیں","item":"http://127.0.0.1:5000/fatawa"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://abusufyaan93.github.io/subai-jamiat-portal/#organization","name":"صوبائی جمعیت اہل حدیث ممبئی — Subai Jamiat Ahle Hadees Mumbai","alternateName":"Subai Jamiat Ahle Hadees Mumbai","url":"https://abusufyaan93.github.io/subai-jamiat-portal/","logo":"https://abusufyaan93.github.io/subai-jamiat-portal/images/logo-square.png","sameAs":["https://www.facebook.com/subaijamiatahlehadeesmumbai1/","https://twitter.com/JamiatSubai","https://www.youtube.com/@SubaiJamiatAhleHadeesMumbai","https://t.me/SubaiJamiatAhleHadeesMumbai1"]},{"@type":"WebSite","@id":"https://abusufyaan93.github.io/subai-jamiat-portal/#website","url":"https://abusufyaan93.github.io/subai-jamiat-portal/","name":"صوبائی جمعیت اہل حدیث ممبئی","inLanguage":"ur","publisher":{"@id":"https://abusufyaan93.github.io/subai-jamiat-portal/#organization"},"potentialAction":{"@type":"SearchAction","target":"https://abusufyaan93.github.io/subai-jamiat-portal/search/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"سرورق","item":"https://abusufyaan93.github.io/subai-jamiat-portal/"},{"@type":"ListItem","position":2,"name":"دار الافتاء — سوال پوچھیں","item":"https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/"}]}]}</script>
 </head>
 
 <body data-active="fikh-w-fatawa">
@@ -3626,7 +3628,7 @@ body *::-webkit-scrollbar-thumb:hover {
           placeholder="Q-000001 یا اپنا واٹس ایپ نمبر درج کریں..."
           style="flex: 1; height: 46px; padding: 8px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 15px; outline: none;"
           onkeydown="if(event.key==='Enter'){ event.preventDefault(); runModalQuestionTrack(); }"
-        />
+         aria-label="سوال نمبر یا واٹس ایپ نمبر سے اسٹیٹس تلاش کریں"/>
         <button
           type="button"
           onclick="runModalQuestionTrack()"
@@ -3655,7 +3657,7 @@ body *::-webkit-scrollbar-thumb:hover {
         دار الافتاء صوبائی جمعیت اہل حدیث ممبئی میں تمام شرعی سوالات کے جوابات خالص <b>قرآنِ مجید، صحیح احادیثِ نبویہ ﷺ اور فہمِ سلف صالحین</b> کی روشنی میں جید علمائے کرام اور مفتیانِ عظام کی زیرِ نگرانی مرتب کیے جاتے ہیں۔
       </div>
       <ul style="padding-right: 20px; margin: 0;">
-        <li>ہر استفتاء کا باقاعدہ اندراج کر کے سائل کو فوری ٹریکنگ کوڈ (`Q-XXXXXX`) جاری کیا جاتا ہے۔</li>
+        <li>ہر استفتاء کا باقاعدہ اندراج کر کے سائل کو فوری ٹریکنگ کوڈ (<code>Q-XXXXXX</code>) جاری کیا جاتا ہے۔</li>
         <li>پیچیدہ اور جدید فقہی و معاشی مسائل میں جمعیت فتویٰ کمیٹی کے مفتیانِ کرام باہمی مشاورت اور تحقیق کے بعد فتویٰ جاری فرماتے ہیں۔</li>
         <li>ہر فتویٰ کے ساتھ مستند کتبِ تفسیر، حدیث اور فقہ کے حوالہ جات درج کیے جاتے ہیں تاکہ قارئین کو مکمل بصیرت حاصل ہو۔</li>
       </ul>
@@ -3678,7 +3680,7 @@ body *::-webkit-scrollbar-thumb:hover {
       <p>نیا سوال بھیجنے سے قبل پہلے سرچ انجن میں اپنا مسئلہ تلاش فرمائیں۔ اگر آپ کا مطلوبہ مسئلہ موجود نہ ہو تو <b>«سوال پوچھیں»</b> پر کلک کر کے تحریری یا آڈیو ریکارڈنگ کی صورت میں اپنا سوال ارسال کریں۔</p>
 
       <h4 style="color: #0f766e;"><i class="fa-solid fa-magnifying-glass-location"></i> 3۔ سوال کا اسٹیٹس ٹریک کرنا:</h4>
-      <p>سوال جمع ہونے کے بعد آپ کو ایک <b>استفتاء نمبر (`Q-XXXXXX`)</b> دیا جاتا ہے جس کے ذریعے آپ کسی بھی وقت <b>«سوال ٹریک کریں»</b> میں جا کر جواب کی پیشرفت دیکھ سکتے ہیں۔</p>
+      <p>سوال جمع ہونے کے بعد آپ کو ایک <b>استفتاء نمبر (<code>Q-XXXXXX</code>)</b> دیا جاتا ہے جس کے ذریعے آپ کسی بھی وقت <b>«سوال ٹریک کریں»</b> میں جا کر جواب کی پیشرفت دیکھ سکتے ہیں۔</p>
     </div>
   </div>
 </div>
@@ -3719,7 +3721,8 @@ body *::-webkit-scrollbar-thumb:hover {
       var card = document.getElementById('fatawaSearchEngineCard') || inp;
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      window.location.href = '/fikh-w-fatawa?q=' + encodeURIComponent(q) + '#fatawaSearchEngineCard';
+      var base = window.__SJAHM_BASE_ROOT__ || '..';
+      window.location.href = base.replace(/\/$/, '') + '/fikh-w-fatawa/?q=' + encodeURIComponent(q) + '#fatawaSearchEngineCard';
     }
   }
 
@@ -3750,6 +3753,7 @@ body *::-webkit-scrollbar-thumb:hover {
     var inp = document.getElementById('ufModalTrackInput');
     var resBox = document.getElementById('ufModalTrackResult');
     if (!inp || !resBox) return;
+    var esc = window.DarulIftaEscapeHtml || function(s) { return String(s || '').replace(/[&<>"']/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]; }); };
     var q = inp.value.trim();
     if (!q) {
       resBox.innerHTML = '<div style="color:#dc2626; font-weight:700;">براہِ کرم استفتاء نمبر یا واٹس ایپ نمبر درج کریں۔</div>';
@@ -3759,20 +3763,22 @@ body *::-webkit-scrollbar-thumb:hover {
     fetch('/api/fatawa/track?q=' + encodeURIComponent(q))
       .then(function(r) { return r.json(); })
       .then(function(data) {
-        if (!data || !data.found || !data.results || data.results.length === 0) {
+        var list = (data && Array.isArray(data.results) && data.results.length > 0) ? data.results : (data && data.data ? [data.data] : []);
+        if (!data || (!data.found && data.status !== 'success') || list.length === 0) {
           resBox.innerHTML = '<div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:12px 16px; border-radius:10px;">اس نمبر سے کوئی سوال یا فتویٰ نہیں ملا۔ براہِ کرم درست نمبر درج کریں۔</div>';
           return;
         }
         var html = '';
-        data.results.forEach(function(item) {
+        list.forEach(function(item) {
           var isAns = item.status === 'answered';
+          var ansUrl = item.answer_url || ('../fatawa/' + encodeURIComponent(item.slug || item.id) + '/');
           html += '<div style="background:#f8fafc; border:1.5px solid ' + (isAns ? '#99f6e4' : '#fde68a') + '; border-radius:12px; padding:14px 16px; margin-bottom:10px;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
-              '<span style="font-family:monospace; font-weight:800; color:#0f766e;">' + (item.fatwa_number || item.question_number || ('#' + item.id)) + '</span>' +
-              '<span style="background:' + (isAns ? '#dcfce7' : '#fef3c7') + '; color:' + (isAns ? '#166534' : '#92400e') + '; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:700;">' + (item.status_label || (isAns ? 'جواب جاری ہو چکا ہے' : 'زیرِ غور')) + '</span>' +
+              '<span style="font-family:monospace; font-weight:800; color:#0f766e;">' + esc(item.fatwa_number || item.question_number || ('#' + item.id)) + '</span>' +
+              '<span style="background:' + (isAns ? '#dcfce7' : '#fef3c7') + '; color:' + (isAns ? '#166534' : '#92400e') + '; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:700;">' + esc(item.status_label || item.status_label_urdu || (isAns ? 'جواب جاری ہو چکا ہے' : 'زیرِ غور')) + '</span>' +
             '</div>' +
-            '<div style="font-weight:800; color:#0f172a; margin-bottom:6px;">' + (item.title || 'شرعی استفتاء') + '</div>' +
-            (isAns ? '<a href="./fatawa/' + (item.slug || item.id) + '" style="display:inline-flex; align-items:center; gap:6px; background:#0f766e; color:#fff; padding:5px 14px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:700;">مکمل فتویٰ پڑھیں <i class="fa-solid fa-arrow-left"></i></a>' : '<div style="font-size:12.5px; color:#64748b;">آپ کا سوال دار الافتاء کے مفتیانِ کرام کے پاس زیرِ غور ہے۔</div>') +
+            '<div style="font-weight:800; color:#0f172a; margin-bottom:6px;">' + esc(item.title || 'شرعی استفتاء') + '</div>' +
+            (isAns ? '<a href="' + esc(ansUrl) + '" style="display:inline-flex; align-items:center; gap:6px; background:#0f766e; color:#fff; padding:5px 14px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:700;">مکمل فتویٰ پڑھیں <i class="fa-solid fa-arrow-left"></i></a>' : '<div style="font-size:12.5px; color:#64748b;">آپ کا سوال دار الافتاء کے مفتیانِ کرام کے پاس زیرِ غور ہے۔</div>') +
           '</div>';
         });
         resBox.innerHTML = html;
@@ -3805,6 +3811,9 @@ body *::-webkit-scrollbar-thumb:hover {
           <button type="button" class="mode-btn" id="tabTrackMode" onclick="switchMode('track')">
             <i class="fa-solid fa-magnifying-glass"></i> سوال کا اسٹیٹس چیک کریں
           </button>
+          <a href="./admin/fatawa/" class="mode-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; color:#0f766e;" title="دار الافتاء ایڈمن / مفتی پینل">
+            <i class="fa-solid fa-shield-halved"></i> ایڈمن پینل
+          </a>
         </div>
 
         <div id="googleAuthSection">
@@ -3931,32 +3940,91 @@ body *::-webkit-scrollbar-thumb:hover {
         <input type="hidden" id="authUserId" name="user_id" value="" />
         <input type="hidden" id="authUserPicture" name="user_picture" value="" />
 
-        <!-- ─── ① سوال کی تفصیل اور صوتی سوال ─── -->
+        <!-- ─── ① سوال کی تفصیل اور فوری صوتی اسٹوڈیو ─── -->
         <div class="q-full-width unified-question-wrapper">
           <div class="field-label-row">
             <label for="questionBody" class="q-label">سوال کی تفصیل (لازمی)</label>
-            <span class="input-methods-hint">تحریری یا صوتی سوال درج کریں</span>
+            <span class="input-methods-hint">بول کر فوری ٹیکسٹ تیار کریں یا خود تحریر فرمائیں</span>
           </div>
-          
-          <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا سوال مکمل تفصیل کے ساتھ لکھیں" required minlength="10" oninput="onQuestionInput(this)"></textarea>
+
+          <!-- Hidden fields syncing Polite & Raw layers -->
+          <input type="hidden" id="politeFormattedHidden" name="polite_formatted_question" value="" />
+          <input type="hidden" id="rawTranscriptHidden" name="raw_transcript" value="" />
+
+          <!-- Antigravity-Inspired Live Listening Studio Bar (Active while speaking) -->
+          <div id="agLiveStudioPanel" class="ag-live-studio" role="region" aria-label="لائیو صوتی تحریر اسٹوڈیو">
+            <div class="ag-studio-topbar">
+              <div class="ag-studio-brand">
+                <div class="ag-mini-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="ag-studio-title">دار الافتاء صوتی اسٹوڈیو</span>
+                <span class="ag-studio-timer" id="agStudioTimer">00:00</span>
+              </div>
+              <div class="ag-studio-controls">
+                <button type="button" id="agCtrlPauseBtn" class="ag-ctrl-circle" onclick="pauseResumeRecording()" title="وقفہ / دوبارہ شروع کریں" aria-label="وقفہ یا دوبارہ شروع کریں">
+                  <i class="fa-solid fa-microphone-slash" id="agCtrlPauseIcon"></i>
+                </button>
+                <select id="agVoiceLangSelect" class="ag-lang-select" onchange="changeVoiceStudioLanguage(this.value)" aria-label="صوتی زبان منتخب کریں">
+                  <option value="ur-IN" selected>اردو (ہند)</option>
+                  <option value="ur-PK">اردو (پاکستان)</option>
+                  <option value="hi-IN">ہندی / ہندوستانی</option>
+                  <option value="ar-SA">عربی</option>
+                  <option value="en-IN">انگریزی</option>
+                </select>
+                <button type="button" class="ag-btn-end" onclick="stopVoiceStudio()">
+                  <i class="fa-solid fa-xmark"></i> ختم کریں
+                </button>
+              </div>
+            </div>
+            <div class="ag-studio-body">
+              <div class="ag-studio-status-line">
+                <span id="agStudioStatusText">سن رہا ہے... اپنا شرعی سوال اطمینان سے بیان فرمائیں — الفاظ فوراً تحریر ہو رہے ہیں</span>
+              </div>
+              <div id="agVisualizerRow" class="ag-visualizer-row" aria-hidden="true">
+                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+              </div>
+              <div id="agLiveTranscriptStream" class="ag-live-transcript-stream" aria-live="polite">
+                <span class="ag-live-placeholder">🎙 بولنا شروع کریں... ادھر آپ بولیں گے، ادھر سوال تحریر ہوتا جائے گا۔</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question Textarea + Antigravity Circular Waveform+Sparkle Button -->
+          <div class="question-input-shell">
+            <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا شرعی سوال تفصیل سے لکھیں — یا کونے میں موجود صوتی بٹن دبا کر بولیں، ادھر بولیں ادھر ٹیکسٹ تیار!" required minlength="10" oninput="onQuestionInput(this)"></textarea>
+            <button type="button" id="agVoiceFabBtn" class="ag-voice-fab" onclick="toggleAudioRecording(false)" title="آواز سے فوری سوال تحریر کریں (لائیو وائس اسٹوڈیو)" aria-label="آواز سے فوری سوال تحریر کریں">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="6" y="12" width="2.6" height="8" rx="1.3" fill="currentColor"/>
+                <rect x="11.2" y="8" width="2.6" height="14" rx="1.3" fill="currentColor"/>
+                <rect x="16.4" y="13.5" width="2.6" height="6.5" rx="1.3" fill="currentColor"/>
+                <path d="M21.5 3.5L22.6 6.4L25.5 7.5L22.6 8.6L21.5 11.5L20.4 8.6L17.5 7.5L20.4 6.4L21.5 3.5Z" fill="#38bdf8"/>
+              </svg>
+            </button>
+          </div>
 
           <!-- صوتی سوال: Integrated Action Bar Directly Attached Beneath Textarea -->
           <div class="voice-question-toolbar">
             <div class="voice-toolbar-main">
               <span class="voice-toolbar-title">
                 <i class="fa-solid fa-microphone-lines" style="color: var(--q-primary);"></i>
-                صوتی سوال:
+                فوری صوتی تحریر:
               </span>
               <div class="voice-toolbar-buttons">
-                <button type="button" class="btn-voice-unified btn-rec" id="btnToggleRecording" onclick="toggleAudioRecording()">
+                <button type="button" class="btn-voice-unified btn-rec" id="btnToggleRecording" onclick="toggleAudioRecording(false)">
                   <i class="fa-solid fa-microphone" id="recMicIcon"></i>
-                  <span id="recBtnText">آڈیو ریکارڈ کریں</span>
+                  <span id="recBtnText">بول کر سوال تحریر کریں</span>
+                </button>
+                <button type="button" class="btn-voice-unified btn-up" id="btnAppendVoice" onclick="startVoiceAppend()" style="display: none; background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>مزید بول کر شامل کریں</span>
                 </button>
                 <button type="button" class="btn-voice-unified btn-up" onclick="document.getElementById('audioFileInput').click()">
                   <i class="fa-solid fa-file-audio"></i>
                   <span>آڈیو فائل اپلوڈ کریں</span>
                 </button>
-                <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" style="display: none;" onchange="handleAudioFileSelect(event)" />
+                <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" style="display: none;" onchange="handleAudioFileSelect(event)"  aria-label="صوتی فائل اپلوڈ کریں"/>
               </div>
             </div>
 
@@ -3967,6 +4035,39 @@ body *::-webkit-scrollbar-thumb:hover {
               <button type="button" class="btn-timer-action" id="btnPauseResumeRec" onclick="pauseResumeRecording()" title="وقفہ / جاری رکھیں">
                 <i class="fa-solid fa-pause" id="pauseResumeIcon"></i>
               </button>
+            </div>
+          </div>
+
+          <!-- Live Polite Darul Ifta Proofread & Preview Bar -->
+          <div class="polite-assistant-bar">
+            <div class="polite-assistant-top">
+              <div class="polite-metrics-pill">
+                <span><i class="fa-solid fa-align-right" style="color:#0d9488;"></i> الفاظ: <b id="qWordCount">0</b></span>
+                <span>•</span>
+                <span>حروف: <b id="qCharCount">0</b></span>
+                <span style="color:#0f766e; font-size:11.5px;">(حسبِ ضرورت خود ترمیم و اضافہ فرمائیں)</span>
+              </div>
+              <div class="polite-actions-row">
+                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> عبارت مہذب و درست کریں
+                </button>
+                <button type="button" id="btnUndoPolish" class="btn-polite-action btn-polite-undo" onclick="undoQuestionPolish()" style="display: none;">
+                  <i class="fa-solid fa-rotate-right"></i> اصل تحریر بحال کریں
+                </button>
+              </div>
+            </div>
+
+            <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
+              <div class="polite-preview-head">
+                <span class="polite-preview-badge">
+                  <i class="fa-solid fa-sparkles"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت (مفہوم میں کوئی تبدیلی نہیں):
+                </span>
+                <button type="button" class="btn-polite-action btn-polite-secondary" style="min-height: 30px; padding: 3px 10px; font-size: 12px;" onclick="applyPolitePreviewToBox()">
+                  <i class="fa-solid fa-check-double"></i> سوال باکس میں منتقل کریں
+                </button>
+              </div>
+              <div id="politePreviewText" class="polite-preview-text"></div>
+              <div id="politeCorrectionsChips" class="polite-corrections-chips" style="display: none;"></div>
             </div>
           </div>
 
@@ -4010,7 +4111,7 @@ body *::-webkit-scrollbar-thumb:hover {
             <div class="audio-preview-head">
               <div class="audio-preview-meta">
                 <i class="fa-solid fa-file-audio" style="color: var(--q-primary); font-size: 16px;"></i>
-                <span id="audioFileNameDisplay" class="audio-preview-filename">صوتی سوال.ogg</span>
+                <span id="audioFileNameDisplay" class="audio-preview-filename">صوتی سوال.webm</span>
               </div>
               <button type="button" class="btn-delete-audio-clean" onclick="deleteRecordedAudio()" title="آڈیو حذف کریں">
                 <i class="fa-solid fa-trash-can"></i> حذف کریں
@@ -4032,7 +4133,7 @@ body *::-webkit-scrollbar-thumb:hover {
           <!-- Category Trigger Input & Dropdown Popup -->
           <div class="cat-selector-wrapper" id="catSelectorWrapper">
             <div class="cat-input-trigger" onclick="toggleDropdown()">
-              <input type="text" id="categoryDisplayInput" class="q-input" placeholder="کٹیگری کا انتخاب کریں..." readonly />
+              <input type="text" id="categoryDisplayInput" class="q-input" placeholder="کٹیگری کا انتخاب کریں..." readonly  aria-label="فقہی کٹیگری کا انتخاب کریں"/>
               <i class="fa-solid fa-chevron-down cat-chevron" id="catChevronIcon"></i>
             </div>
 
@@ -4045,7 +4146,7 @@ body *::-webkit-scrollbar-thumb:hover {
             <div class="cat-dropdown-panel" id="catDropdownPanel">
               <div class="cat-search-head">
                 <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
-                <input type="text" id="catFilterInput" placeholder="تلاش کریں... (جیسے: حدیث، قرآن، نماز، بیوع)" oninput="filterDropdownList(this.value)" />
+                <input type="text" id="catFilterInput" placeholder="تلاش کریں... (جیسے: حدیث، قرآن، نماز، بیوع)" oninput="filterDropdownList(this.value)"  aria-label="کٹیگری تلاش کریں"/>
               </div>
 
               <div class="cat-items-list" id="catItemsList">
@@ -4237,9 +4338,9 @@ body *::-webkit-scrollbar-thumb:hover {
                       
                     </div>
                   
-                    <div class="cat-dropdown-group" data-filter="تقابل ادیان و مسالک adyan-o-masalik">
-                      <div class="cat-group-header" onclick="selectCategory(87, 'تقابل ادیان و مسالک', 'تقابل ادیان و مسالک', false)">
-                        <span>تقابل ادیان و مسالک</span>
+                    <div class="cat-dropdown-group" data-filter="مسالک، تقلید اور ردِ بدعات adyan-o-masalik">
+                      <div class="cat-group-header" onclick="selectCategory(87, 'مسالک، تقلید اور ردِ بدعات', 'مسالک، تقلید اور ردِ بدعات', false)">
+                        <span>مسالک، تقلید اور ردِ بدعات</span>
                         
                           <span style="font-size: 12px; opacity: 0.85;">(2 ذیلی)</span>
                         
@@ -4247,11 +4348,11 @@ body *::-webkit-scrollbar-thumb:hover {
 
                       
                         
-                          <div class="cat-sub-item" data-filter="مسالک اربعہ اور تقلید taqleed-o-masalik" onclick="selectCategory(88, 'مسالک اربعہ اور تقلید', 'تقابل ادیان و مسالک / مسالک اربعہ اور تقلید', true)">
+                          <div class="cat-sub-item" data-filter="مسالک اربعہ اور تقلید taqleed-o-masalik" onclick="selectCategory(88, 'مسالک اربعہ اور تقلید', 'مسالک، تقلید اور ردِ بدعات / مسالک اربعہ اور تقلید', true)">
                             <span>مسالک اربعہ اور تقلید</span>
                           </div>
                         
-                          <div class="cat-sub-item" data-filter="ردِ بدعات و رسومات radd-e-bidaat" onclick="selectCategory(89, 'ردِ بدعات و رسومات', 'تقابل ادیان و مسالک / ردِ بدعات و رسومات', true)">
+                          <div class="cat-sub-item" data-filter="ردِ بدعات و رسومات radd-e-bidaat" onclick="selectCategory(89, 'ردِ بدعات و رسومات', 'مسالک، تقلید اور ردِ بدعات / ردِ بدعات و رسومات', true)">
                             <span>ردِ بدعات و رسومات</span>
                           </div>
                         
@@ -4504,7 +4605,7 @@ body *::-webkit-scrollbar-thumb:hover {
                 <div class="country-dropdown-card" id="countryDropdownCard" style="display:none;" role="listbox">
                   <div class="country-search-header">
                     <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                    <input type="text" id="countrySearchInput" class="country-search-input" placeholder="ملک کا نام یا کوڈ تلاش کریں..." autocomplete="off" />
+                    <input type="text" id="countrySearchInput" class="country-search-input" placeholder="ملک کا نام یا کوڈ تلاش کریں..." autocomplete="off"  aria-label="ملک یا ڈائل کوڈ تلاش کریں"/>
                     <button type="button" class="search-clear-btn" id="searchClearBtn" style="display:none;" title="صاف کریں">&times;</button>
                   </div>
                   <div class="country-list-scroll" id="countryListScroll">
@@ -4562,7 +4663,7 @@ body *::-webkit-scrollbar-thumb:hover {
             <div style="font-size: 14px; font-weight: 700; color: #334155;">دستاویز یا تصویر منسلک کرنے کے لیے یہاں کلک کریں</div>
             <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">JPG, PNG, WEBP, PDF, DOC, DOCX, TXT (زیادہ سے زیادہ 25MB)</div>
           </div>
-          <input type="file" id="fileUploadInput" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.txt" style="display: none;" onchange="handleAttachmentSelection(event)" />
+          <input type="file" id="fileUploadInput" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.txt" style="display: none;" onchange="handleAttachmentSelection(event)"  aria-label="منسلکہ دستاویز یا تصویر اپلوڈ کریں"/>
           <div class="attachment-files-list" id="attachmentFilesList"></div>
         </div>
 
@@ -4618,7 +4719,7 @@ body *::-webkit-scrollbar-thumb:hover {
         </div>
 
         <!-- Error & Status Notification -->
-        <div id="formErrorMessage" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px;"></div>
+        <div id="formErrorMessage" role="alert" aria-live="polite" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px;"></div>
 
         <!-- Submit Row  -->
         <div class="submit-row">
@@ -4634,13 +4735,13 @@ body *::-webkit-scrollbar-thumb:hover {
       <!-- ═══════════════════════════════════════════════════════════════ -->
       <!-- ─── Preview / Review Modal ("سوال کا جائزہ") ────────────────── -->
       <!-- ═══════════════════════════════════════════════════════════════ -->
-      <div id="reviewQuestionModal" class="review-modal-backdrop" onclick="handleReviewBackdropClick(event)">
+      <div id="reviewQuestionModal" class="review-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reviewModalHeading" onclick="handleReviewBackdropClick(event)">
         <div class="review-modal-dialog" onclick="event.stopPropagation()">
           <div class="review-header">
-            <h3 class="review-title">
-              <i class="fa-solid fa-clipboard-check"></i> سوال کا جائزہ
+            <h3 class="review-title" id="reviewModalHeading">
+              <i class="fa-solid fa-clipboard-check"></i> سوال کا حتمی جائزہ
             </h3>
-            <button type="button" class="btn-close-google-err" onclick="closeReviewModal()">&times;</button>
+            <button type="button" class="btn-close-google-err" onclick="closeReviewModal()" aria-label="بند کریں">&times;</button>
           </div>
 
           <div class="review-section">
@@ -4653,9 +4754,15 @@ body *::-webkit-scrollbar-thumb:hover {
             <div class="review-val" id="reviewValCategory" style="font-weight: 700; color: #0d9488;"></div>
           </div>
 
+          <div class="review-section" id="reviewPoliteSection">
+            <div class="review-label" style="color: #0f766e;"><i class="fa-solid fa-sparkles"></i> دار الافتاء (ایڈمن) کو ارسال ہونے والا نہایت مہذب و حتمی سوال:</div>
+            <div class="review-polite-box" id="reviewValPoliteQuestion"></div>
+            <div id="reviewCorrectionsRow" class="polite-corrections-chips" style="display: none;"></div>
+          </div>
+
           <div class="review-section">
-            <div class="review-label">سوال کی تفصیل:</div>
-            <div class="review-val" id="reviewValQuestion"></div>
+            <div class="review-label">سائل کی اصل / ترمیم شدہ عبارت:</div>
+            <div class="review-val" id="reviewValQuestion" style="white-space: pre-line;"></div>
           </div>
 
           <div class="review-section">
@@ -4783,7 +4890,7 @@ body *::-webkit-scrollbar-thumb:hover {
       <!-- ═══════════════════════════════════════════════════════════════ -->
       <div class="track-panel" id="trackPanel">
         <div class="track-search-box">
-          <input type="text" id="trackInputQuery" class="q-input" placeholder="سوال نمبر (جیسے: Q-000001) یا اپنا فون نمبر درج کریں..." />
+          <input type="text" id="trackInputQuery" class="q-input" placeholder="سوال نمبر (جیسے: Q-000001) یا اپنا فون نمبر درج کریں..."  aria-label="سوال نمبر یا فون نمبر سے ٹریک کریں"/>
           <button type="button" class="btn-track" onclick="executeTrackQuestion()">
             <i class="fa-solid fa-magnifying-glass"></i> معلوم کریں
           </button>
@@ -4909,7 +5016,7 @@ body *::-webkit-scrollbar-thumb:hover {
         <div id="customAccountInputWrap" style="display:none;margin-top:10px;padding:12px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
           <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px;">گوگل اکاؤنٹ ای میل درج کریں:</div>
           <div style="display:flex;gap:6px;">
-            <input type="email" id="customGoogleEmailInput" placeholder="example@gmail.com" class="q-input" style="height:36px;font-size:13px;direction:ltr;" />
+            <input type="email" id="customGoogleEmailInput" placeholder="example@gmail.com" class="q-input" style="height:36px;font-size:13px;direction:ltr;"  aria-label="ای میل ایڈریس درج کریں"/>
             <button type="button" class="btn-retry-google" style="background:var(--q-primary);padding:0 12px;white-space:nowrap;" onclick="submitCustomGoogleAccount()">جاری رکھیں</button>
           </div>
         </div>
@@ -5133,7 +5240,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
       <!-- Short URL Input Field (Image 4) -->
       <div class="sj-share-input-wrap">
-        <input type="text" id="sjShareShortUrlInput" class="sj-share-input" readonly value="https://ahlehadeesmumbai.com/f/share" title="مختصر لنک (کلک کر کے کاپی کریں)" />
+        <input type="text" id="sjShareShortUrlInput" class="sj-share-input" readonly value="https://ahlehadeesmumbai.com/f/share" title="مختصر لنک (کلک کر کے کاپی کریں)"  aria-label="شیئرنگ مختصر لنک"/>
       </div>
 
       <!-- Bottom Pill Copy Short Link Action (Image 4) -->
@@ -5240,7 +5347,7 @@ body *::-webkit-scrollbar-thumb:hover {
     // State management
     const state = {
       activeMode: 'submit',
-      autoRecommendedCatId: 68,
+      autoRecommendedCatId: 91,
       autoRecommendedPath: 'متفرقات',
       autoConfidence: 99,
       currentCategorySource: 'auto', // 'auto' | 'user'
@@ -6015,22 +6122,14 @@ body *::-webkit-scrollbar-thumb:hover {
         });
       } catch (e) {}
 
-      // Fallback demo/sample Google accounts if none currently recorded
       if (accounts.length === 0) {
-        accounts = [
-          {
-            name: 'محمد زبیر سلفی',
-            email: 'zubair.ahlehadees@gmail.com',
-            city: 'ممبئی',
-            phone: '+919876543210'
-          },
-          {
-            name: 'عبد اللہ خان',
-            email: 'abdullah.khan@gmail.com',
-            city: 'بھیونڈی',
-            phone: '+919823456789'
-          }
-        ];
+        container.innerHTML = '<div style="text-align:center;padding:16px 14px;color:#475569;font-size:13.5px;line-height:1.8;">کوئی محفوظ گوگل اکاؤنٹ موجود نہیں۔ براہِ کرم نیچے اپنا ای میل ایڈریس درج کر کے جاری رکھیں:</div>';
+        if (elements.customAccountInputWrap) {
+          elements.customAccountInputWrap.style.display = 'block';
+          const emailInp = document.getElementById('customGoogleEmailInput');
+          if (emailInp) setTimeout(() => emailInp.focus(), 60);
+        }
+        return;
       }
 
       renderAccountChooserList(accounts);
@@ -6038,6 +6137,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
     function renderAccountChooserList(accounts) {
       const container = elements.googleAccountListContainer;
+      const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
       container.innerHTML = '';
 
       accounts.forEach((acc, idx) => {
@@ -6045,17 +6145,17 @@ body *::-webkit-scrollbar-thumb:hover {
         item.className = 'google-account-card';
         item.setAttribute('data-account-idx', idx);
 
-        const initial = (acc.name || acc.email || 'G').charAt(0).toUpperCase();
+        const initial = esc((acc.name || acc.email || 'G').charAt(0).toUpperCase());
         const avatarHtml = acc.picture ?
-          `<img src="${acc.picture}" class="google-account-avatar" alt="${acc.name}" />` :
+          `<img src="${esc(acc.picture)}" class="google-account-avatar" alt="${esc(acc.name)}" />` :
           `<div class="google-account-avatar" style="background:${getAvatarColor(acc.email)};">${initial}</div>`;
 
         item.innerHTML = `
           ${avatarHtml}
           <div class="google-account-details">
-            <div class="google-account-name">${acc.name || acc.email.split('@')[0]}</div>
-            <div class="google-account-email">${acc.email}</div>
-            ${acc.city ? `<span class="google-account-badge"><i class="fa-solid fa-location-dot"></i> ${acc.city}</span>` : ''}
+            <div class="google-account-name">${esc(acc.name || (acc.email || '').split('@')[0])}</div>
+            <div class="google-account-email">${esc(acc.email)}</div>
+            ${acc.city ? `<span class="google-account-badge"><i class="fa-solid fa-location-dot"></i> ${esc(acc.city)}</span>` : ''}
           </div>
           <i class="fa-solid fa-chevron-left" style="color:#cbd5e1;font-size:12px;"></i>
         `;
@@ -6656,7 +6756,7 @@ body *::-webkit-scrollbar-thumb:hover {
     }
 
     // ─── Immediate Audio-to-Text Transcription & Intelligent Autofill (Master Requirements) ───
-    async function triggerImmediateAudioTranscription({ fileOrBlob, source, durationSeconds, clientTranscript, clientSegments, fileName }) {
+    async function triggerImmediateAudioTranscription({ fileOrBlob, source, durationSeconds, clientTranscript, clientSegments, fileName, skipOverwriteIfAlreadyFilled }) {
       const statusBox = document.getElementById('transcriptionStatusBox');
       const statusText = document.getElementById('transcriptionStatusText');
       const stepsHint = document.getElementById('transcriptionStepsHint');
@@ -6694,6 +6794,8 @@ body *::-webkit-scrollbar-thumb:hover {
         formData.append('source', source || 'recorded_audio');
         formData.append('duration_seconds', durationSeconds || 0);
         formData.append('client_transcript', clientTranscript || '');
+        const langSel = document.getElementById('agVoiceLangSelect');
+        formData.append('language', (langSel && langSel.value) || 'ur-IN');
         if (clientSegments && clientSegments.length > 0) {
           formData.append('client_segments', JSON.stringify(clientSegments));
         }
@@ -6725,11 +6827,11 @@ body *::-webkit-scrollbar-thumb:hover {
           const currentTyped = (elements.questionBody.value || '').trim();
           const isGenericPlaceholder = !currentTyped || currentTyped.includes('[صوتی سوال') || currentTyped.includes('صوتی شرعی سوال') || currentTyped.length < 5;
 
-          if (!isGenericPlaceholder && transcriptText) {
-            // Dual input: user typed text AND submitted audio! (Requirement 15)
+          if (!skipOverwriteIfAlreadyFilled && !isGenericPlaceholder && transcriptText) {
+            // Dual input: user typed text AND submitted uploaded audio! (Requirement 15)
             state.pendingTranscribedText = transcriptText;
             if (dualNotice) dualNotice.style.display = 'block';
-          } else if (transcriptText) {
+          } else if (!skipOverwriteIfAlreadyFilled && transcriptText) {
             // Autofill the single source of truth questionBody (Requirement 12)
             elements.questionBody.value = transcriptText;
             onQuestionInput(elements.questionBody);
@@ -6883,7 +6985,30 @@ body *::-webkit-scrollbar-thumb:hover {
       renderAttachmentChips();
     }
 
+      // Expose clean sync hook for Antigravity Live Voice Studio UI controller
+      window.__syncStudioAudioToPageState = function(studioAudio) {
+        if (!studioAudio) return;
+        state.recordedAudioBlob = studioAudio.blob || null;
+        state.uploadedAudioFile = null;
+        recSeconds = studioAudio.durationSeconds || 0;
+        state.recordedLiveTranscript = studioAudio.rawTranscript || '';
+        state.recordedLiveSegments = studioAudio.segments || [];
+        if (studioAudio.refinement) {
+          state.audioTranscriptData = Object.assign({}, state.audioTranscriptData || {}, {
+            raw_transcript: studioAudio.rawTranscript || studioAudio.refinement.raw_transcript || '',
+            original_transcript: studioAudio.rawTranscript || studioAudio.refinement.raw_transcript || '',
+            refined_question: studioAudio.refinement.refined_question || '',
+            polite_formatted_question: studioAudio.refinement.polite_formatted_question || '',
+            corrections: studioAudio.refinement.corrections || [],
+            segments: studioAudio.segments || [],
+            duration_seconds: studioAudio.durationSeconds || 0,
+            language: studioAudio.lang || 'ur-IN'
+          });
+        }
+      };
+
     function renderAttachmentChips() {
+      const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
       elements.attachmentFilesList.innerHTML = '';
       state.selectedAttachments.forEach((f, idx) => {
         const chip = document.createElement('div');
@@ -6891,7 +7016,7 @@ body *::-webkit-scrollbar-thumb:hover {
         const sizeKb = Math.round(f.size / 1024);
         chip.innerHTML = `
           <i class="fa-solid fa-file" style="color: var(--q-primary);"></i>
-          <span>${f.name} (${sizeKb} KB)</span>
+          <span>${esc(f.name)} (${sizeKb} KB)</span>
           <span class="remove-file" onclick="removeAttachment(${idx})">×</span>
         `;
         elements.attachmentFilesList.appendChild(chip);
@@ -6901,25 +7026,30 @@ body *::-webkit-scrollbar-thumb:hover {
     // ─── Preview Modal ("سوال کا جائزہ") Before Submit ───
     function openReviewModal() {
       elements.formErrorMessage.style.display = 'none';
+      const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
 
       // Validation
       if (!elements.questionBody || elements.questionBody.value.trim().length < 10) {
+        if (elements.questionBody) elements.questionBody.setAttribute('aria-invalid', 'true');
         showError('براہ کرم اپنا سوال مکمل تفصیل کے ساتھ کم از کم 10 حروف میں درج کریں۔');
         elements.questionBody.focus();
         return;
       }
       if (!elements.userName || !elements.userName.value.trim()) {
+        if (elements.userName) elements.userName.setAttribute('aria-invalid', 'true');
         showError('براہ کرم اپنا نام درج کریں۔');
         elements.userName.focus();
         return;
       }
       if (!elements.userCity || !elements.userCity.value.trim()) {
+        if (elements.userCity) elements.userCity.setAttribute('aria-invalid', 'true');
         showError('براہ کرم اپنا شہر درج کریں۔');
         elements.userCity.focus();
         return;
       }
       const waValidation = validateWhatsAppNumberInput(true);
       if (!waValidation.valid) {
+        if (elements.userWhatsAppLocal) elements.userWhatsAppLocal.setAttribute('aria-invalid', 'true');
         showError(waValidation.message || 'براہ کرم اپنا درست واٹس ایپ نمبر درج کریں۔');
         if (elements.userWhatsAppLocal) {
           elements.userWhatsAppLocal.focus();
@@ -6927,10 +7057,20 @@ body *::-webkit-scrollbar-thumb:hover {
         return;
       }
 
+      const bodyTextRaw = elements.questionBody ? elements.questionBody.value.trim() : '';
+
+      // Compute fresh Dignified Darul Ifta Polite Formatted Question from user's exact final text
+      let politeObj = null;
+      if (window.DarulIftaProofreader) {
+        politeObj = window.DarulIftaProofreader.refine(bodyTextRaw);
+      }
+      window.__DARUL_IFTA_POLITE_RESULT__ = politeObj || window.__DARUL_IFTA_POLITE_RESULT__;
+
       // If title is empty, generate concise scholarly title from question text
       if (!elements.questionTitle.value.trim()) {
-        var bodyText = elements.questionBody ? elements.questionBody.value.trim() : '';
-        var synthTitle = clientSynthesizeTitle(bodyText);
+        var synthTitle = window.DarulIftaTitleEngine
+          ? window.DarulIftaTitleEngine.synthesize(bodyTextRaw)
+          : clientSynthesizeTitle(bodyTextRaw);
         elements.questionTitle.value = synthTitle;
         var genHidden = document.getElementById('generatedTitleHidden');
         var finHidden = document.getElementById('finalTitleHidden');
@@ -6938,17 +7078,38 @@ body *::-webkit-scrollbar-thumb:hover {
         if (finHidden) finHidden.value = synthTitle;
       }
 
-      // Populate Review Modal
+      // Populate Review Modal (Strictly HTML-escaped!)
       const localVal = elements.userWhatsAppLocal ? elements.userWhatsAppLocal.value.trim() : '';
       const flagHtml = getCountryFlagHtml(currentSelectedCountry);
       document.getElementById('reviewValTitle').innerText = elements.questionTitle.value.trim();
       document.getElementById('reviewValCategory').innerText = elements.categoryDisplayInput.value || 'متفرقات';
-      document.getElementById('reviewValQuestion').innerText = elements.questionBody.value.trim();
+      document.getElementById('reviewValQuestion').innerText = bodyTextRaw;
+
+      const politeEl = document.getElementById('reviewValPoliteQuestion');
+      const corrRow = document.getElementById('reviewCorrectionsRow');
+      if (politeEl) {
+        politeEl.innerText = (politeObj && politeObj.polite_formatted_question) ? politeObj.polite_formatted_question : bodyTextRaw;
+      }
+      if (corrRow) {
+        const corrs = (politeObj && Array.isArray(politeObj.corrections) && politeObj.corrections.length > 0)
+          ? politeObj.corrections
+          : ((Array.isArray(window.__DARUL_IFTA_CORRECTIONS_LOG__) && window.__DARUL_IFTA_CORRECTIONS_LOG__.length > 0)
+              ? window.__DARUL_IFTA_CORRECTIONS_LOG__
+              : ((state.audioTranscriptData && state.audioTranscriptData.corrections) || []));
+        if (corrs.length > 0) {
+          corrRow.style.display = 'flex';
+          corrRow.innerHTML = corrs.slice(0, 8).map(c => `<span class="polite-corr-chip"><s>${esc(c.original)}</s> ← <b>${esc(c.corrected)}</b></span>`).join('');
+        } else {
+          corrRow.style.display = 'none';
+          corrRow.innerHTML = '';
+        }
+      }
+
       document.getElementById('reviewValContact').innerHTML = `
-        <b>نام:</b> ${elements.userName.value.trim()} |
-        <b>شہر:</b> ${elements.userCity.value.trim()} |
-        <b>واٹس ایپ:</b> <span dir="ltr" style="display:inline-flex;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;">${flagHtml} ${currentSelectedCountry.dial} ${localVal}</span>
-        ${elements.userEmail.value.trim() ? ` | <b>ای میل:</b> ${elements.userEmail.value.trim()}` : ''}
+        <b>نام:</b> ${esc(elements.userName.value.trim())} |
+        <b>شہر:</b> ${esc(elements.userCity.value.trim())} |
+        <b>واٹس ایپ:</b> <span dir="ltr" style="display:inline-flex;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;">${flagHtml} ${esc(currentSelectedCountry.dial)} ${esc(localVal)}</span>
+        ${elements.userEmail.value.trim() ? ` | <b>ای میل:</b> ${esc(elements.userEmail.value.trim())}` : ''}
       `;
 
       // Attachments preview in modal
@@ -6956,7 +7117,7 @@ body *::-webkit-scrollbar-thumb:hover {
       if (state.selectedAttachments.length > 0) {
         attSection.style.display = 'block';
         document.getElementById('reviewValAttachments').innerHTML = state.selectedAttachments
-          .map(f => `<span class="file-chip"><i class="fa-solid fa-paperclip"></i> ${f.name}</span>`)
+          .map(f => `<span class="file-chip"><i class="fa-solid fa-paperclip"></i> ${esc(f.name)}</span>`)
           .join(' ');
       } else {
         attSection.style.display = 'none';
@@ -7041,6 +7202,12 @@ body *::-webkit-scrollbar-thumb:hover {
       formData.append('category_source', elements.categorySource.value || 'auto');
       formData.append('category_confidence', elements.categoryConfidence.value || '99');
 
+      // Always attach Dignified Darul Ifta Polite Formatted Question + Corrections alongside original text
+      const latestPolite = window.__DARUL_IFTA_POLITE_RESULT__ || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(elements.questionBody.value.trim()) : null);
+      if (latestPolite && latestPolite.polite_formatted_question) {
+        formData.append('polite_formatted_question', latestPolite.polite_formatted_question);
+      }
+
       // Link User Profile
       if (state.currentUser) {
         formData.append('user_id', state.currentUser.id || '');
@@ -7060,6 +7227,8 @@ body *::-webkit-scrollbar-thumb:hover {
         formData.append('audio', state.recordedAudioBlob, 'voice-question.webm');
         formData.append('audio_source', 'recorded_audio');
         formData.append('audio_duration', state.audioTranscriptData?.duration_seconds || recSeconds || 30);
+        const langSel = document.getElementById('agVoiceLangSelect');
+        formData.append('audio_language', (langSel && langSel.value) || 'ur-IN');
         const transcriptToSend = state.audioTranscriptData?.original_transcript || state.recordedLiveTranscript || '';
         if (transcriptToSend) {
           formData.append('audio_transcript', transcriptToSend);
@@ -7080,18 +7249,23 @@ body *::-webkit-scrollbar-thumb:hover {
         }
       }
 
-      // Semantic Correction & Dual Transcripts (Master Prompt Requirements 2 & 19)
-      if (state.audioTranscriptData) {
-        if (state.audioTranscriptData.raw_transcript || state.audioTranscriptData.original_transcript) {
-          formData.append('raw_transcript', state.audioTranscriptData.raw_transcript || state.audioTranscriptData.original_transcript);
-        }
-        if (state.audioTranscriptData.refined_question) {
-          formData.append('refined_question', state.audioTranscriptData.refined_question);
-        }
-        if (state.audioTranscriptData.corrections && state.audioTranscriptData.corrections.length > 0) {
-          formData.append('correction_log', JSON.stringify(state.audioTranscriptData.corrections));
-        }
+      // Semantic Correction & Dual/Quad Transcripts (Preserves true raw input + polite formatted version + corrections)
+      const rawTx = (state.audioTranscriptData && (state.audioTranscriptData.raw_transcript || state.audioTranscriptData.original_transcript))
+        || state.recordedLiveTranscript
+        || window.__DARUL_IFTA_RAW_BEFORE_POLISH__
+        || '';
+      const refinedTx = (state.audioTranscriptData && state.audioTranscriptData.refined_question) || (latestPolite && latestPolite.refined_question) || '';
+      const corrList = (state.audioTranscriptData && state.audioTranscriptData.corrections && state.audioTranscriptData.corrections.length > 0)
+        ? state.audioTranscriptData.corrections
+        : ((Array.isArray(window.__DARUL_IFTA_CORRECTIONS_LOG__) && window.__DARUL_IFTA_CORRECTIONS_LOG__.length > 0)
+            ? window.__DARUL_IFTA_CORRECTIONS_LOG__
+            : ((latestPolite && latestPolite.corrections) || []));
+      if (window.__DARUL_IFTA_RAW_BEFORE_POLISH__) {
+        formData.append('original_question_text', window.__DARUL_IFTA_RAW_BEFORE_POLISH__);
       }
+      if (rawTx) formData.append('raw_transcript', rawTx);
+      if (refinedTx) formData.append('refined_question', refinedTx);
+      if (corrList.length > 0) formData.append('correction_log', JSON.stringify(corrList));
 
       fetch('/fatawa-question', {
         method: 'POST',
@@ -7143,9 +7317,10 @@ body *::-webkit-scrollbar-thumb:hover {
 
     function handleDuplicateDetected(dupInfo) {
       lastDetectedDuplicate = dupInfo;
+      const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
       const qNum = dupInfo.question_number || (dupInfo.id ? `#Q-${String(dupInfo.id).padStart(6, '0')}` : '#000000');
-      const qDate = dupInfo.date || (dupInfo.created_at ? dupInfo.created_at.substring(0, 10) : '28/09/2026');
-      const qStatus = dupInfo.status_label_urdu || 'جواب کے انتظار میں';
+      const qDate = dupInfo.date || (dupInfo.created_at ? dupInfo.created_at.substring(0, 10) : '');
+      const qStatus = dupInfo.status_label_urdu || dupInfo.status_label || 'جواب کے انتظار میں';
       const qTitle = dupInfo.title || 'بلا عنوان';
 
       // Populate Banner
@@ -7156,7 +7331,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
       if (bQNum) bQNum.innerText = qNum;
       if (bDate) bDate.innerText = qDate;
-      if (bStatus) bStatus.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${qStatus}`;
+      if (bStatus) bStatus.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${esc(qStatus)}`;
       if (dupBanner) {
         dupBanner.style.display = 'block';
         dupBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -7171,7 +7346,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
       if (mQNum) mQNum.innerText = qNum;
       if (mDate) mDate.innerText = qDate;
-      if (mStatus) mStatus.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${qStatus}`;
+      if (mStatus) mStatus.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> ${esc(qStatus)}`;
       if (mTitle) mTitle.innerText = qTitle;
       if (dupModal) dupModal.style.display = 'flex';
     }
@@ -7197,7 +7372,7 @@ body *::-webkit-scrollbar-thumb:hover {
       const dupModal = document.getElementById('duplicateAlertModal');
       if (dupModal) dupModal.style.display = 'none';
       if (lastDetectedDuplicate) {
-        const qNum = lastDetectedDuplicate.question_number || (lastDetectedDuplicate.id ? `#Q-${String(lastDetectedDuplicate.id).padStart(6, '0')}` : '');
+        const qNum = lastDetectedDuplicate.question_number || (lastDetectedDuplicate.id ? `Q-${String(lastDetectedDuplicate.id).padStart(6, '0')}` : '');
         switchMode('track');
         const trackInput = document.getElementById('trackInputQuery');
         if (trackInput) {
@@ -7226,7 +7401,12 @@ body *::-webkit-scrollbar-thumb:hover {
       elements.questionTitle.value = '';
       elements.questionBody.value = '';
       state.selectedAttachments = [];
+      state.recordedAudioBlob = null;
+      state.uploadedAudioFile = null;
+      state.audioTranscriptData = null;
       renderAttachmentChips();
+      deleteRecordedAudio();
+      if (typeof window.updatePoliteAssistantMetrics === 'function') window.updatePoliteAssistantMetrics();
       elements.form.style.display = 'block';
       elements.successCard.style.display = 'none';
       window.scrollTo({ top: 100, behavior: 'smooth' });
@@ -7281,15 +7461,17 @@ body *::-webkit-scrollbar-thumb:hover {
           } else {
             badge.style.background = '#fef3c7';
             badge.style.color = '#92400e';
-            badge.innerText = d.status_label_urdu || 'زیرِ جائزہ (Under Review)';
+            badge.innerText = d.status_label_urdu || d.status_label || 'زیرِ جائزہ (Under Review)';
           }
 
           document.getElementById('trackTitle').innerText = d.title || 'بلا عنوان';
-          document.getElementById('trackQuestion').innerText = d.question || '';
+          document.getElementById('trackQuestion').innerText = d.polite_formatted_question || d.question || '';
           document.getElementById('trackAskedBy').innerText = d.asked_by_name || 'سائل';
           document.getElementById('trackCity').innerText = d.city || 'ممبئی';
-          document.getElementById('trackCategory').innerText = (d.category && (d.category.nameUrdu || d.category.name)) || 'متفرقات';
-          document.getElementById('trackDate').innerText = d.date || d.created_at?.substring(0, 10);
+          document.getElementById('trackCategory').innerText = typeof d.category === 'string'
+            ? d.category
+            : ((d.category && (d.category.nameUrdu || d.category.name)) || 'متفرقات');
+          document.getElementById('trackDate').innerText = d.date || d.created_at?.substring(0, 10) || '';
 
           // Update Stepper
           updateTrackingTimeline(d.status);
@@ -7298,9 +7480,10 @@ body *::-webkit-scrollbar-thumb:hover {
           const ansBox = document.getElementById('trackAnswerContainer');
           if (d.status === 'answered' && d.answer) {
             ansBox.style.display = 'block';
-            document.getElementById('trackAnswerBody').innerText = d.answer;
+            document.getElementById('trackAnswerBody').innerText = d.answer.replace(/<[^>]+>/g, '');
             document.getElementById('trackMuftiName').innerText = d.mufti_name || 'جمعیت فتویٰ کمیٹی';
-            document.getElementById('trackFullFatwaLink').href = `/fatawa/${d.slug || d.id}`;
+            const base = (window.__SJAHM_BASE_ROOT__ || '..').replace(/\/$/, '');
+            document.getElementById('trackFullFatwaLink').href = d.answer_url || `${base}/fatawa/${encodeURIComponent(d.slug || d.id)}/`;
           } else {
             ansBox.style.display = 'none';
           }
@@ -7352,17 +7535,17 @@ body *::-webkit-scrollbar-thumb:hover {
 
     // ─── Friendly Relaxing Hero Animation Quick Interactive Handlers ───
     function quickFocusVoice() {
-      const toolbar = document.querySelector('.voice-question-toolbar');
-      if (toolbar) {
-        toolbar.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const btnRec = document.getElementById('btnToggleRecording');
-        if (btnRec) {
-          btnRec.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
-          btnRec.style.boxShadow = '0 0 0 5px rgba(56, 189, 248, 0.55), 0 8px 24px rgba(2, 132, 199, 0.45)';
-          btnRec.style.transform = 'scale(1.08)';
+      const shell = document.querySelector('.question-input-shell') || document.querySelector('.voice-question-toolbar');
+      if (shell) {
+        shell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const fab = document.getElementById('agVoiceFabBtn') || document.getElementById('btnToggleRecording');
+        if (fab) {
+          fab.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+          fab.style.boxShadow = '0 0 0 6px rgba(56, 189, 248, 0.55), 0 8px 24px rgba(2, 132, 199, 0.45)';
+          fab.style.transform = 'scale(1.1)';
           setTimeout(() => {
-            btnRec.style.boxShadow = '';
-            btnRec.style.transform = '';
+            fab.style.boxShadow = '';
+            fab.style.transform = '';
           }, 1500);
         }
       }
@@ -7408,5 +7591,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
+  <script src="./javascript/fatawa-studio-ui.js?v=v20"></script>
 </body>
 </html>

@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <script>window.__SJAHM_REL_PREFIX__ = "../..";</script>
+  <script src="../../javascript/fatawa-voice-engine.js?v=v20"></script>
+  <script src="../../javascript/live-remote-tunnel.js?v=v20"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>دار الافتاء — مرکزی ایڈمن و مفتی پینل | صوبائی جمعیت اہل حدیث ممبئی</title>
+  <link rel="icon" type="image/x-icon" href="../../images/logo-square.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="../../css/dashboard/admin-design-system.css?v=v18" />
+  <link rel="stylesheet" href="../../css/typography-system.css?v=v16" />
+  <style>
+    :root {
+      --di-primary: #0f766e;
+      --di-primary-dark: #065f46;
+      --di-sky: #0284c7;
+      --di-bg: #f1f5f9;
+      --di-card: #ffffff;
+      --di-border: #e2e8f0;
+      --di-text: #0f172a;
+      --di-muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 45%), var(--di-bg);
+      color: var(--di-text);
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+    .di-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+    /* Top Navigation Bar */
+    .di-topbar {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 58%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 34px -10px rgba(6, 78, 59, 0.38);
+      margin-bottom: 20px;
+    }
+    .di-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .di-brand img {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.65);
+      background: #ffffff;
+    }
+    .di-brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .di-brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #d1fae5;
+    }
+    .di-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .di-pill-btn {
+      min-height: 40px;
+      padding: 7px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .di-pill-btn:hover {
+      background: rgba(255,255,255,0.24);
+      transform: translateY(-1px);
+    }
+    .di-pill-btn.solid {
+      background: #ffffff;
+      color: #065f46;
+      border-color: #ffffff;
+    }
+
+    /* Inline Login Gate */
+    .di-login-gate {
+      max-width: 460px;
+      margin: 48px auto;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 32px 28px;
+      border: 1.5px solid #bae6fd;
+      box-shadow: 0 20px 44px -12px rgba(14, 165, 233, 0.22);
+    }
+    .di-role-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .di-role-chip {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .di-role-chip:hover {
+      border-color: var(--di-primary);
+      background: #f0fdfa;
+      color: var(--di-primary-dark);
+    }
+
+    /* KPI Grid */
+    .di-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .di-kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--di-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .di-kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .di-kpi-num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .di-kpi-lbl {
+      font-size: 12.5px;
+      color: var(--di-muted);
+      margin-top: 3px;
+    }
+
+    /* Main Panel Card */
+    .di-panel-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+    .di-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--di-border);
+    }
+    .di-tab-btn {
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .di-tab-btn.active {
+      background: var(--di-primary);
+      color: #ffffff;
+      border-color: var(--di-primary);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+    }
+    .di-tab-count {
+      background: rgba(15, 23, 42, 0.08);
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .di-tab-btn.active .di-tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Search & Filter Toolbar */
+    .di-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--di-border);
+    }
+    .di-search-wrap {
+      flex: 1 1 280px;
+      position: relative;
+    }
+    .di-search-wrap i {
+      position: absolute;
+      inset-inline-start: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+    .di-input, .di-select, .di-textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: max(16px, 0.96rem);
+      font-family: inherit;
+      color: var(--di-text);
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .di-input:focus, .di-select:focus, .di-textarea:focus {
+      outline: none;
+      border-color: var(--di-primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .di-search-wrap .di-input {
+      padding-inline-start: 40px;
+    }
+
+    /* Questions List Cards (Desktop Table + Mobile Friendly Stack) */
+    .di-list-wrap {
+      padding: 14px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .di-q-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .di-q-card:hover {
+      border-color: #7dd3fc;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.08);
+    }
+    .di-q-card.has-audio {
+      border-inline-start: 5px solid #0d9488;
+    }
+    .di-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .di-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .di-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .di-badge-q { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-family: monospace; direction: ltr; }
+    .di-badge-f { background: #ecfdf5; color: #15803d; border: 1px solid #a7f3d0; font-family: monospace; direction: ltr; }
+    .di-badge-pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .di-badge-answered { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .di-badge-audio { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .di-badge-cat { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+
+    .di-q-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 8px;
+    }
+    .di-polite-snippet {
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.95;
+      color: #064e3b;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+    .di-q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--di-muted);
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .di-btn {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .di-btn-primary { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; }
+    .di-btn-primary:hover { filter: brightness(1.06); }
+    .di-btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .di-btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .di-btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .di-btn-danger:hover { background: #fee2e2; }
+    .di-btn-sky { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; }
+
+    /* Mufti Dossier Modal */
+    .di-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+    .di-modal-backdrop.open { display: flex; }
+    .di-modal-dialog {
+      width: 100%;
+      max-width: 980px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1.5px solid #99f6e4;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      margin: auto 0;
+    }
+    .di-modal-head {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .di-modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .di-layer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .di-layer-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .di-layer-box.polite {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+      border-color: #5eead4;
+    }
+    .di-layer-box.audio {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+    .di-speed-pills {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .di-speed-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255,255,255,0.1);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .di-speed-pill.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+    .di-honorific-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .di-honorific-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+      background: #ffffff;
+      color: #0f766e;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .di-honorific-btn:hover { background: #ccfbf1; }
+    .di-corr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-size: 12px;
+    }
+    .di-corr-chip s { color: #dc2626; }
+    .di-corr-chip b { color: #059669; }
+    .di-toast {
+      position: fixed;
+      inset-block-end: 22px;
+      inset-inline-start: 22px;
+      background: #064e3b;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      font-weight: 700;
+      font-size: 13.5px;
+      z-index: 10000;
+      display: none;
+    }
+    .di-toast.show { display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 640px) {
+      .di-topbar { padding: 14px 16px; }
+      .di-brand h1 { font-size: 17px; }
+      .di-modal-body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="di-shell">
+    <!-- Top Header -->
+    <header class="di-topbar">
+      <div class="di-brand">
+        <img src="../../images/logo-square.png" alt="صوبائی جمعیت اہل حدیث ممبئی" />
+        <div>
+          <h1>دار الافتاء — مرکزی ایڈمن و مفتی پینل</h1>
+          <p>استفسارات کا علمی جائزہ، اصل آڈیو، نہایت مہذب و حتمی سوال، اور شرعی فتویٰ کی اشاعت</p>
+        </div>
+      </div>
+      <div class="di-top-actions">
+        <span id="adminRoleBadge" class="di-pill-btn" style="display: none; cursor: default;">
+          <i class="fa-solid fa-user-shield"></i> <span id="adminRoleNameText"></span>
+        </span>
+        <a href="../../fatawa/" class="di-pill-btn">
+          <i class="fa-solid fa-pen-nib"></i> سوال پوچھیں فارم
+        </a>
+        <a href="../../fikh-w-fatawa/" class="di-pill-btn">
+          <i class="fa-solid fa-book-quran"></i> فتاویٰ لائبریری
+        </a>
+        <button type="button" id="btnAdminLogout" class="di-pill-btn" style="display: none; background: rgba(239,68,68,0.28); border-color: rgba(254,202,202,0.5);" onclick="adminLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i> لاگ آؤٹ
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline Login Gate (shown when unauthenticated) -->
+    <section id="adminLoginGate" class="di-login-gate" style="display: none;" aria-label="ایڈمن لاگ ان">
+      <div style="text-align: center; margin-bottom: 18px;">
+        <div style="width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 16px; background: #f0fdfa; color: #0f766e; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 style="margin: 0; font-size: 20px; color: #065f46;">دار الافتاء ایڈمن / مفتی لاگ ان</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">سوالات، اصل آڈیو اور فتاویٰ کے انتظام کے لیے لاگ ان فرمائیں</p>
+      </div>
+
+      <div class="di-role-row">
+        <button type="button" class="di-role-chip" onclick="quickFillLogin('mufti','mufti123')">
+          <i class="fa-solid fa-book-quran" style="color:#7c3aed;"></i> مفتی و دار الافتاء
+        </button>
+        <button type="button" class="di-role-chip" onclick="quickFillLogin('ammar','ammar@123')">
+          <i class="fa-solid fa-crown" style="color:#059669;"></i> امیرِ جمعیت (ایڈمن)
+        </button>
+      </div>
+
+      <div id="gateLoginError" role="alert" aria-live="polite" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:10px 12px; border-radius:10px; font-size:13px; margin-bottom:14px;"></div>
+
+      <form id="adminLoginForm" data-local-handled="true" onsubmit="handleInlineAdminLogin(event)">
+        <div style="margin-bottom: 12px;">
+          <label for="gateUser" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">صارف نام:</label>
+          <input id="gateUser" type="text" class="di-input" style="direction:ltr; text-align:left;" value="mufti" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label for="gatePass" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">پاس ورڈ:</label>
+          <input id="gatePass" type="password" class="di-input" style="direction:ltr; text-align:left;" value="mufti123" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="di-btn di-btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px;">
+          <i class="fa-solid fa-right-to-bracket"></i> دار الافتاء پینل میں داخل ہوں
+        </button>
+      </form>
+    </section>
+
+    <!-- Main Authenticated Workspace -->
+    <main id="adminWorkspace" style="display: none;">
+      <!-- KPI Cards -->
+      <section class="di-kpi-grid" aria-label="دار الافتاء کے اعداد و شمار">
+        <div class="di-kpi-card">
+          <div class="di-kpi-icon" style="background:#eff6ff; color:#1d4ed8;"><i class="fa-solid fa-layer-group"></i></div>
+          <div><div class="di-kpi-num" id="kpiTotal">0</div><div class="di-kpi-lbl">کل استفسارات و فتاویٰ</div></div>
+        </div>
+        <div class="di-kpi-card">
+          <div class="di-kpi-icon" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div><div class="di-kpi-num" id="kpiPending">0</div><div class="di-kpi-lbl">منتظرِ جواب استفسارات</div></div>
+        </div>
+        <div class="di-kpi-card">
+          <div class="di-kpi-icon" style="background:#f0fdfa; color:#0f766e;"><i class="fa-solid fa-microphone-lines"></i></div>
+          <div><div class="di-kpi-num" id="kpiAudio">0</div><div class="di-kpi-lbl">صوتی سوالات (مع آڈیو)</div></div>
+        </div>
+        <div class="di-kpi-card">
+          <div class="di-kpi-icon" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-check-double"></i></div>
+          <div><div class="di-kpi-num" id="kpiAnswered">0</div><div class="di-kpi-lbl">منظور و شائع شدہ فتاویٰ</div></div>
+        </div>
+        <div class="di-kpi-card">
+          <div class="di-kpi-icon" style="background:#f5f3ff; color:#6d28d9;"><i class="fa-solid fa-folder-tree"></i></div>
+          <div><div class="di-kpi-num" id="kpiCats">113</div><div class="di-kpi-lbl">فقہی ابواب و کیٹیگریز</div></div>
+        </div>
+      </section>
+
+      <!-- Main Panel -->
+      <section class="di-panel-card">
+        <div class="di-tabs-bar" role="tablist">
+          <button type="button" class="di-tab-btn active" data-tab="all" onclick="switchAdminTab('all')">
+            <i class="fa-solid fa-table-list"></i> تمام سوالات <span class="di-tab-count" id="tabCntAll">0</span>
+          </button>
+          <button type="button" class="di-tab-btn" data-tab="pending" onclick="switchAdminTab('pending')">
+            <i class="fa-solid fa-hourglass-half"></i> منتظر استفسارات <span class="di-tab-count" id="tabCntPending">0</span>
+          </button>
+          <button type="button" class="di-tab-btn" data-tab="audio" onclick="switchAdminTab('audio')">
+            <i class="fa-solid fa-microphone-lines"></i> صوتی سوالات <span class="di-tab-count" id="tabCntAudio">0</span>
+          </button>
+          <button type="button" class="di-tab-btn" data-tab="answered" onclick="switchAdminTab('answered')">
+            <i class="fa-solid fa-check-double"></i> شائع شدہ فتاویٰ <span class="di-tab-count" id="tabCntAnswered">0</span>
+          </button>
+          <button type="button" class="di-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')">
+            <i class="fa-solid fa-shield-halved"></i> تکرار کی ترتیبات
+          </button>
+        </div>
+
+        <!-- Questions List View -->
+        <div id="tabQuestionsSection">
+          <div class="di-toolbar">
+            <div class="di-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="adminSearchInput" class="di-input" placeholder="سوال نمبر (Q-000121)، عنوان، سائل، شہر یا عبارت سے فوری تلاش کریں..." oninput="renderQuestionsList()" />
+            </div>
+            <select id="adminCatFilter" class="di-select" style="max-width: 240px;" onchange="renderQuestionsList()">
+              <option value="">تمام فقہی ابواب (All Categories)</option>
+            </select>
+            <button type="button" class="di-btn di-btn-primary" onclick="openNewFatwaComposer()">
+              <i class="fa-solid fa-plus"></i> نیا فتویٰ درج کریں
+            </button>
+            <button type="button" class="di-btn di-btn-outline" onclick="loadAdminData()">
+              <i class="fa-solid fa-arrows-rotate"></i> تازہ کریں
+            </button>
+          </div>
+          <div id="adminQuestionsList" class="di-list-wrap"></div>
+        </div>
+
+        <!-- Duplicate Protection Settings View -->
+        <div id="tabSettingsSection" style="display: none; padding: 22px;">
+          <h3 style="margin: 0 0 8px; color: #0f172a;"><i class="fa-solid fa-shield-halved" style="color:#dc2626;"></i> تکرار کی روک تھام کی ترتیبات (Duplicate Prevention)</h3>
+          <p style="margin: 0 0 18px; font-size: 13.5px; color: #64748b;">سائل کی جانب سے ایک ہی سوال بار بار بھیجنے سے روکنے کے اصول یہاں سے کنٹرول کریں:</p>
+          <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px;">
+            <label style="display:flex; align-items:center; gap:10px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="dupEnabled" style="width:18px; height:18px; accent-color:#0f766e;" />
+              <span>تکرار کی خودکار جانچ (Duplicate Protection) فعال رکھیں</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" id="dupMatchWA" style="width:18px; height:18px; accent-color:#0f766e;" />
+              <span>واٹس ایپ / فون نمبر (آخری 10 ہندسوں) کی بنیاد پر شناخت</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="checkbox" id="dupMatchEmail" style="width:18px; height:18px; accent-color:#0f766e;" />
+              <span>ای میل ایڈریس کی بنیاد پر شناخت</span>
+            </label>
+            <div style="margin-top: 6px;">
+              <label for="dupStatusCond" style="display:block; font-weight:700; margin-bottom:6px;">ممانعت کی شرط:</label>
+              <select id="dupStatusCond" class="di-select">
+                <option value="only_pending">صرف اس وقت روکا جائے جب سابقہ سوال زیرِ غور ہو (مجوزہ)</option>
+                <option value="any_status">جواب شائع ہونے کے بعد بھی دوبارہ ارسال ممنوع ہو</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" class="di-btn di-btn-primary" onclick="saveDupSettings()">
+                <i class="fa-solid fa-floppy-disk"></i> ترتیبات محفوظ کریں
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ═══ MUFTI DOSSIER & FATWA COMPOSER MODAL ═══ -->
+  <div id="muftiDossierModal" class="di-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dossierModalTitle" onclick="if(event.target===this) closeDossierModal()">
+    <div class="di-modal-dialog" onclick="event.stopPropagation()">
+      <div class="di-modal-head">
+        <div>
+          <h3 id="dossierModalTitle" style="margin:0; font-size:18px;"><i class="fa-solid fa-book-quran"></i> دار الافتاء — مکمل سوال و جواب سویٹ</h3>
+          <div id="dossierModalSub" style="font-size:12.5px; color:#a7f3d0; margin-top:2px;"></div>
+        </div>
+        <button type="button" onclick="closeDossierModal()" aria-label="بند کریں" style="background:rgba(255,255,255,0.18); color:#fff; border:none; width:36px; height:36px; border-radius:50%; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="di-modal-body">
+        <!-- Audio Studio Card (visible when question has recorded/uploaded audio) -->
+        <div id="dossierAudioBox" class="di-layer-box audio" style="display: none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <b style="font-size:14.5px; color:#7dd3fc;"><i class="fa-solid fa-headphones"></i> سائل کی اصل آڈیو ریکارڈنگ (Original Audio Studio)</b>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="di-speed-pills" id="audioSpeedPills">
+                <button type="button" class="di-speed-pill" onclick="setAudioSpeed(0.75, this)">0.75x</button>
+                <button type="button" class="di-speed-pill active" onclick="setAudioSpeed(1, this)">1x</button>
+                <button type="button" class="di-speed-pill" onclick="setAudioSpeed(1.25, this)">1.25x</button>
+                <button type="button" class="di-speed-pill" onclick="setAudioSpeed(1.5, this)">1.5x</button>
+                <button type="button" class="di-speed-pill" onclick="setAudioSpeed(2, this)">2x</button>
+              </div>
+              <a id="dossierAudioDownload" href="#" download="sawal-audio.webm" class="di-speed-pill" style="text-decoration:none; background:#0d9488; border-color:#0d9488; color:#fff;">
+                <i class="fa-solid fa-download"></i> ڈاؤن لوڈ
+              </a>
+            </div>
+          </div>
+          <audio id="dossierAudioPlayer" controls style="width:100%; height:40px; border-radius:8px;"></audio>
+          <div id="dossierSegmentsBox" style="margin-top:10px; display:none; max-height:130px; overflow-y:auto; background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.25); border-radius:10px; padding:8px 10px;"></div>
+        </div>
+
+        <!-- Dual Question Transparency Layers: Dignified Polite vs True Verbatim -->
+        <div id="dossierLayersGrid" class="di-layer-grid">
+          <div class="di-layer-box polite">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <b style="color:#065f46; font-size:14px;"><i class="fa-solid fa-sparkles"></i> نہایت مہذب و حتمی سوال (Dignified Darul Ifta Text)</b>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="di-btn di-btn-primary" style="min-height:30px; padding:3px 10px; font-size:12px;" onclick="copyPoliteToEditor()">
+                  <i class="fa-solid fa-check-double"></i> سوال باکس میں منتقل کریں
+                </button>
+                <button type="button" class="di-btn di-btn-outline" style="min-height:30px; padding:3px 9px; font-size:12px;" onclick="repolishDossierQuestion()">
+                  <i class="fa-solid fa-arrows-rotate"></i> دوبارہ مہذب بنائیں
+                </button>
+              </div>
+            </div>
+            <div id="dossierPoliteText" style="background:#ffffff; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; font-size:14px; line-height:2; white-space:pre-line; color:#0f172a;"></div>
+            <div id="dossierCorrectionsWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <div class="di-layer-box">
+            <b style="color:#334155; font-size:14px; display:block; margin-bottom:8px;"><i class="fa-solid fa-file-lines"></i> سائل کا اصل / ترمیم شدہ متن (Original Verbatim)</b>
+            <div id="dossierOriginalText" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.95; white-space:pre-line; color:#334155;"></div>
+            <div id="dossierRawTranscriptBlock" style="display:none; margin-top:8px; font-size:12.5px; color:#64748b; background:#fff; border:1px dashed #cbd5e1; border-radius:8px; padding:8px 10px;">
+              <b>خام صوتی نقل (Raw Speech):</b>
+              <div id="dossierRawTranscriptText" style="margin-top:4px; white-space:pre-line;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fatwa Answer Composer Form -->
+        <form id="adminFatwaAnswerForm" data-local-handled="true" onsubmit="submitAdminFatwaAnswer(event)">
+          <input type="hidden" id="compId" value="" />
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+            <div>
+              <label for="compStatus" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">اسٹیٹس (Workflow Status):</label>
+              <select id="compStatus" class="di-select">
+                <option value="submitted">موصول شدہ (زیرِ جائزہ)</option>
+                <option value="under_review">دار الافتاء میں زیرِ غور</option>
+                <option value="assigned">مفتی صاحب کو تفویض</option>
+                <option value="in_preparation">جواب زیرِ تیاری</option>
+                <option value="answered">منظور و شائع (Published)</option>
+                <option value="rejected">مسترد</option>
+              </select>
+            </div>
+            <div>
+              <label for="compCategory" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">فقہی باب / کیٹیگری:</label>
+              <select id="compCategory" class="di-select"></select>
+            </div>
+            <div>
+              <label for="compAskName" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">سائل کا نام:</label>
+              <input id="compAskName" type="text" class="di-input" required />
+            </div>
+            <div>
+              <label for="compCity" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">شہر:</label>
+              <input id="compCity" type="text" class="di-input" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label for="compTitle" style="font-size:13px; font-weight:700;">مختصر و جامع شرعی عنوان:</label>
+              <button type="button" class="di-btn di-btn-outline" style="min-height:28px; padding:2px 10px; font-size:11.5px;" onclick="autoSynthesizeAdminTitle()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> عنوان خودکار بنائیں
+              </button>
+            </div>
+            <input id="compTitle" type="text" class="di-input" required />
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label for="compQuestion" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">حتمی اشاعت شدہ سوال (Final Question Text):</label>
+            <textarea id="compQuestion" rows="4" class="di-textarea" required></textarea>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <label for="compAnswer" style="font-size:14px; font-weight:800; color:#065f46;"><i class="fa-solid fa-pen-nib"></i> شرعی جواب (Scholarly Fatwa Answer):</label>
+              <button type="button" id="btnAdminVoiceDictate" class="di-btn di-btn-sky" style="min-height:34px; font-size:12.5px;" onclick="toggleAdminAnswerDictation()">
+                <i class="fa-solid fa-microphone-lines"></i> <span id="adminVoiceDictateLbl">آواز سے فتویٰ تحریر کریں</span>
+              </button>
+            </div>
+
+            <div class="di-honorific-bar">
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('بسم اللہ الرحمن الرحیم\n\n')">بسم اللہ الرحمن الرحیم</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('الجواب وباللہ التوفیق:\n')">الجواب وباللہ التوفیق</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('ﷺ')">ﷺ</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('ﷻ')">ﷻ</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('رضی اللہ عنہ')">ؓ</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('رحمہ اللہ')">ؒ</button>
+              <button type="button" class="di-honorific-btn" onclick="insertAdminSnippet('\n\nواللہ تعالیٰ اعلم بالصواب')">واللہ اعلم بالصواب</button>
+            </div>
+
+            <textarea id="compAnswer" rows="7" class="di-textarea" placeholder="قرآنِ مجید، صحیح احادیثِ نبویہ ﷺ اور فہمِ سلف کی روشنی میں مدلل شرعی جواب تحریر فرمائیں..."></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">
+            <div>
+              <label for="compMufti" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">کتبہ / مفتی صاحب:</label>
+              <input id="compMufti" type="text" class="di-input" value="جمعیت فتویٰ کمیٹی" />
+            </div>
+            <div>
+              <label for="compRef" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">مراجع و مصادر (References):</label>
+              <input id="compRef" type="text" class="di-input" placeholder="صحیح بخاری، صحیح مسلم، فتاویٰ..." />
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid #e2e8f0; padding-top:16px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="di-btn di-btn-outline" onclick="printDossierFatwa()">
+                <i class="fa-solid fa-print"></i> پرنٹ / PDF
+              </button>
+              <button type="button" id="btnDeleteDossier" class="di-btn di-btn-danger" onclick="deleteCurrentDossier()">
+                <i class="fa-solid fa-trash"></i> حذف کریں
+              </button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="di-btn di-btn-outline" onclick="closeDossierModal()">منسوخ</button>
+              <button type="button" class="di-btn di-btn-sky" onclick="saveStatusOnly()">
+                <i class="fa-solid fa-floppy-disk"></i> صرف اسٹیٹس محفوظ کریں
+              </button>
+              <button type="submit" class="di-btn di-btn-primary">
+                <i class="fa-solid fa-check-double"></i> فتویٰ منظور و شائع کریں
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="diToast" class="di-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var esc = window.DarulIftaEscapeHtml || function (s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+
+      var adminState = {
+        activeTab: 'all',
+        questions: [],
+        categories: [],
+        currentRecord: null,
+        audioObjectUrl: null
+      };
+
+      function showToast(msg) {
+        var el = document.getElementById('diToast');
+        if (!el) return;
+        el.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>' + esc(msg) + '</span>';
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 3500);
+      }
+
+      function getAdminSession() {
+        try {
+          var raw = sessionStorage.getItem('sjahm_admin_session_v1') || localStorage.getItem('sjahm_admin_session_v1');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
+      function syncAuthUI() {
+        var sess = getAdminSession();
+        var gate = document.getElementById('adminLoginGate');
+        var work = document.getElementById('adminWorkspace');
+        var badge = document.getElementById('adminRoleBadge');
+        var roleTxt = document.getElementById('adminRoleNameText');
+        var logoutBtn = document.getElementById('btnAdminLogout');
+
+        if (sess && sess.authenticated) {
+          gate.style.display = 'none';
+          work.style.display = 'block';
+          badge.style.display = 'inline-flex';
+          roleTxt.textContent = sess.roleNameUrdu || sess.displayName || sess.username;
+          logoutBtn.style.display = 'inline-flex';
+          window.loadAdminData();
+        } else {
+          gate.style.display = 'block';
+          work.style.display = 'none';
+          badge.style.display = 'none';
+          logoutBtn.style.display = 'none';
+        }
+      }
+
+      window.quickFillLogin = function (u, p) {
+        document.getElementById('gateUser').value = u;
+        document.getElementById('gatePass').value = p;
+      };
+
+      window.handleInlineAdminLogin = async function (e) {
+        e.preventDefault();
+        var errBox = document.getElementById('gateLoginError');
+        errBox.style.display = 'none';
+        var u = document.getElementById('gateUser').value.trim();
+        var p = document.getElementById('gatePass').value;
+        try {
+          var res = await fetch('/adminLogin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ name: u, password: p })
+          });
+          var data = await res.json();
+          if (data.status === 'valid' || data.success) {
+            showToast('خوش آمدید! دار الافتاء ایڈمن پینل کھل گیا۔');
+            syncAuthUI();
+          } else {
+            errBox.textContent = data.message || 'صارف نام یا پاس ورڈ درست نہیں ہے۔';
+            errBox.style.display = 'block';
+          }
+        } catch (_) {
+          errBox.textContent = 'لاگ ان کے دوران خرابی پیش آئی۔';
+          errBox.style.display = 'block';
+        }
+      };
+
+      window.adminLogout = function () {
+        try {
+          sessionStorage.removeItem('sjahm_admin_session_v1');
+          localStorage.removeItem('sjahm_admin_session_v1');
+        } catch (_) {}
+        syncAuthUI();
+      };
+
+      window.loadAdminData = async function () {
+        try {
+          var res = await fetch('/api/admin/fatawa/list', { headers: { 'Accept': 'application/json' } });
+          var json = await res.json();
+          adminState.questions = Array.isArray(json.data) ? json.data : [];
+          adminState.categories = Array.isArray(json.categories) ? json.categories : [];
+
+          var all = adminState.questions;
+          var pending = all.filter(function (q) { return q.status !== 'answered' && q.status !== 'rejected'; });
+          var answered = all.filter(function (q) { return q.status === 'answered'; });
+          var audio = all.filter(function (q) { return Boolean(q.audio && (q.audio.url || q.audio.idb_key)) || Boolean(q.raw_transcript); });
+
+          document.getElementById('kpiTotal').textContent = all.length;
+          document.getElementById('kpiPending').textContent = pending.length;
+          document.getElementById('kpiAudio').textContent = audio.length;
+          document.getElementById('kpiAnswered').textContent = answered.length;
+          document.getElementById('kpiCats').textContent = adminState.categories.length || 113;
+
+          document.getElementById('tabCntAll').textContent = all.length;
+          document.getElementById('tabCntPending').textContent = pending.length;
+          document.getElementById('tabCntAudio').textContent = audio.length;
+          document.getElementById('tabCntAnswered').textContent = answered.length;
+
+          // Populate category selects
+          var filterSel = document.getElementById('adminCatFilter');
+          var compSel = document.getElementById('compCategory');
+          var prevFilter = filterSel.value;
+          filterSel.innerHTML = '<option value="">تمام فقہی ابواب (' + adminState.categories.length + ')</option>';
+          compSel.innerHTML = '';
+          adminState.categories.forEach(function (c) {
+            var opt1 = document.createElement('option');
+            opt1.value = c.id;
+            opt1.textContent = (c.level === 2 ? '── ' : (c.level === 3 ? '──── ' : '')) + (c.nameUrdu || c.name);
+            filterSel.appendChild(opt1);
+            compSel.appendChild(opt1.cloneNode(true));
+          });
+          filterSel.value = prevFilter;
+
+          // Populate duplicate settings
+          var ds = json.duplicateSettings || (window.DarulIftaLocalDB ? window.DarulIftaLocalDB.getDuplicateSettings() : {});
+          document.getElementById('dupEnabled').checked = ds.enabled !== false;
+          document.getElementById('dupMatchWA').checked = ds.matchWhatsApp !== false;
+          document.getElementById('dupMatchEmail').checked = ds.matchEmail !== false;
+          document.getElementById('dupStatusCond').value = ds.statusCondition === 'any_status' ? 'any_status' : 'only_pending';
+
+          renderQuestionsList();
+        } catch (err) {
+          console.error('Admin load error:', err);
+          showToast('ریکارڈ لوڈ کرنے میں دشواری پیش آئی۔');
+        }
+      };
+
+      window.switchAdminTab = function (tab) {
+        adminState.activeTab = tab;
+        document.querySelectorAll('.di-tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        document.getElementById('tabQuestionsSection').style.display = tab === 'settings' ? 'none' : 'block';
+        document.getElementById('tabSettingsSection').style.display = tab === 'settings' ? 'block' : 'none';
+        if (tab !== 'settings') renderQuestionsList();
+      };
+
+      window.renderQuestionsList = function () {
+        var container = document.getElementById('adminQuestionsList');
+        var qTerm = (document.getElementById('adminSearchInput').value || '').toLowerCase().trim();
+        var catFilter = document.getElementById('adminCatFilter').value;
+
+        var list = adminState.questions.filter(function (item) {
+          if (adminState.activeTab === 'pending' && (item.status === 'answered' || item.status === 'rejected')) return false;
+          if (adminState.activeTab === 'answered' && item.status !== 'answered') return false;
+          if (adminState.activeTab === 'audio' && !(item.audio && (item.audio.url || item.audio.idb_key)) && !item.raw_transcript) return false;
+          if (catFilter && String(item.category_id) !== String(catFilter)) return false;
+          if (qTerm) {
+            var hay = [
+              item.question_number, item.fatwa_number, item.title, item.final_title,
+              item.question, item.polite_formatted_question, item.original_question_text,
+              item.asked_by_name, item.city, item.whatsapp, item.mufti_name,
+              item.category && (item.category.nameUrdu || item.category.name)
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(qTerm) === -1) return false;
+          }
+          return true;
+        });
+
+        if (list.length === 0) {
+          container.innerHTML = '<div style="text-align:center; padding:42px 16px; color:#64748b;"><i class="fa-regular fa-folder-open" style="font-size:34px; margin-bottom:10px; display:block;"></i><b style="font-size:16px;">کوئی استفسار یا فتویٰ نہیں ملا</b><p style="margin:6px 0 0; font-size:13px;">فلٹر تبدیل کریں یا نیا سوال دار الافتاء فارم سے ارسال کریں۔</p></div>';
+          return;
+        }
+
+        container.innerHTML = list.map(function (item) {
+          var isAns = item.status === 'answered';
+          var hasAudio = Boolean(item.audio && (item.audio.url || item.audio.idb_key));
+          var catName = (item.category && (item.category.nameUrdu || item.category.name)) || 'متفرقات';
+          var politeText = item.polite_formatted_question || item.refined_question || item.question || '';
+          var waClean = String(item.whatsapp || item.phone_no || '').replace(/\D/g, '');
+          var corrCount = Array.isArray(item.corrections) ? item.corrections.length : 0;
+
+          return '<article class="di-q-card ' + (hasAudio ? 'has-audio' : '') + '">' +
+            '<div class="di-q-head">' +
+              '<div class="di-badges-row">' +
+                '<span class="di-badge di-badge-q">' + esc(item.question_number || ('Q-' + String(item.id).padStart(6, '0'))) + '</span>' +
+                (item.fatwa_number ? '<span class="di-badge di-badge-f">' + esc(item.fatwa_number) + '</span>' : '') +
+                '<span class="di-badge ' + (isAns ? 'di-badge-answered' : 'di-badge-pending') + '">' +
+                  '<i class="fa-solid ' + (isAns ? 'fa-circle-check' : 'fa-clock') + '"></i> ' + esc(item.status_label || (isAns ? 'منظور و شائع' : 'زیرِ جائزہ')) +
+                '</span>' +
+                '<span class="di-badge di-badge-cat">' + esc(catName) + '</span>' +
+                (hasAudio ? '<span class="di-badge di-badge-audio"><i class="fa-solid fa-microphone"></i> اصل آڈیو ' + esc(item.audio.duration || '') + '</span>' : '') +
+                (corrCount > 0 ? '<span class="di-badge" style="background:#e0f2fe; color:#0369a1;">✨ ' + corrCount + ' لسانی اصلاحات</span>' : '') +
+              '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="di-btn di-btn-primary" onclick="openDossierModal(' + Number(item.id) + ')">' +
+                  '<i class="fa-solid ' + (isAns ? 'fa-pen-to-square' : 'fa-feather-pointed') + '"></i> ' + (isAns ? 'جائزہ و ترمیم' : 'جائزہ لیں و جواب دیں') +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<h3 class="di-q-title">' + esc(item.final_title || item.title || 'شرعی استفسار') + '</h3>' +
+            '<div class="di-polite-snippet"><b style="color:#0f766e; font-size:12px; display:block; margin-bottom:2px;">✨ نہایت مہذب و حتمی سوال:</b>' + esc(politeText.slice(0, 320)) + (politeText.length > 320 ? '...' : '') + '</div>' +
+            '<div class="di-q-meta">' +
+              '<div style="display:flex; gap:14px; flex-wrap:wrap;">' +
+                '<span><i class="fa-solid fa-user"></i> <b>' + esc(item.asked_by_name || 'سائل') + '</b>' + (item.city ? ' (' + esc(item.city) + ')' : '') + '</span>' +
+                (waClean ? '<a href="https://wa.me/' + esc(waClean) + '" target="_blank" style="color:#15803d; font-weight:700; text-decoration:none; direction:ltr;"><i class="fa-brands fa-whatsapp"></i> ' + esc(item.whatsapp || item.phone_no) + '</a>' : '') +
+                '<span><i class="fa-regular fa-calendar"></i> ' + esc(item.date || (item.created_at || '').slice(0, 10)) + '</span>' +
+              '</div>' +
+              '<div>' +
+                (item.mufti_name ? '<span style="color:#0f766e; font-weight:700;">کتبہ: ' + esc(item.mufti_name) + '</span>' : '<span style="color:#d97706;">مفتی تفویض کے منتظر</span>') +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      };
+
+      window.openNewFatwaComposer = function () {
+        adminState.currentRecord = null;
+        document.getElementById('dossierModalTitle').innerHTML = '<i class="fa-solid fa-plus"></i> نیا فتویٰ براہِ راست درج کریں';
+        document.getElementById('dossierModalSub').textContent = 'دار الافتاء ریکارڈ میں نیا سوال و فتویٰ شامل کریں';
+        document.getElementById('dossierAudioBox').style.display = 'none';
+        document.getElementById('dossierLayersGrid').style.display = 'none';
+        document.getElementById('btnDeleteDossier').style.display = 'none';
+        document.getElementById('compId').value = '';
+        document.getElementById('compStatus').value = 'answered';
+        document.getElementById('compCategory').value = '91';
+        document.getElementById('compAskName').value = 'سائل';
+        document.getElementById('compCity').value = 'ممبئی';
+        document.getElementById('compTitle').value = '';
+        document.getElementById('compQuestion').value = '';
+        document.getElementById('compAnswer').value = '';
+        document.getElementById('compMufti').value = 'جمعیت فتویٰ کمیٹی';
+        document.getElementById('compRef').value = '';
+        document.getElementById('muftiDossierModal').classList.add('open');
+      };
+
+      window.openDossierModal = async function (id) {
+        var rec = adminState.questions.find(function (x) { return String(x.id) === String(id); });
+        if (!rec) return;
+        adminState.currentRecord = rec;
+
+        document.getElementById('dossierModalTitle').innerHTML = '<i class="fa-solid fa-book-quran"></i> ' + esc(rec.question_number || ('Q-' + rec.id)) + (rec.fatwa_number ? ' • ' + esc(rec.fatwa_number) : '');
+        document.getElementById('dossierModalSub').textContent = 'سائل: ' + (rec.asked_by_name || 'سائل') + (rec.city ? ' (' + rec.city + ')' : '') + ' | رابطہ: ' + (rec.whatsapp || rec.phone_no || '—');
+        document.getElementById('dossierLayersGrid').style.display = 'grid';
+        document.getElementById('btnDeleteDossier').style.display = 'inline-flex';
+
+        // Audio studio loading (IndexedDB Blob or direct URL)
+        var audioBox = document.getElementById('dossierAudioBox');
+        var audioPlayer = document.getElementById('dossierAudioPlayer');
+        var audioDl = document.getElementById('dossierAudioDownload');
+        var segBox = document.getElementById('dossierSegmentsBox');
+        if (adminState.audioObjectUrl) {
+          URL.revokeObjectURL(adminState.audioObjectUrl);
+          adminState.audioObjectUrl = null;
+        }
+
+        if (rec.audio && (rec.audio.idb_key || rec.audio.url)) {
+          audioBox.style.display = 'block';
+          var srcUrl = '';
+          if (rec.audio.idb_key && window.DarulIftaLocalDB) {
+            var blob = await window.DarulIftaLocalDB.getAudioBlob(rec.audio.idb_key);
+            if (blob) {
+              srcUrl = URL.createObjectURL(blob);
+              adminState.audioObjectUrl = srcUrl;
+            }
+          }
+          if (!srcUrl && rec.audio.url && !rec.audio.url.startsWith('idb://')) {
+            srcUrl = rec.audio.url;
+          }
+          if (srcUrl) {
+            audioPlayer.src = srcUrl;
+            audioDl.href = srcUrl;
+            audioDl.style.display = 'inline-flex';
+          } else {
+            audioPlayer.removeAttribute('src');
+            audioDl.style.display = 'none';
+          }
+
+          if (Array.isArray(rec.audio.segments) && rec.audio.segments.length > 0) {
+            segBox.style.display = 'block';
+            segBox.innerHTML = '<div style="font-size:11.5px; color:#94a3b8; margin-bottom:5px;">فقرے پر کلک کر کے اسی لمحے سے آڈیو سنیں:</div>' +
+              rec.audio.segments.map(function (s) {
+                return '<div onclick="seekDossierAudio(' + Number(s.start_seconds || 0) + ')" style="cursor:pointer; padding:4px 6px; border-radius:6px; display:flex; gap:8px; align-items:baseline;">' +
+                  '<span style="font-family:monospace; font-size:11px; color:#38bdf8; background:rgba(56,189,248,0.15); padding:1px 6px; border-radius:4px;">' + esc(s.timestamp || '00:00') + '</span>' +
+                  '<span style="font-size:13px; color:#f1f5f9;">' + esc(s.text) + '</span>' +
+                '</div>';
+              }).join('');
+          } else {
+            segBox.style.display = 'none';
+          }
+        } else {
+          audioBox.style.display = 'none';
+          audioPlayer.pause();
+          audioPlayer.removeAttribute('src');
+        }
+
+        // Dual text layers (Polite vs Original Verbatim + Raw Speech + Corrections)
+        var politeText = rec.polite_formatted_question || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(rec.question || '').polite_formatted_question : rec.question) || '';
+        document.getElementById('dossierPoliteText').textContent = politeText;
+        document.getElementById('dossierOriginalText').textContent = rec.original_question_text || rec.question || '';
+
+        var rawBlock = document.getElementById('dossierRawTranscriptBlock');
+        if (rec.raw_transcript && rec.raw_transcript !== rec.original_question_text) {
+          rawBlock.style.display = 'block';
+          document.getElementById('dossierRawTranscriptText').textContent = rec.raw_transcript;
+        } else {
+          rawBlock.style.display = 'none';
+        }
+
+        var corrWrap = document.getElementById('dossierCorrectionsWrap');
+        if (Array.isArray(rec.corrections) && rec.corrections.length > 0) {
+          corrWrap.style.display = 'flex';
+          corrWrap.innerHTML = rec.corrections.map(function (c) {
+            return '<span class="di-corr-chip" title="' + esc(c.reason || '') + '"><s>' + esc(c.original) + '</s> ← <b>' + esc(c.corrected) + '</b></span>';
+          }).join('');
+        } else {
+          corrWrap.style.display = 'none';
+        }
+
+        // Fill composer fields
+        document.getElementById('compId').value = rec.id;
+        document.getElementById('compStatus').value = rec.status || 'submitted';
+        document.getElementById('compCategory').value = String(rec.category_id || 91);
+        document.getElementById('compAskName').value = rec.asked_by_name || 'سائل';
+        document.getElementById('compCity').value = rec.city || '';
+        document.getElementById('compTitle').value = rec.final_title || rec.title || '';
+        document.getElementById('compQuestion').value = rec.final_question || rec.question || '';
+        document.getElementById('compAnswer').value = (rec.answer || '').replace(/<[^>]+>/g, '');
+        document.getElementById('compMufti').value = rec.mufti_name || 'جمعیت فتویٰ کمیٹی';
+        document.getElementById('compRef').value = rec.reference_link || '';
+
+        document.getElementById('muftiDossierModal').classList.add('open');
+      };
+
+      window.closeDossierModal = function () {
+        document.getElementById('muftiDossierModal').classList.remove('open');
+        var p = document.getElementById('dossierAudioPlayer');
+        if (p) p.pause();
+      };
+
+      window.setAudioSpeed = function (rate, btn) {
+        var p = document.getElementById('dossierAudioPlayer');
+        if (p) p.playbackRate = rate;
+        document.querySelectorAll('#audioSpeedPills .di-speed-pill').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+      };
+
+      window.seekDossierAudio = function (sec) {
+        var p = document.getElementById('dossierAudioPlayer');
+        if (p) {
+          p.currentTime = sec;
+          p.play().catch(function () {});
+        }
+      };
+
+      window.copyPoliteToEditor = function () {
+        var polite = document.getElementById('dossierPoliteText').textContent.trim();
+        if (polite) {
+          document.getElementById('compQuestion').value = polite;
+          showToast('نہایت مہذب و حتمی سوال باکس میں منتقل کر دیا گیا۔');
+        }
+      };
+
+      window.repolishDossierQuestion = function () {
+        var src = document.getElementById('compQuestion').value.trim() || document.getElementById('dossierOriginalText').textContent.trim();
+        if (!src || !window.DarulIftaProofreader) return;
+        var res = window.DarulIftaProofreader.refine(src);
+        document.getElementById('dossierPoliteText').textContent = res.polite_formatted_question || res.refined_question;
+        showToast('عبارت دوبارہ مہذب و درست کر دی گئی۔');
+      };
+
+      window.autoSynthesizeAdminTitle = function () {
+        var q = document.getElementById('compQuestion').value.trim();
+        if (!q || !window.DarulIftaTitleEngine) return;
+        document.getElementById('compTitle').value = window.DarulIftaTitleEngine.synthesize(q);
+        showToast('مختصر و جامع شرعی عنوان تیار کر دیا گیا۔');
+      };
+
+      window.insertAdminSnippet = function (snippet) {
+        var ta = document.getElementById('compAnswer');
+        if (!ta) return;
+        var start = ta.selectionStart || ta.value.length;
+        var end = ta.selectionEnd || ta.value.length;
+        ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      };
+
+      // Mufti Live Voice Dictation for Fatwa Answer
+      var adminDictRec = null;
+      var adminDictActive = false;
+      window.toggleAdminAnswerDictation = function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          alert('آپ کے براؤزر میں براہِ راست آواز سے تحریر دستیاب نہیں۔ براہ کرم Google Chrome استعمال کریں۔');
+          return;
+        }
+        var lbl = document.getElementById('adminVoiceDictateLbl');
+        var btn = document.getElementById('btnAdminVoiceDictate');
+        if (adminDictActive && adminDictRec) {
+          adminDictActive = false;
+          try { adminDictRec.stop(); } catch (_) {}
+          lbl.textContent = 'آواز سے فتویٰ تحریر کریں';
+          btn.className = 'di-btn di-btn-sky';
+          return;
+        }
+        adminDictRec = new SR();
+        adminDictRec.lang = 'ur-IN';
+        adminDictRec.continuous = true;
+        adminDictRec.interimResults = false;
+        adminDictActive = true;
+        lbl.textContent = '🎙 سن رہا ہے... (ختم کرنے کے لیے کلک کریں)';
+        btn.className = 'di-btn di-btn-danger';
+
+        adminDictRec.onresult = function (evt) {
+          var chunk = '';
+          for (var i = evt.resultIndex; i < evt.results.length; i++) {
+            if (evt.results[i].isFinal) chunk += evt.results[i][0].transcript.trim() + ' ';
+          }
+          if (chunk.trim()) insertAdminSnippet(chunk);
+        };
+        adminDictRec.onend = function () {
+          if (adminDictActive) { try { adminDictRec.start(); } catch (_) {} }
+        };
+        try { adminDictRec.start(); } catch (_) {}
+      };
+
+      window.saveStatusOnly = async function () {
+        var id = document.getElementById('compId').value;
+        if (!id || !window.DarulIftaLocalDB) return;
+        await window.DarulIftaLocalDB.updateQuestionById(id, {
+          status: document.getElementById('compStatus').value,
+          category_id: parseInt(document.getElementById('compCategory').value, 10) || 91,
+          title: document.getElementById('compTitle').value.trim(),
+          final_title: document.getElementById('compTitle').value.trim(),
+          question: document.getElementById('compQuestion').value.trim(),
+          final_question: document.getElementById('compQuestion').value.trim(),
+          polite_formatted_question: document.getElementById('dossierPoliteText').textContent.trim()
+        });
+        showToast('سوال کا اسٹیٹس اور تفصیل محفوظ ہو گئی۔');
+        closeDossierModal();
+        loadAdminData();
+      };
+
+      window.submitAdminFatwaAnswer = async function (e) {
+        e.preventDefault();
+        var id = document.getElementById('compId').value;
+        var title = document.getElementById('compTitle').value.trim();
+        var question = document.getElementById('compQuestion').value.trim();
+        var answer = document.getElementById('compAnswer').value.trim();
+        var muftiName = document.getElementById('compMufti').value.trim() || 'جمعیت فتویٰ کمیٹی';
+        var refLink = document.getElementById('compRef').value.trim();
+        var catId = parseInt(document.getElementById('compCategory').value, 10) || 91;
+        var askName = document.getElementById('compAskName').value.trim() || 'سائل';
+        var city = document.getElementById('compCity').value.trim() || 'ممبئی';
+
+        if (!answer) {
+          alert('فتویٰ شائع کرنے کے لیے شرعی جواب تحریر کرنا لازمی ہے۔');
+          document.getElementById('compAnswer').focus();
+          return;
+        }
+
+        if (id) {
+          await window.DarulIftaLocalDB.updateQuestionById(id, {
+            title: title,
+            final_title: title,
+            question: question,
+            final_question: question,
+            polite_formatted_question: document.getElementById('dossierPoliteText').textContent.trim() || question,
+            answer: answer,
+            mufti_name: muftiName,
+            reference_link: refLink,
+            category_id: catId,
+            asked_by_name: askName,
+            city: city,
+            status: 'answered'
+          });
+          showToast('الحمد للہ! فتویٰ کامیابی سے منظور اور شائع کر دیا گیا۔');
+        } else {
+          var created = await window.DarulIftaLocalDB.createQuestion({
+            name: askName,
+            city: city,
+            title: title,
+            final_title: title,
+            question: question,
+            category_id: catId
+          }, null);
+          await window.DarulIftaLocalDB.updateQuestionById(created.id, {
+            answer: answer,
+            mufti_name: muftiName,
+            reference_link: refLink,
+            status: 'answered'
+          });
+          showToast('نیا فتویٰ کامیابی سے شامل اور شائع کر دیا گیا۔');
+        }
+
+        closeDossierModal();
+        loadAdminData();
+      };
+
+      window.deleteCurrentDossier = async function () {
+        var id = document.getElementById('compId').value;
+        if (!id) return;
+        if (!confirm('کیا آپ واقعی اس استفسار/فتویٰ کو حذف کرنا چاہتے ہیں؟')) return;
+        await window.DarulIftaLocalDB.deleteQuestionById(id);
+        showToast('ریکارڈ حذف کر دیا گیا۔');
+        closeDossierModal();
+        loadAdminData();
+      };
+
+      window.printDossierFatwa = function () {
+        var rec = adminState.currentRecord || {};
+        var title = document.getElementById('compTitle').value.trim();
+        var q = document.getElementById('compQuestion').value.trim();
+        var a = document.getElementById('compAnswer').value.trim();
+        var mufti = document.getElementById('compMufti').value.trim() || 'جمعیت فتویٰ کمیٹی';
+        var ref = document.getElementById('compRef').value.trim();
+        var w = window.open('', '_blank');
+        if (!w) return;
+        w.document.write('<!DOCTYPE html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+          '<style>body{font-family:"Noto Nastaliq Urdu",serif;padding:36px;line-height:2.1;color:#0f172a;max-width:820px;margin:auto;}' +
+          '.hdr{text-align:center;border-bottom:3px double #0f766e;padding-bottom:14px;margin-bottom:22px;}' +
+          '.hdr h1{margin:0;color:#065f46;font-size:24px;} .meta{font-size:13px;color:#475569;margin-top:4px;}' +
+          '.box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin:16px 0;white-space:pre-line;}' +
+          '.ans{background:#f0fdfa;border-color:#5eead4;}</style></head><body>' +
+          '<div class="hdr"><h1>دار الافتاء — صوبائی جمعیت اہل حدیث ممبئی</h1>' +
+          '<div class="meta">سوال نمبر: ' + esc(rec.question_number || '—') + (rec.fatwa_number ? ' | فتویٰ نمبر: ' + esc(rec.fatwa_number) : '') + ' | تاریخ: ' + esc(rec.date || new Date().toLocaleDateString('en-GB')) + '</div></div>' +
+          '<h2>' + esc(title) + '</h2>' +
+          '<div class="box"><b>سوال:</b>\n' + esc(q) + '</div>' +
+          '<div class="box ans"><b>الجواب وباللہ التوفیق:</b>\n' + esc(a || '(جواب زیرِ تیاری)') + '</div>' +
+          (ref ? '<p><b>مراجع و مصادر:</b> ' + esc(ref) + '</p>' : '') +
+          '<p style="margin-top:28px;"><b>کتبہ:</b> ' + esc(mufti) + '</p>' +
+          '<script>window.onload=function(){window.print();};<\/script></body></html>');
+        w.document.close();
+      };
+
+      window.saveDupSettings = async function () {
+        var payload = {
+          enabled: document.getElementById('dupEnabled').checked,
+          matchWhatsApp: document.getElementById('dupMatchWA').checked,
+          matchEmail: document.getElementById('dupMatchEmail').checked,
+          statusCondition: document.getElementById('dupStatusCond').value
+        };
+        await fetch('/api/admin/fatawa/duplicate-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        showToast('تکرار کی روک تھام کی ترتیبات محفوظ ہو گئیں۔');
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDossierModal();
+      });
+
+      document.addEventListener('DOMContentLoaded', syncAuthUI);
+    })();
+  </script>
+</body>
+</html>
