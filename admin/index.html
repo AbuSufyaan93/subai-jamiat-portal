@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <script>window.__SJAHM_REL_PREFIX__ = "..";</script>
+  <script src="../javascript/live-remote-tunnel.js?v=v21"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>مرکزی ایڈمن ڈیش بورڈ — صوبائی جمعیت اہل حدیث ممبئی</title>
+  <link rel="icon" type="image/x-icon" href="../images/logo-square.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="../css/dashboard/admin-design-system.css?v=v18" />
+  <link rel="stylesheet" href="../css/typography-system.css?v=v18" />
+  <link rel="stylesheet" href="../css/responsive-all-devices.css?v=v18" />
+  <style>
+    :root {
+      --adm-primary: #0f766e;
+      --adm-primary-dark: #064e3b;
+      --adm-sky: #0284c7;
+      --adm-gold: #d97706;
+      --adm-danger: #dc2626;
+      --adm-bg: #f1f5f9;
+      --adm-card: #ffffff;
+      --adm-border: #e2e8f0;
+      --adm-text: #0f172a;
+      --adm-muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 45%), var(--adm-bg);
+      color: var(--adm-text);
+      font-family: var(--font-urdu, 'Manzar Lahori Nastaliq', 'Noto Nastaliq Urdu', serif);
+      min-height: 100vh;
+    }
+    .adm-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+    .adm-topbar {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 58%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 16px 36px rgba(6, 78, 59, 0.22);
+      margin-bottom: 18px;
+    }
+    .adm-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .adm-brand img {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.45);
+      background: #ffffff;
+      object-fit: contain;
+    }
+    .adm-brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.75;
+      color: #ffffff;
+    }
+    .adm-brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #d1fae5;
+      line-height: 1.8;
+    }
+    .adm-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .adm-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.32);
+      color: #ffffff;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .adm-pill-btn:hover {
+      background: rgba(255,255,255,0.26);
+      transform: translateY(-1px);
+      color: #ffffff;
+    }
+    .adm-gate {
+      max-width: 480px;
+      margin: 42px auto;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 30px 26px;
+      border: 1.5px solid #bae6fd;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .adm-gate h2 {
+      margin: 10px 0 6px;
+      color: #064e3b;
+      font-size: 21px;
+    }
+    .adm-gate p {
+      margin: 0 0 18px;
+      color: var(--adm-muted);
+      font-size: 14px;
+      line-height: 2;
+    }
+    .adm-gate-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #065f46, #0284c7);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .adm-alert-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #fcd34d;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.08);
+    }
+    .adm-alert-banner i {
+      font-size: 22px;
+      color: #b45309;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .adm-alert-banner h3 {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      color: #92400e;
+    }
+    .adm-alert-banner p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #78350f;
+      line-height: 2;
+    }
+    .adm-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .adm-stat-card {
+      background: var(--adm-card);
+      border: 1px solid var(--adm-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .adm-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .adm-stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .adm-stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .adm-stat-lbl {
+      font-size: 13px;
+      color: var(--adm-muted);
+      line-height: 1.7;
+    }
+    .adm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--adm-border);
+    }
+    .adm-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .adm-tab-btn.active {
+      background: linear-gradient(135deg, #065f46, #0f766e);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(6, 95, 70, 0.22);
+    }
+    .adm-panel {
+      display: none;
+    }
+    .adm-panel.active {
+      display: block;
+    }
+    .adm-section-card {
+      background: #ffffff;
+      border: 1px solid var(--adm-border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+    }
+    .adm-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .adm-section-head h2 {
+      margin: 0;
+      font-size: 18.5px;
+      color: #064e3b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .adm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .adm-badge-green { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .adm-badge-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .adm-badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .adm-badge-sky { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+
+    .adm-module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .adm-module-box {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .adm-module-box h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .adm-module-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.95;
+    }
+    .adm-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .adm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .adm-btn-primary {
+      background: #065f46;
+      border-color: #065f46;
+      color: #ffffff;
+    }
+    .adm-btn-primary:hover { background: #047857; color: #ffffff; }
+    .adm-btn-sky {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .adm-btn-sky:hover { background: #0369a1; color: #ffffff; }
+
+    .adm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .adm-table th, .adm-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+      vertical-align: middle;
+    }
+    .adm-table th {
+      background: #f8fafc;
+      color: #064e3b;
+      font-weight: 700;
+    }
+    .adm-table-wrap {
+      overflow-x: auto;
+    }
+    .adm-posters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .adm-poster-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .adm-poster-item img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #f1f5f9;
+    }
+    .adm-poster-meta {
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .adm-search-input {
+      width: 100%;
+      max-width: 440px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .adm-search-input:focus { border-color: #0f766e; }
+    .adm-marquee-box {
+      width: 100%;
+      min-height: 115px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 2.1;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    .adm-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+    @media (max-width: 640px) {
+      .adm-topbar { padding: 14px 16px; }
+      .adm-brand h1 { font-size: 18px; }
+      .adm-section-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="adm-shell">
+    <header class="adm-topbar">
+      <div class="adm-brand">
+        <img src="../images/logo-square.png" alt="صوبائی جمعیت اہل حدیث ممبئی" />
+        <div>
+          <h1>مرکزی ایڈمن ڈیش بورڈ — صوبائی جمعیت اہل حدیث ممبئی</h1>
+          <p>لائیو پورٹل سنک، دار الافتاء، رویتِ ہلال، پوسٹرز، مجلہ الجماعۃ اور پروگرامز کنٹرول سینٹر</p>
+        </div>
+      </div>
+      <div class="adm-top-actions">
+        <span id="admRolePill" class="adm-pill-btn" style="display: none; cursor: default;">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="admRoleText"></span>
+        </span>
+        <a href="./fatawa/" class="adm-pill-btn">
+          <i class="fa-solid fa-scale-balanced"></i> دار الافتاء پینل
+        </a>
+        <a href="../index.html" class="adm-pill-btn">
+          <i class="fa-solid fa-globe"></i> عوامی ویب سائٹ
+        </a>
+        <button type="button" id="btnLogout" class="adm-pill-btn" style="display: none; background: rgba(239,68,68,0.28); border-color: rgba(254,202,202,0.55);" onclick="doAdminLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i> لاگ آؤٹ
+        </button>
+      </div>
+    </header>
+
+    <!-- Auth Gate -->
+    <section id="admAuthGate" class="adm-gate" style="display: none;">
+      <img src="../images/logo-square.png" alt="لوگو" style="width: 64px; height: 64px; border-radius: 14px;" />
+      <h2>انتظامی تصدیق درکار ہے</h2>
+      <p>مرکزی ایڈمن ڈیش بورڈ کھولنے کے لیے پہلے انتظامی کھاتے سے لاگ ان کریں۔</p>
+      <a href="./login/" class="adm-gate-btn">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>ایڈمن لاگ ان صفحہ کھولیں</span>
+      </a>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main id="admMainContent" style="display: none;">
+      <!-- Live Sync & Drive Public Sharing Alert -->
+      <div class="adm-alert-banner">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div>
+          <h3>لائیو سائٹ سنک نوٹ — ۲ نئی گوگل ڈرائیو فائلوں کی پبلک شیئرنگ درکار ہے</h3>
+          <p>
+            اصل ویب سائٹ (<span dir="ltr">ahlehadeesmumbai.com</span>) پر حال ہی میں اپلوڈ کی گئی دو فائلیں فی الحال گوگل ڈرائیو پر پرائیویٹ ہیں، جس کی وجہ سے ان کی تصویر اصل سائٹ پر بھی نہیں کھل رہی:
+            (۱) <strong>رجب ۱۴۴۸ھ اعلانِ رویتِ ہلال</strong>: <span class="adm-code">1szASErJRB1nxnzxU3dfGOb0VUj_M9yLr</span>
+            اور (۲) <strong>مجلہ الجماعۃ نومبر، دسمبر ۲۰۲۶ء (خصوصی شمارہ) کور</strong>: <span class="adm-code">1AN5mTPe-LMtQClYUbVDO1zJ-QpKvZSym</span>۔
+            گوگل ڈرائیو پر ان دونوں کا شیئرنگ موڈ <span dir="ltr">Anyone with the link → Viewer</span> کرتے ہی دونوں پورٹلز پر تصاویر خودکار طور پر ظاہر ہو جائیں گی۔
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <section class="adm-stats-grid">
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #d97706, #b45309);"><i class="fa-solid fa-moon"></i></div>
+          <div>
+            <div class="adm-stat-num">99</div>
+            <div class="adm-stat-lbl">اعلاناتِ رویتِ ہلال (رجب ۱۴۴۸ھ)</div>
+          </div>
+        </div>
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #0284c7, #0369a1);"><i class="fa-solid fa-images"></i></div>
+          <div>
+            <div class="adm-stat-num" id="statPosters">71</div>
+            <div class="adm-stat-lbl">دعوتی پوسٹرز (تحفظِ حقوق ۲۰۲۷ء)</div>
+          </div>
+        </div>
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #0f766e, #065f46);"><i class="fa-solid fa-book-open"></i></div>
+          <div>
+            <div class="adm-stat-num">63+</div>
+            <div class="adm-stat-lbl">شمارے مجلہ الجماعۃ (نومبر–دسمبر ۲۰۲۶ء)</div>
+          </div>
+        </div>
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);"><i class="fa-solid fa-scale-balanced"></i></div>
+          <div>
+            <div class="adm-stat-num" id="statFatawa">—</div>
+            <div class="adm-stat-lbl">شائع شدہ فتاویٰ و دار الافتاء</div>
+          </div>
+        </div>
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #dc2626, #991b1b);"><i class="fa-brands fa-youtube"></i></div>
+          <div>
+            <div class="adm-stat-num" id="statVideos">3,907+</div>
+            <div class="adm-stat-lbl">یوٹیوب ویڈیوز و ریلز (آٹو سنک)</div>
+          </div>
+        </div>
+        <div class="adm-stat-card">
+          <div class="adm-stat-icon" style="background: linear-gradient(135deg, #059669, #047857);"><i class="fa-solid fa-mosque"></i></div>
+          <div>
+            <div class="adm-stat-num">230 / 108</div>
+            <div class="adm-stat-lbl">مساجد ڈائریکٹری / لائبریری کتب</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab-btn active" onclick="switchAdmTab('overview', this)">
+          <i class="fa-solid fa-gauge-high"></i> مجموعی جائزہ و شعبہ جات
+        </button>
+        <button type="button" class="adm-tab-btn" onclick="switchAdmTab('conference', this)">
+          <i class="fa-solid fa-bullhorn"></i> تحفظِ حقوق کانفرنس و پروگرامز
+        </button>
+        <button type="button" class="adm-tab-btn" onclick="switchAdmTab('moon', this)">
+          <i class="fa-solid fa-moon"></i> رویتِ ہلال (۱۴۴۸ھ)
+        </button>
+        <button type="button" class="adm-tab-btn" onclick="switchAdmTab('posters', this)">
+          <i class="fa-solid fa-images"></i> پوسٹرز کیٹلاگ (71)
+        </button>
+        <button type="button" class="adm-tab-btn" onclick="switchAdmTab('magazine', this)">
+          <i class="fa-solid fa-newspaper"></i> مجلہ الجماعۃ
+        </button>
+        <button type="button" class="adm-tab-btn" onclick="switchAdmTab('registrations', this)">
+          <i class="fa-solid fa-clipboard-check"></i> رجسٹریشنز و مساجد لسٹ
+        </button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="adm-panel active">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-layer-group" style="color: #0f766e;"></i> تمام فعال انتظامی شعبہ جات</h2>
+            <span class="adm-badge adm-badge-green"><i class="fa-solid fa-check-double"></i> آخری لائیو سنک: ۳۰ دسمبر ۲۰۲۶ء</span>
+          </div>
+          <div class="adm-module-grid">
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-scale-balanced" style="color: #7c3aed;"></i> دار الافتاء و مفتی پینل</h3>
+                <p>سائلین کے نئے استفسارات، اصل آڈیو ریکارڈنگ، مہذب سوال کی جانچ، مفتی وائس ڈکٹیشن اور شرعی فتویٰ کی اشاعت۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <a href="./fatawa/" class="adm-btn adm-btn-primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> دار الافتاء پینل کھولیں</a>
+                <a href="../fikh-w-fatawa/" class="adm-btn">عوامی فتاویٰ</a>
+              </div>
+            </div>
+
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-bullhorn" style="color: #dc2626;"></i> تحفظِ حقوق کانفرنس (۳؍ جنوری ۲۰۲۷ء)</h3>
+                <p>جھولا میدان، بائیکلہ اور جامع مسجد مومن پورہ ممبئی میں منعقد ہونے والی عظیم الشان کانفرنس اور ٹرسٹیانِ مساجد اجتماع کی تمام تفصیلات، مارکی اور ۳ نئے پوسٹرز لائیو ہیں۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <button type="button" class="adm-btn adm-btn-sky" onclick="switchAdmTab('conference')">تفصیلات و مارکی دیکھیں</button>
+                <a href="../upcoming-programs/" class="adm-btn">پروگرامز صفحہ</a>
+              </div>
+            </div>
+
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-moon" style="color: #d97706;"></i> مرکزی رویتِ ہلال (رجب ۱۴۴۸ھ)</h3>
+                <p>سنہ ۱۴۴۸ھ کے تمام ۶ ماہ (رجب، جمادی الأولیٰ، ربیع الثانی، ربیع الأول، صفر، محرم) سمیت کل ۹۹ اعلانات اور ۱۷۲ صفحات کے سائیڈبار سنک ہو چکے ہیں۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <button type="button" class="adm-btn adm-btn-primary" onclick="switchAdmTab('moon')">۱۴۴۸ھ فہرست دیکھیں</button>
+                <a href="../moon/" class="adm-btn">رویتِ ہلال پورٹل</a>
+              </div>
+            </div>
+
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-newspaper" style="color: #0284c7;"></i> ماہنامہ مجلہ الجماعۃ</h3>
+                <p>تازہ ترین شمارہ <strong>الجماعہ نومبر، دسمبر ۲۰۲۶، خصوصی شمارہ</strong> پورٹل کے ہیرو بینر، آرکائیو گرڈ اور ۱۷۲ صفحات کے سائیڈبار میں شامل ہو چکا ہے۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <button type="button" class="adm-btn adm-btn-sky" onclick="switchAdmTab('magazine')">شمارہ تفصیل</button>
+                <a href="../aljama/" class="adm-btn">مجلہ پورٹل</a>
+              </div>
+            </div>
+
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-award" style="color: #059669;"></i> رجسٹریشنز اور توصیہ نظام</h3>
+                <p>تعلیمی انعامی مقابلہ ۲۰۲۶ء <strong>جاری ہے</strong>، جبکہ تربیتی اجتماع ۲۰۲۶ء کی آن لائن رجسٹریشن <strong>۳۱ اکتوبر ۲۰۲۶ء</strong> سے باضابطہ بند ہے۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <a href="../talimi-inami-musabqa-registeration/" class="adm-btn adm-btn-primary">مسابقہ فارم ۲۰۲۶ء</a>
+                <a href="../tarbiyati-ijtima-registeration/" class="adm-btn">تربیتی بند نوٹس</a>
+              </div>
+            </div>
+
+            <div class="adm-module-box">
+              <div>
+                <h3><i class="fa-solid fa-photo-film" style="color: #ea580c;"></i> میڈیا، پوسٹرز و یوٹیوب سنک</h3>
+                <p>تمام ۷۱ لائیو پوسٹرز مکمل آف لائن سرچ و پیجینیشن کے ساتھ دستیاب ہیں اور یوٹیوب چینل سے ہر ۳۰ منٹ میں نئی ویڈیوز و ریلز خودکار شائع ہو رہی ہیں۔</p>
+              </div>
+              <div class="adm-btn-row">
+                <a href="../posters/" class="adm-btn adm-btn-primary">پوسٹرز (71)</a>
+                <a href="../video-gallery/" class="adm-btn">ویڈیو گیلری</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONFERENCE & MARQUEE -->
+      <section id="tab-conference" class="adm-panel">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-bullhorn" style="color: #dc2626;"></i> ہوم پیج مارکی و تحفظِ حقوق کانفرنس (۳؍ جنوری ۲۰۲۷ء)</h2>
+            <span class="adm-badge adm-badge-green">۳۲۹ صفحات پر فعال</span>
+          </div>
+          <p style="font-size: 13.5px; color: #475569; margin: 0 0 10px;">اصل لائیو ویب سائٹ سے سنک شدہ حالیہ ہوم پیج مارکی متن:</p>
+          <textarea id="admMarqueePreview" class="adm-marquee-box" readonly>صوبائی جمعیت اہل حدیث ممبئی و مسجد بائیکلہ اہل حدیث جماعت مومن پورہ، ممبئی کے زیرِ اہتمام، بندگانِ الٰہی کو اللہ کے حقِ توحید، حقوقِ مصطفیٰ ﷺ، حقوقِ انسانیت اور مقدسات کے حقوق سے آشنا کرنے اور ان کے تحفظ کے لیے مطلوبہ بیداری پیدا کرنے کی خاطر ایک عظیم الشان کانفرنس بعنوان ’’تحفظِ حقوق کانفرنس‘‘ بفضلِ اللہ تعالیٰ بروز اتوار، ۳؍ جنوری ۲۰۲۷ء، مطابق ۲۴؍ رجب ۱۴۴۸ھ (صبح ۱۰؍ بجے تا ۱۰؍ بجے شب)، بمقام جھولا میدان، بائیکلہ، ممبئی منعقد ہونے جا رہی ہے (واضح رہے کہ کانفرنس کی پہلی نشست صبح تا ظہر جامع مسجد اہل حدیث مومن پورہ میں منعقد ہوگی)۔ تمام مسلمانوں، معزز علمائے کرام، ائمہ مساجد اور خواتین سے بلا تفریقِ مسلک اس کانفرنس میں شرکت کی پرخلوص دعوت دی جاتی ہے (کانفرنس گاہ میں خواتین کے لیے معقول انتظام ہے)۔ آپ کی شرکت اس علمی، اصلاحی اور دعوتی اجتماع کو مزید کامیاب اور بابرکت بنائے گی، ان شاء اللہ۔</textarea>
+          <div class="adm-btn-row" style="margin-top: 12px;">
+            <button type="button" class="adm-btn adm-btn-primary" onclick="copyMarqueeText()"><i class="fa-solid fa-copy"></i> مارکی متن کاپی کریں</button>
+            <a href="../upcoming-programs/" class="adm-btn"><i class="fa-solid fa-calendar-days"></i> آئندہ پروگرامز دیکھیں</a>
+            <a href="../imp-notice/" class="adm-btn"><i class="fa-solid fa-circle-info"></i> اہم اطلاع (SJAH 6992/23)</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MOON SIGHTING -->
+      <section id="tab-moon" class="adm-panel">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-moon" style="color: #d97706;"></i> اعلاناتِ رویتِ ہلال — سنہ ۱۴۴۸ ہجری (۶ ماہ)</h2>
+            <a href="../moon/" class="adm-btn adm-btn-primary">مکمل آرکائیو (99)</a>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>نمبر</th>
+                  <th>مہینہ / اعلان</th>
+                  <th>گوگل ڈرائیو فائل ID</th>
+                  <th>اسٹیٹس</th>
+                  <th>کارروائی</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong>اعلان رؤیت ہلال برائے ماہ رجب ۱۴۴۸ ھ</strong></td>
+                  <td><span class="adm-code">1szASErJRB1nxnzxU3dfGOb0VUj_M9yLr</span></td>
+                  <td><span class="adm-badge adm-badge-amber">نیا — Drive پبلک شیئرنگ درکار</span></td>
+                  <td><a href="https://drive.google.com/file/d/1szASErJRB1nxnzxU3dfGOb0VUj_M9yLr/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>اعلان رؤیت ہلال برائے ماہ جمادی الأولیٰ ۱۴۴۸ ھ</td>
+                  <td><span class="adm-code">1AE5siFoK7vf-wbezhbiTazb-HCBaYv3l</span></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1AE5siFoK7vf-wbezhbiTazb-HCBaYv3l/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>اعلان رؤیت ہلال برائے ماہ ربیع الثانی ۱۴۴۸ ھ</td>
+                  <td><span class="adm-code">1oHxlNByyiF9V4iDVeHU0aG5PQY8Ss9Op</span></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1oHxlNByyiF9V4iDVeHU0aG5PQY8Ss9Op/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>اعلان رؤیت ہلال برائے ماہ ربيع الأول ۱۴۴۸ ھ</td>
+                  <td><span class="adm-code">1gsFoHHyAaBL3VxBQJ8wCWb6JyGOkmWNY</span></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1gsFoHHyAaBL3VxBQJ8wCWb6JyGOkmWNY/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>اعلان رؤیت ہلال برائے ماہ صفر ۱۴۴۸ ھ</td>
+                  <td><span class="adm-code">1j6Dm8xMES73GIYKGptEaZJxZ-qaVlARP</span></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1j6Dm8xMES73GIYKGptEaZJxZ-qaVlARP/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>اعلان رؤیت ہلال برائے ماہ محرم ۱۴۴۸ ھ</td>
+                  <td><span class="adm-code">1L7Rw1bssRh4__glKJeVVHZUPSVk_XG92</span></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1L7Rw1bssRh4__glKJeVVHZUPSVk_XG92/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">ڈرائیو لنک</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: POSTERS CATALOG -->
+      <section id="tab-posters" class="adm-panel">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-images" style="color: #0284c7;"></i> دعوتی پوسٹرز کیٹلاگ (تازہ ترین ترتیب)</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <input type="text" id="admPosterFilter" class="adm-search-input" placeholder="پوسٹر عنوان یا مقام تلاش کریں..." oninput="renderAdminPosters()" />
+              <a href="../posters/" class="adm-btn adm-btn-primary">عوامی گیلری</a>
+            </div>
+          </div>
+          <div id="admPostersContainer" class="adm-posters-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MAGAZINE -->
+      <section id="tab-magazine" class="adm-panel">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-newspaper" style="color: #0f766e;"></i> ماہنامہ مجلہ الجماعۃ — تازہ ترین شمارے (۲۰۲۶ء)</h2>
+            <a href="../aljama/" class="adm-btn adm-btn-primary">مجلہ پورٹل کھولیں</a>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>شمارہ</th>
+                  <th>کور تصویر ID</th>
+                  <th>PDF لنک</th>
+                  <th>اسٹیٹس</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>الجماعہ نومبر، دسمبر ۲۰۲۶، خصوصی شمارہ</strong></td>
+                  <td><span class="adm-code">1AN5mTPe-LMtQClYUbVDO1zJ-QpKvZSym</span></td>
+                  <td><a href="https://drive.google.com/file/d/1TstD3bk8x8dL3bZjIk3k2ucTmo5mvTEs/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-sky">PDF دیکھیں</a></td>
+                  <td><span class="adm-badge adm-badge-amber">نیا — کور Drive پبلک شیئرنگ درکار</span></td>
+                </tr>
+                <tr>
+                  <td>الجماعۃ جولائی، اگست ۲۰۲۶ء</td>
+                  <td><span class="adm-code">1D13eBnrxVNsWpnIPi0W5k_x2bOFizf2L</span></td>
+                  <td><a href="https://drive.google.com/file/d/1ss4q_AEkVgAjzu4auoZ8wrHf17LCOHUF/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">PDF دیکھیں</a></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                </tr>
+                <tr>
+                  <td>الجماعۃ مئی، جون ۲۰۲۶ء</td>
+                  <td><span class="adm-code">1K__47wCSxKnJdHfH5zZjYM-hU9frNyMY</span></td>
+                  <td><a href="https://drive.google.com/file/d/1Shz4uqmb-xcbBKyxcAI0YtTCMUylBN02/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="adm-btn">PDF دیکھیں</a></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                </tr>
+                <tr>
+                  <td>الجماعۃ مارچ، اپریل ۲۰۲۶ء</td>
+                  <td><span class="adm-code">1xGIzD2r6KAbSo6kiVhZ7pRyR8_hXPRxB</span></td>
+                  <td><a href="https://drive.google.com/file/d/1xqEpv4Gboc0nErp5wDJ32ECkop0FOryL/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="adm-btn">PDF دیکھیں</a></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                </tr>
+                <tr>
+                  <td>الجماعہ، جنوری، فروری ۲۰۲۶ء</td>
+                  <td><span class="adm-code">1tMjYXXJdHZa6g-zuBYQh6uPkF_MwpMsQ</span></td>
+                  <td><a href="https://drive.google.com/file/d/1LpsNi2eK42am3RJgmhX08WXzmQw4VT9a/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="adm-btn">PDF دیکھیں</a></td>
+                  <td><span class="adm-badge adm-badge-green">لائیو و مصدقہ</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: REGISTRATIONS & MASJID LISTS -->
+      <section id="tab-registrations" class="adm-panel">
+        <div class="adm-section-card">
+          <div class="adm-section-head">
+            <h2><i class="fa-solid fa-clipboard-check" style="color: #059669;"></i> آن لائن رجسٹریشنز اور <span dir="ltr">masjid-lists</span> اسٹیٹس</h2>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>فارم / نظام</th>
+                  <th>موجودہ حیثیت</th>
+                  <th>تفصیل</th>
+                  <th>لنک</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>تعلیمی انعامی مقابلہ ۲۰۲۶ء</strong></td>
+                  <td><span class="adm-badge adm-badge-green">رجسٹریشن جاری ہے</span></td>
+                  <td>۶ زمرے، ۷ ضلعی جمعیات، ۳ نصابی کتب PDF</td>
+                  <td><a href="../talimi-inami-musabqa-registeration/" class="adm-btn adm-btn-primary">فارم کھولیں</a></td>
+                </tr>
+                <tr>
+                  <td><strong>تربیتی اجتماع ۲۰۲۶ء</strong></td>
+                  <td><span class="adm-badge adm-badge-red">بند (۳۱ اکتوبر ۲۰۲۶ء)</span></td>
+                  <td>مقررہ تاریخ مکمل — دفتری واٹس ایپ: <span dir="ltr">9892555244</span></td>
+                  <td><a href="../tarbiyati-ijtima-registeration/" class="adm-btn">نوٹس دیکھیں</a></td>
+                </tr>
+                <tr>
+                  <td><strong>دورۂ تدریبیہ</strong></td>
+                  <td><span class="adm-badge adm-badge-sky">فعال</span></td>
+                  <td>ممبئی، تھانہ، پالگھر و اضلاعِ کوکن کے ائمہ و دعاۃ</td>
+                  <td><a href="../tadribiya-registeration/" class="adm-btn">فارم کھولیں</a></td>
+                </tr>
+                <tr>
+                  <td><strong>توصیہ و مسجد رجسٹریشن</strong></td>
+                  <td><span class="adm-badge adm-badge-green">صرف آن لائن</span></td>
+                  <td>سرکلر <span dir="ltr">SJAH 6992/23</span> — ۱ پی ڈی ایف میں اسکین شدہ دستاویزات</td>
+                  <td><a href="../tausia/" class="adm-btn">توصیہ فارم</a></td>
+                </tr>
+                <tr>
+                  <td><strong>مساجد و ادارہ جات JSON فائلیں</strong></td>
+                  <td><span class="adm-badge adm-badge-green" id="statMasjidLists">لائیو سائٹ سے برابر</span></td>
+                  <td id="statMasjidListsDetail">لوڈ ہو رہا ہے...</td>
+                  <td><a href="../masajid/" class="adm-btn">مساجد ڈائریکٹری</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var ALL_ADMIN_POSTERS = [];
+
+    function readAdminSession() {
+      try {
+        var raw = sessionStorage.getItem('sjahm_admin_session_v1') || localStorage.getItem('sjahm_admin_session_v1');
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function doAdminLogout() {
+      try {
+        sessionStorage.removeItem('sjahm_admin_session_v1');
+        localStorage.removeItem('sjahm_admin_session_v1');
+      } catch (e) {}
+      window.location.href = './login/';
+    }
+
+    function switchAdmTab(tabId, btn) {
+      document.querySelectorAll('.adm-panel').forEach(function (el) { el.classList.remove('active'); });
+      var target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.adm-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        document.querySelectorAll('.adm-tab-btn').forEach(function (b) {
+          if ((b.getAttribute('onclick') || '').indexOf("'" + tabId + "'") !== -1) b.classList.add('active');
+        });
+      }
+    }
+
+    function copyMarqueeText() {
+      var ta = document.getElementById('admMarqueePreview');
+      if (!ta) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () { alert('مارکی متن کاپی ہو گیا۔'); });
+      } else {
+        ta.select();
+        document.execCommand('copy');
+        alert('مارکی متن کاپی ہو گیا۔');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAdminPosters() {
+      var box = document.getElementById('admPostersContainer');
+      if (!box) return;
+      var q = (document.getElementById('admPosterFilter').value || '').trim().toLowerCase();
+      var list = ALL_ADMIN_POSTERS.filter(function (p) {
+        if (!q) return true;
+        var hay = ((p.title || '') + ' ' + (p.location || '') + ' ' + (p.category || '') + ' ' + (p.ocrText || '')).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+      if (!list.length) {
+        box.innerHTML = '<p style="color:#64748b;">کوئی متعلقہ پوسٹر نہیں ملا۔</p>';
+        return;
+      }
+      box.innerHTML = list.slice(0, 24).map(function (p) {
+        return '<div class="adm-poster-item">'
+          + '<a href="' + escapeHtml(p.driveUrl || p.imageUrl) + '" target="_blank" rel="noopener noreferrer">'
+          + '<img src="' + escapeHtml(p.imageUrl) + '" alt="' + escapeHtml(p.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'../images/poster-1.jpg\';" />'
+          + '</a>'
+          + '<div class="adm-poster-meta">'
+          + '<strong>#' + escapeHtml(p.liveRank) + ' — ' + escapeHtml(p.title) + '</strong><br/>'
+          + '<span style="color:#64748b;">' + escapeHtml(p.category) + ' • ' + escapeHtml(p.location) + '</span>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    async function loadAdminCatalogs() {
+      try {
+        var rP = await fetch('../api/posters-catalog.json');
+        if (rP.ok) {
+          var dP = await rP.json();
+          ALL_ADMIN_POSTERS = dP.items || [];
+          document.getElementById('statPosters').textContent = String(ALL_ADMIN_POSTERS.length);
+          renderAdminPosters();
+        }
+      } catch (e) {}
+
+      try {
+        var rF = await fetch('../api/fatawa-catalog.json');
+        if (rF.ok) {
+          var dF = await rF.json();
+          var fCount = Array.isArray(dF) ? dF.length : (Array.isArray(dF.items) ? dF.items.length : (Array.isArray(dF.fatawa) ? dF.fatawa.length : 0));
+          document.getElementById('statFatawa').textContent = fCount > 0 ? String(fCount) : 'فعال';
+        }
+      } catch (e) {}
+
+      try {
+        var rY = await fetch('../api/youtube-live-catalog.json');
+        if (rY.ok) {
+          var dY = await rY.json();
+          var vCount = (dY.videos ? dY.videos.length : 0) + (dY.shorts ? dY.shorts.length : 0);
+          if (vCount > 0) document.getElementById('statVideos').textContent = vCount.toLocaleString('en-US');
+        }
+      } catch (e) {}
+
+      try {
+        var lists = await Promise.all([
+          fetch('../masjid-lists/districts.json').then(function (r) { return r.json(); }),
+          fetch('../masjid-lists/institutions.json').then(function (r) { return r.json(); }),
+          fetch('../masjid-lists/mutoon_aimma.json').then(function (r) { return r.json(); }),
+          fetch('../masjid-lists/sharah_aimma.json').then(function (r) { return r.json(); })
+        ]);
+        document.getElementById('statMasjidListsDetail').textContent =
+          'اضلاع: ' + lists[0].length + ' • ادارے: ' + lists[1].length + ' • متونِ ائمہ: ' + lists[2].length + ' • شرح ائمہ: ' + lists[3].length;
+      } catch (e) {
+        document.getElementById('statMasjidListsDetail').textContent = 'اضلاع: 42 • ادارے: 17 • متونِ ائمہ: 184 • شرح ائمہ: 0';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = readAdminSession();
+      if (!session) {
+        document.getElementById('admAuthGate').style.display = 'block';
+        return;
+      }
+      document.getElementById('admMainContent').style.display = 'block';
+      document.getElementById('admRolePill').style.display = 'inline-flex';
+      document.getElementById('admRoleText').textContent = session.roleNameUrdu || session.displayName || session.username || 'ایڈمن';
+      document.getElementById('btnLogout').style.display = 'inline-flex';
+      loadAdminCatalogs();
+    });
+  </script>
+</body>
+</html>

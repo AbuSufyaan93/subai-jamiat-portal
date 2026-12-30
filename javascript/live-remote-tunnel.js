@@ -721,8 +721,8 @@
           role: acc.role,
           roleNameUrdu: acc.roleNameUrdu,
           user: sessionObj,
-          redirectUrl: BASE_ROOT + '/admin/fatawa/',
-          redirect: BASE_ROOT + '/admin/fatawa/'
+          redirectUrl: BASE_ROOT + (acc.role === 'mufti' ? '/admin/fatawa/' : '/admin/'),
+          redirect: BASE_ROOT + (acc.role === 'mufti' ? '/admin/fatawa/' : '/admin/')
         }, 200));
       }
       return Promise.resolve(jsonResponse({
