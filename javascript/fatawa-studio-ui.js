@@ -1,7 +1,10 @@
 /**
- * Dar-ul-Ifta Antigravity Live Voice-to-Text Studio & Polite Question UI Controller
+ * Dar-ul-Ifta Unified Live Voice-to-Text Studio & Polite Question UI Controller v21
  * Subai Jamiat Ahle Hadees Mumbai
- * Works identically on GitHub Pages static portal AND Express live server.
+ * - Instant real-time speech streaming directly into #questionBody at cursor
+ * - On-device Neural Whisper fallback for audio files & non-Web-Speech browsers
+ * - 1-click "عبارت مہذب و درست کریں" ASR/Fiqh/Politeness proofreader + Undo
+ * - Modern Web Guidance: roving-tabindex focusgroup fallback & ARIA toggle states
  */
 (function (global) {
   'use strict';
@@ -17,6 +20,19 @@
   var rawSnapshotBeforePolish = '';
   var latestPoliteResult = null;
 
+  var ICON_VOICE_IDLE =
+    '<svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">' +
+      '<rect x="6" y="12" width="2.6" height="8" rx="1.3" fill="currentColor"/>' +
+      '<rect x="11.2" y="8" width="2.6" height="14" rx="1.3" fill="currentColor"/>' +
+      '<rect x="16.4" y="13.5" width="2.6" height="6.5" rx="1.3" fill="currentColor"/>' +
+      '<path d="M21.5 3.5L22.6 6.4L25.5 7.5L22.6 8.6L21.5 11.5L20.4 8.6L17.5 7.5L20.4 6.4L21.5 3.5Z" fill="#38bdf8"/>' +
+    '</svg>';
+
+  var ICON_VOICE_STOP =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/>' +
+    '</svg>';
+
   function resolvePortalPath(relPath) {
     var base = global.__SJAHM_BASE_ROOT__ || '';
     if (base) {
@@ -26,7 +42,11 @@
   }
   global.resolvePortalPath = resolvePortalPath;
 
-  // Define handleFormSubmit(event) so pressing Enter inside #fatawaSubmitForm works cleanly
+  function announceStatus(msg) {
+    var el = document.getElementById('composerSrStatus');
+    if (el) el.textContent = msg || '';
+  }
+
   global.handleFormSubmit = function (event) {
     if (event && typeof event.preventDefault === 'function') {
       event.preventDefault();
@@ -46,8 +66,8 @@
     if (!container) return;
     var bars = container.querySelectorAll('.ag-viz-bar');
     for (var i = 0; i < bars.length; i++) {
-      var pct = (levels && levels[i] != null) ? levels[i] : 15;
-      bars[i].style.height = Math.max(6, Math.round((pct / 100) * 32)) + 'px';
+      var pct = (levels && levels[i] != null) ? levels[i] : 16;
+      bars[i].style.height = Math.max(4, Math.round((pct / 100) * 24)) + 'px';
     }
   }
 
@@ -60,13 +80,13 @@
       return;
     }
     wrap.style.display = 'flex';
-    wrap.innerHTML = corrections.slice(0, 8).map(function (c) {
+    wrap.innerHTML = corrections.slice(0, 10).map(function (c) {
       return '<span class="polite-corr-chip" title="' + esc(c.reason || 'اصلاح') + '">' +
         '<s>' + esc(c.original) + '</s> ← <b>' + esc(c.corrected) + '</b></span>';
     }).join('');
   }
 
-  function renderPolitePreviewCard(result, forceShow) {
+  function renderPolitePreviewCard(result, showCard) {
     latestPoliteResult = result;
     global.__DARUL_IFTA_POLITE_RESULT__ = result;
 
@@ -82,19 +102,18 @@
     previewEl.textContent = result.polite_formatted_question;
     renderCorrectionChips(result.corrections || []);
 
-    if (forceShow || (result.corrections && result.corrections.length > 0) || (result.polite_formatted_question.length >= 20)) {
+    if (showCard) {
       card.classList.add('visible');
     }
 
-    // Sync hidden fields if present on form
     var hPolite = document.getElementById('politeFormattedHidden');
     if (hPolite) hPolite.value = result.polite_formatted_question || '';
     var hRaw = document.getElementById('rawTranscriptHidden');
     if (hRaw && result.raw_transcript) hRaw.value = result.raw_transcript;
   }
 
-  // Live Word/Char Count + Gentle Debounced Polite Preview
-  global.updatePoliteAssistantMetrics = function () {
+  // Live Word/Char Count + Background Polite Preparation (keeps UI clean until user clicks Polish)
+  global.updatePoliteAssistantMetrics = function (skipDebounceRefine) {
     var ta = getQuestionTextarea();
     var text = ta ? ta.value.trim() : '';
     var wordCountEl = document.getElementById('qWordCount');
@@ -104,7 +123,7 @@
     if (charCountEl) charCountEl.textContent = String(text.length);
 
     clearTimeout(politeDebounceTimer);
-    if (text.length < 12) {
+    if (text.length < 10) {
       var card = document.getElementById('politePreviewCard');
       if (card) card.classList.remove('visible');
       latestPoliteResult = null;
@@ -112,21 +131,39 @@
       return;
     }
 
+    if (skipDebounceRefine) return;
+
     politeDebounceTimer = setTimeout(function () {
       if (global.DarulIftaProofreader) {
         var localRef = global.DarulIftaProofreader.refine(text);
-        renderPolitePreviewCard(localRef, false);
+        var cardOpen = document.getElementById('politePreviewCard');
+        var alreadyVisible = cardOpen && cardOpen.classList.contains('visible');
+        renderPolitePreviewCard(localRef, alreadyVisible);
+
+        var polishBtn = document.getElementById('btnPolishQuestionNow');
+        if (polishBtn) {
+          if (localRef.corrections && localRef.corrections.length > 0) {
+            polishBtn.classList.add('needs-polish-cue');
+          } else {
+            polishBtn.classList.remove('needs-polish-cue');
+          }
+        }
       }
-    }, 550);
+    }, 480);
   };
 
-  // Explicit 1-Click Polite & Linguistic Refinement Button
+  // Explicit 1-Click Polite & Linguistic Refinement Button ("عبارت مہذب و درست کریں")
   global.polishQuestionNow = async function () {
+    // If voice studio is still listening when user clicks Polish, stop cleanly first so all words are committed!
+    if (studioInstance && studioInstance.isRecording) {
+      studioInstance.stop();
+    }
+
     var ta = getQuestionTextarea();
     var text = ta ? ta.value.trim() : '';
-    if (!text || text.length < 5) {
+    if (!text || text.length < 4) {
       if (typeof global.showError === 'function') {
-        global.showError('براہ کرم عبارت مہذب اور درست کرنے سے پہلے سوال کے چند الفاظ درج کریں یا بول کر ریکارڈ کریں۔');
+        global.showError('براہ کرم عبارت مہذب اور درست کرنے سے پہلے سوال لکھیں یا کونے والا صوتی بٹن دبا کر بولیں۔');
       }
       if (ta) ta.focus();
       return;
@@ -135,8 +172,9 @@
     var btn = document.getElementById('btnPolishQuestionNow');
     var origHtml = btn ? btn.innerHTML : '';
     if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> عبارت مہذب بنائی جا رہی ہے...';
+      btn.classList.remove('needs-polish-cue');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>درست کیا جا رہا ہے...</span>';
     }
 
     try {
@@ -178,13 +216,14 @@
         } else if (Array.isArray(global.__DARUL_IFTA_CORRECTIONS_LOG__) && global.__DARUL_IFTA_CORRECTIONS_LOG__.length > 0) {
           resData.corrections = global.__DARUL_IFTA_CORRECTIONS_LOG__;
         }
+
         renderPolitePreviewCard(resData, true);
-        // Update textarea with refined (cleaned) text immediately while keeping full polite preview visible
+
         if (resData.refined_question && ta) {
           ta.value = resData.refined_question;
           if (typeof global.onQuestionInput === 'function') global.onQuestionInput(ta);
         }
-        // Also sync auto title & category if returned
+
         var titleEl = document.getElementById('questionTitle');
         if (resData.generatedTitle && titleEl && (!titleEl.value.trim() || titleEl.dataset.autoGenerated === 'true')) {
           titleEl.value = resData.generatedTitle;
@@ -196,10 +235,11 @@
           if (catIdEl) catIdEl.value = resData.categoryId;
           if (catDispEl && resData.categoryPath) catDispEl.value = resData.categoryPath;
         }
+        announceStatus('عبارت کی املائی اور فقہی درستی مکمل ہو گئی ہے۔');
       }
     } finally {
       if (btn) {
-        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
         btn.innerHTML = origHtml;
       }
     }
@@ -217,6 +257,7 @@
     ta.focus();
     ta.style.borderColor = '#0d9488';
     setTimeout(function () { ta.style.borderColor = ''; }, 1000);
+    announceStatus('مکمل مہذب عبارت سوال باکس میں منتقل کر دی گئی ہے۔');
   };
 
   global.undoQuestionPolish = function () {
@@ -227,6 +268,118 @@
     }
     var undoBtn = document.getElementById('btnUndoPolish');
     if (undoBtn) undoBtn.style.display = 'none';
+    announceStatus('اصل تحریر بحال کر دی گئی ہے۔');
+  };
+
+  function setVoiceActiveVisualState(active) {
+    var shell = document.querySelector('.question-composer-shell');
+    var panel = document.getElementById('agLiveStudioPanel');
+    var fab = document.getElementById('agVoiceFabBtn');
+    var pauseBtn = document.getElementById('agCtrlPauseBtn');
+    var pauseIco = document.getElementById('agCtrlPauseIcon');
+
+    if (shell) shell.classList.toggle('is-listening-live', Boolean(active));
+    if (panel) {
+      panel.classList.toggle('open', Boolean(active));
+      if (!active) panel.classList.remove('is-paused');
+    }
+    if (fab) {
+      fab.classList.toggle('is-listening', Boolean(active));
+      fab.setAttribute('aria-pressed', active ? 'true' : 'false');
+      fab.innerHTML = active ? ICON_VOICE_STOP : ICON_VOICE_IDLE;
+    }
+    if (!active) {
+      if (pauseBtn) {
+        pauseBtn.classList.remove('active');
+        pauseBtn.setAttribute('aria-pressed', 'false');
+      }
+      if (pauseIco) pauseIco.className = 'fa-solid fa-pause';
+    }
+  }
+
+  // Hybrid Audio-to-Text Helper (Server API -> On-Device Neural Whisper WASM/WebGPU Fallback)
+  global.transcribeAudioWithNeuralFallback = async function (opts) {
+    var blob = opts && opts.fileOrBlob;
+    if (!blob) return null;
+
+    var statusBox = document.getElementById('transcriptionStatusBox');
+    var statusText = document.getElementById('transcriptionStatusText');
+    var stepsHint = document.getElementById('transcriptionStepsHint');
+    var langSel = document.getElementById('agVoiceLangSelect');
+    var langCode = (opts && opts.lang) || (langSel && langSel.value) || 'ur-IN';
+
+    var showProgress = function (msg, stepIdx) {
+      if (statusBox) {
+        statusBox.style.display = 'flex';
+        statusBox.style.background = '';
+        statusBox.style.borderColor = '';
+      }
+      if (statusText) statusText.textContent = msg;
+      if (stepsHint) {
+        stepsHint.innerHTML =
+          '<span class="tx-step-pill ' + (stepIdx >= 1 ? 'active' : '') + '">● آڈیو تجزیہ</span>' +
+          '<span class="tx-step-pill ' + (stepIdx >= 2 ? 'active' : '') + '">● صوتی تحریر</span>' +
+          '<span class="tx-step-pill ' + (stepIdx >= 3 ? 'active' : '') + '">● سوال تیار</span>';
+      }
+    };
+
+    showProgress('🎙 آپ کی آواز سے اردو تحریر تیار کی جا رہی ہے...', 1);
+
+    // 1. Try server/hybrid endpoint first
+    try {
+      var fd = new FormData();
+      fd.append('audio', blob, (opts && opts.fileName) || 'voice-question.webm');
+      fd.append('source', (opts && opts.source) || 'recorded_audio');
+      fd.append('duration_seconds', (opts && opts.durationSeconds) || 0);
+      fd.append('client_transcript', (opts && opts.clientTranscript) || '');
+      fd.append('language', langCode);
+
+      var resp = await fetch('/api/fatawa/transcribe-audio', { method: 'POST', body: fd });
+      var data = await resp.json();
+      if (data && data.success && (data.refined_question || data.transcript)) {
+        showProgress('✓ آپ کا صوتی سوال تحریر میں تبدیل ہو چکا ہے!', 3);
+        setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 2400);
+        return data;
+      }
+    } catch (_) {}
+
+    // 2. Real On-Device Neural Whisper ASR in Browser (works 100% offline/static on GitHub Pages!)
+    if (global.DarulIftaBrowserWhisperASR) {
+      try {
+        var wOut = await global.DarulIftaBrowserWhisperASR.transcribeBlob(blob, langCode, function (prog) {
+          if (prog && prog.message) {
+            showProgress('🎙 ' + prog.message, prog.phase === 'transcribing' ? 2 : 1);
+          }
+        });
+        if (wOut && wOut.text) {
+          var ta = getQuestionTextarea();
+          var existing = ta ? ta.value.trim() : '';
+          var combined = existing ? (existing + ' ' + wOut.text) : wOut.text;
+          if (ta) {
+            ta.value = combined;
+            if (typeof global.onQuestionInput === 'function') global.onQuestionInput(ta);
+            global.updatePoliteAssistantMetrics();
+          }
+          showProgress('✓ آپ کی آواز کامیابی سے تحریر میں تبدیل ہو گئی! اصلاح کے لیے «عبارت مہذب و درست کریں» دبائیں۔', 3);
+          setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 3500);
+          return {
+            success: true,
+            transcript: wOut.text,
+            raw_transcript: wOut.text,
+            segments: wOut.segments || [],
+            duration_seconds: wOut.durationSeconds || 0
+          };
+        }
+      } catch (wErr) {
+        console.warn('Browser Whisper fallback error:', wErr);
+      }
+    }
+
+    if (statusText) {
+      statusText.textContent = 'آڈیو محفوظ ہو گئی ہے — براہِ راست فوری تحریر کے لیے کروم/ایج میں صوتی بٹن دبا کر بولیں۔';
+    }
+    setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 4200);
+    return null;
   };
 
   function ensureStudioInstance() {
@@ -236,61 +389,38 @@
     studioInstance = new global.DarulIftaLiveVoiceStudio({
       textarea: getQuestionTextarea(),
       onStart: function (info) {
-        var panel = document.getElementById('agLiveStudioPanel');
-        var fab = document.getElementById('agVoiceFabBtn');
-        var recBtn = document.getElementById('btnToggleRecording');
-        var recText = document.getElementById('recBtnText');
-        var micIcon = document.getElementById('recMicIcon');
+        setVoiceActiveVisualState(true);
         var statusNote = document.getElementById('agStudioStatusText');
-        var streamBox = document.getElementById('agLiveTranscriptStream');
         var timerEl = document.getElementById('agStudioTimer');
-
-        if (panel) {
-          panel.classList.add('open');
-          panel.classList.remove('is-paused');
-        }
-        if (fab) fab.classList.add('is-listening');
-        if (recBtn) recBtn.classList.add('recording');
-        if (recText) recText.textContent = '⏹ ریکارڈنگ مکمل کریں';
-        if (micIcon) micIcon.className = 'fa-solid fa-stop';
         if (timerEl) timerEl.textContent = '00:00';
         if (statusNote) {
           statusNote.textContent = info.speechSupported
-            ? 'سن رہا ہے... اپنا شرعی سوال اطمینان سے بیان فرمائیں — الفاظ فوراً تحریر ہو رہے ہیں'
-            : 'آڈیو ریکارڈ ہو رہی ہے (اس براؤزر میں لائیو اسپیچ دستیاب نہیں، مکمل ہونے پر آڈیو محفوظ ہوگی)';
+            ? 'سن رہا ہے... اطمینان سے بولتے جائیں، نیچے سوال خودکار لکھا جا رہا ہے'
+            : 'آڈیو ریکارڈ ہو رہی ہے — مکمل ہونے پر خودکار اردو تحریر تیار ہوگی';
         }
-        if (streamBox) {
-          streamBox.innerHTML = '<span class="ag-live-placeholder">🎙 بولنا شروع کریں... ادھر آپ بولیں گے، ادھر سوال تحریر ہوتا جائے گا۔</span>';
-        }
+        announceStatus('صوتی تحریر شروع ہو گئی ہے۔ اب اپنا سوال بولیں۔');
       },
       onTick: function (sec, formatted) {
         var timerEl = document.getElementById('agStudioTimer');
         if (timerEl) timerEl.textContent = formatted;
-        var legacyTimer = document.getElementById('recordingTimerText');
-        if (legacyTimer) legacyTimer.textContent = formatted;
       },
       onAudioLevel: function (bars) {
         updateVisualizerBars(bars);
       },
       onLiveTranscript: function (data) {
-        var streamBox = document.getElementById('agLiveTranscriptStream');
-        if (streamBox) {
-          var finalHtml = esc(data.finalSessionText || '');
-          var interimHtml = data.interimText ? (' <span class="ag-live-interim">' + esc(data.interimText) + '</span>') : '';
-          streamBox.innerHTML = (finalHtml || interimHtml)
-            ? (finalHtml + interimHtml)
-            : '<span class="ag-live-placeholder">🎙 سن رہا ہے...</span>';
-          streamBox.scrollTop = streamBox.scrollHeight;
-        }
-
-        // Instant real-time sync straight into #questionBody ("ادھر بول کر سوال پیش کئے ادھر ٹیکسٹ تیار ہے")
         var ta = getQuestionTextarea();
-        if (ta && data.liveFullText) {
-          ta.value = data.liveFullText;
-          if (typeof global.updatePoliteAssistantMetrics === 'function') {
-            global.updatePoliteAssistantMetrics();
-          }
+        if (!ta || typeof data.liveFullText !== 'string') return;
+
+        // Instant real-time word-by-word writing straight into #questionBody!
+        ta.value = data.liveFullText;
+        ta.removeAttribute('aria-invalid');
+        if (typeof data.caretPos === 'number') {
+          try {
+            ta.setSelectionRange(data.caretPos, data.caretPos);
+          } catch (_) {}
         }
+        ta.scrollTop = ta.scrollHeight;
+        global.updatePoliteAssistantMetrics(true);
       },
       onPauseChange: function (paused) {
         var panel = document.getElementById('agLiveStudioPanel');
@@ -298,11 +428,14 @@
         var pauseIco = document.getElementById('agCtrlPauseIcon');
         var statusNote = document.getElementById('agStudioStatusText');
         if (panel) panel.classList.toggle('is-paused', paused);
-        if (pauseBtn) pauseBtn.classList.toggle('active', paused);
-        if (pauseIco) pauseIco.className = paused ? 'fa-solid fa-play' : 'fa-solid fa-microphone-slash';
+        if (pauseBtn) {
+          pauseBtn.classList.toggle('active', paused);
+          pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        }
+        if (pauseIco) pauseIco.className = paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
         if (statusNote) {
           statusNote.textContent = paused
-            ? '⏸ ریکارڈنگ عارضی طور پر رکی ہوئی ہے — جاری رکھنے کے لیے مائیک بٹن دبائیں'
+            ? '⏸ عارضی وقفہ — آپ ٹیکسٹ میں ترمیم کر سکتے ہیں یا دوبارہ پلے دبا کر آگے بولیں'
             : '🎙 دوبارہ سن رہا ہے... اپنا سوال جاری رکھیں';
         }
       },
@@ -311,8 +444,7 @@
         if (statusNote) statusNote.textContent = note;
       },
       onError: function (msg) {
-        var panel = document.getElementById('agLiveStudioPanel');
-        if (panel) panel.classList.remove('open');
+        setVoiceActiveVisualState(false);
         if (typeof global.showError === 'function') {
           global.showError(msg);
         } else {
@@ -320,42 +452,28 @@
         }
       },
       onFinish: function (result) {
-        var panel = document.getElementById('agLiveStudioPanel');
-        var fab = document.getElementById('agVoiceFabBtn');
-        var recBtn = document.getElementById('btnToggleRecording');
-        var recText = document.getElementById('recBtnText');
-        var micIcon = document.getElementById('recMicIcon');
-        var appendBtn = document.getElementById('btnAppendVoice');
-
-        if (panel) panel.classList.remove('open', 'is-paused');
-        if (fab) fab.classList.remove('is-listening');
-        if (recBtn) recBtn.classList.remove('recording');
-        if (recText) recText.textContent = 'دوبارہ ریکارڈ کریں';
-        if (micIcon) micIcon.className = 'fa-solid fa-microphone';
-        if (appendBtn) appendBtn.style.display = 'inline-flex';
-
+        setVoiceActiveVisualState(false);
         var ta = getQuestionTextarea();
-        var refinedObj = result.refinement || null;
-        var mergedText = '';
-        if (result.rawTranscript) {
-          var cleanPart = (refinedObj && refinedObj.refined_question) ? refinedObj.refined_question : result.rawTranscript;
-          mergedText = result.baseTextBeforeSession
-            ? (result.baseTextBeforeSession + '\n' + cleanPart)
-            : cleanPart;
+
+        if (result && result.rawTranscript) {
+          // Keep user's exact spoken words in #questionBody ready for editing or 1-click "عبارت مہذب و درست کریں"!
+          var finalTxt = result.mergedFullText || result.rawTranscript;
           if (ta) {
-            ta.value = mergedText;
+            ta.value = finalTxt;
+            if (typeof result.caretPos === 'number') {
+              try { ta.setSelectionRange(result.caretPos, result.caretPos); } catch (_) {}
+            }
             if (typeof global.onQuestionInput === 'function') global.onQuestionInput(ta);
             ta.focus();
           }
-          if (global.DarulIftaProofreader) {
-            var fullRefined = global.DarulIftaProofreader.refine(mergedText);
-            fullRefined.raw_transcript = result.rawTranscript;
-            renderPolitePreviewCard(fullRefined, true);
-          }
+          global.updatePoliteAssistantMetrics(false);
+          var polishBtn = document.getElementById('btnPolishQuestionNow');
+          if (polishBtn) polishBtn.classList.add('needs-polish-cue');
+          announceStatus('صوتی تحریر مکمل ہو گئی۔ اصلاح کے لیے عبارت مہذب و درست کریں پر کلک کریں۔');
         }
 
-        // Attach audio preview player and sync with page state
-        if (result.blob) {
+        // Attach audio player only if an audio blob was captured
+        if (result && result.blob && result.blob.size > 250) {
           var previewUrl = URL.createObjectURL(result.blob);
           var player = document.getElementById('audioPreviewPlayer');
           var previewBox = document.getElementById('audioPreviewContainer');
@@ -374,24 +492,20 @@
             rawTranscript: result.rawTranscript,
             segments: result.segments || [],
             lang: result.lang || 'ur-IN',
-            refinement: latestPoliteResult || refinedObj
+            refinement: latestPoliteResult || result.refinement
           };
 
-          // Sync with page's existing `state` via global helper if exposed, and call server transcription if needed
           if (typeof global.__syncStudioAudioToPageState === 'function') {
             global.__syncStudioAudioToPageState(global.__DARUL_IFTA_RECORDED_AUDIO__);
           }
 
-          // Trigger server refinement/transcription (especially helpful if browser had no Web Speech API)
-          if (typeof global.triggerImmediateAudioTranscription === 'function') {
-            global.triggerImmediateAudioTranscription({
+          // If browser had no Web Speech API (0 live words), run Neural Whisper fallback automatically!
+          if (result.needsNeuralTranscription) {
+            global.transcribeAudioWithNeuralFallback({
               fileOrBlob: result.blob,
               source: 'recorded_audio',
               durationSeconds: result.durationSeconds,
-              clientTranscript: result.rawTranscript || '',
-              clientSegments: result.segments || [],
-              fileName: 'recorded_voice.webm',
-              skipOverwriteIfAlreadyFilled: Boolean(result.rawTranscript)
+              lang: result.lang
             });
           }
         }
@@ -401,7 +515,6 @@
     return studioInstance;
   }
 
-  // Override / upgrade global voice studio handlers cleanly
   global.toggleAudioRecording = function (appendMode) {
     var st = ensureStudioInstance();
     if (!st) return;
@@ -436,7 +549,55 @@
     }
   };
 
-  // Modern Web Guidance: Escape key closes any open modal + ARIA validation sync
+  // Modern Web Guidance: Roving-tabindex fallback for role="toolbar" [focusgroup]
+  function initToolbarFocusgroupFallback() {
+    if ('focusGroup' in HTMLElement.prototype) return;
+    var bar = document.getElementById('composerUnifiedToolbar');
+    if (!bar) return;
+
+    var getItems = function () {
+      return Array.from(bar.querySelectorAll('button, select')).filter(function (el) {
+        return getComputedStyle(el).display !== 'none' && !el.disabled;
+      });
+    };
+
+    var syncInitial = function () {
+      var items = getItems();
+      if (!items.length) return;
+      var hasZero = items.some(function (el) { return el.tabIndex === 0; });
+      if (!hasZero) {
+        items.forEach(function (el, idx) { el.tabIndex = idx === 0 ? 0 : -1; });
+      }
+    };
+    syncInitial();
+
+    bar.addEventListener('focusin', function (e) {
+      var items = getItems();
+      if (items.indexOf(e.target) !== -1) {
+        items.forEach(function (b) { b.tabIndex = b === e.target ? 0 : -1; });
+      }
+    });
+
+    bar.addEventListener('keydown', function (e) {
+      // Let native <select> use Up/Down arrows undisturbed
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      var items = getItems();
+      var cur = items.indexOf(document.activeElement);
+      if (cur === -1 || items.length < 2) return;
+
+      var rtl = getComputedStyle(bar).direction === 'rtl';
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = items.length - 1;
+      else if (e.key === 'ArrowRight') nextIdx = (cur + (rtl ? -1 : 1) + items.length) % items.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (cur + (rtl ? 1 : -1) + items.length) % items.length;
+
+      e.preventDefault();
+      items.forEach(function (b, idx) { b.tabIndex = idx === nextIdx ? 0 : -1; });
+      items[nextIdx].focus();
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (typeof global.closeReviewModal === 'function') global.closeReviewModal();
@@ -448,16 +609,27 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    initToolbarFocusgroupFallback();
+
+    var polishBtn = document.getElementById('btnPolishQuestionNow');
+    if (polishBtn) {
+      polishBtn.addEventListener('click', function (e) {
+        if (polishBtn.getAttribute('aria-disabled') === 'true') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    }
+
     var ta = getQuestionTextarea();
     if (ta) {
       ta.addEventListener('input', function () {
-        global.updatePoliteAssistantMetrics();
+        global.updatePoliteAssistantMetrics(false);
         if (ta.value.trim().length >= 10) ta.removeAttribute('aria-invalid');
       });
-      global.updatePoliteAssistantMetrics();
+      global.updatePoliteAssistantMetrics(true);
     }
 
-    // Sync ARIA invalid state cleanly on blur/input for required fields
     var form = document.getElementById('fatawaSubmitForm');
     if (form) {
       form.setAttribute('data-local-handled', 'true');

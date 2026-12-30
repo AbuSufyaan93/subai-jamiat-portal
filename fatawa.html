@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
-  <script>window.__SJAHM_REL_PREFIX__ = "..";</script>
-  <script src="./javascript/fatawa-voice-engine.js?v=v20"></script>
-  <script src="./javascript/live-remote-tunnel.js?v=v20"></script>
+  <script>window.__SJAHM_REL_PREFIX__ = ".";</script>
+  <script src="./javascript/fatawa-voice-engine.js?v=v21"></script>
+  <script src="./javascript/live-remote-tunnel.js?v=v21"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -2550,7 +2550,7 @@
       color: #0f172a;
     }
   </style>
-  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v20">
+  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v21">
   <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
@@ -3940,151 +3940,126 @@ body *::-webkit-scrollbar-thumb:hover {
         <input type="hidden" id="authUserId" name="user_id" value="" />
         <input type="hidden" id="authUserPicture" name="user_picture" value="" />
 
-        <!-- ─── ① سوال کی تفصیل اور فوری صوتی اسٹوڈیو ─── -->
+        <!-- ─── ① سوال کی تفصیل اور فوری صوتی اسٹوڈیو (یکجا و منظم کمپوزر) ─── -->
         <div class="q-full-width unified-question-wrapper">
           <div class="field-label-row">
             <label for="questionBody" class="q-label">سوال کی تفصیل (لازمی)</label>
-            <span class="input-methods-hint">بول کر فوری ٹیکسٹ تیار کریں یا خود تحریر فرمائیں</span>
+            <span class="input-methods-hint">بولیں تو خودکار لکھتا جائے گا، یا خود تحریر فرمائیں</span>
           </div>
 
           <!-- Hidden fields syncing Polite & Raw layers -->
           <input type="hidden" id="politeFormattedHidden" name="polite_formatted_question" value="" />
           <input type="hidden" id="rawTranscriptHidden" name="raw_transcript" value="" />
 
-          <!-- Antigravity-Inspired Live Listening Studio Bar (Active while speaking) -->
-          <div id="agLiveStudioPanel" class="ag-live-studio" role="region" aria-label="لائیو صوتی تحریر اسٹوڈیو">
-            <div class="ag-studio-topbar">
-              <div class="ag-studio-brand">
-                <div class="ag-mini-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="ag-studio-title">دار الافتاء صوتی اسٹوڈیو</span>
-                <span class="ag-studio-timer" id="agStudioTimer">00:00</span>
-              </div>
-              <div class="ag-studio-controls">
-                <button type="button" id="agCtrlPauseBtn" class="ag-ctrl-circle" onclick="pauseResumeRecording()" title="وقفہ / دوبارہ شروع کریں" aria-label="وقفہ یا دوبارہ شروع کریں">
-                  <i class="fa-solid fa-microphone-slash" id="agCtrlPauseIcon"></i>
-                </button>
-                <select id="agVoiceLangSelect" class="ag-lang-select" onchange="changeVoiceStudioLanguage(this.value)" aria-label="صوتی زبان منتخب کریں">
-                  <option value="ur-IN" selected>اردو (ہند)</option>
-                  <option value="ur-PK">اردو (پاکستان)</option>
-                  <option value="hi-IN">ہندی / ہندوستانی</option>
-                  <option value="ar-SA">عربی</option>
-                  <option value="en-IN">انگریزی</option>
-                </select>
-                <button type="button" class="ag-btn-end" onclick="stopVoiceStudio()">
-                  <i class="fa-solid fa-xmark"></i> ختم کریں
-                </button>
-              </div>
-            </div>
-            <div class="ag-studio-body">
-              <div class="ag-studio-status-line">
-                <span id="agStudioStatusText">سن رہا ہے... اپنا شرعی سوال اطمینان سے بیان فرمائیں — الفاظ فوراً تحریر ہو رہے ہیں</span>
-              </div>
-              <div id="agVisualizerRow" class="ag-visualizer-row" aria-hidden="true">
-                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
-                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
-                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
-                <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
-              </div>
-              <div id="agLiveTranscriptStream" class="ag-live-transcript-stream" aria-live="polite">
-                <span class="ag-live-placeholder">🎙 بولنا شروع کریں... ادھر آپ بولیں گے، ادھر سوال تحریر ہوتا جائے گا۔</span>
-              </div>
-            </div>
-          </div>
+          <!-- Screen-reader live region outside toolbar (Modern Web Guidance) -->
+          <p id="composerSrStatus" class="sr-status-live" role="status" aria-live="polite"></p>
 
-          <!-- Question Textarea + Antigravity Circular Waveform+Sparkle Button -->
-          <div class="question-input-shell">
-            <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا شرعی سوال تفصیل سے لکھیں — یا کونے میں موجود صوتی بٹن دبا کر بولیں، ادھر بولیں ادھر ٹیکسٹ تیار!" required minlength="10" oninput="onQuestionInput(this)"></textarea>
-            <button type="button" id="agVoiceFabBtn" class="ag-voice-fab" onclick="toggleAudioRecording(false)" title="آواز سے فوری سوال تحریر کریں (لائیو وائس اسٹوڈیو)" aria-label="آواز سے فوری سوال تحریر کریں">
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                <rect x="6" y="12" width="2.6" height="8" rx="1.3" fill="currentColor"/>
-                <rect x="11.2" y="8" width="2.6" height="14" rx="1.3" fill="currentColor"/>
-                <rect x="16.4" y="13.5" width="2.6" height="6.5" rx="1.3" fill="currentColor"/>
-                <path d="M21.5 3.5L22.6 6.4L25.5 7.5L22.6 8.6L21.5 11.5L20.4 8.6L17.5 7.5L20.4 6.4L21.5 3.5Z" fill="#38bdf8"/>
-              </svg>
-            </button>
-          </div>
-
-          <!-- صوتی سوال: Integrated Action Bar Directly Attached Beneath Textarea -->
-          <div class="voice-question-toolbar">
-            <div class="voice-toolbar-main">
-              <span class="voice-toolbar-title">
-                <i class="fa-solid fa-microphone-lines" style="color: var(--q-primary);"></i>
-                فوری صوتی تحریر:
-              </span>
-              <div class="voice-toolbar-buttons">
-                <button type="button" class="btn-voice-unified btn-rec" id="btnToggleRecording" onclick="toggleAudioRecording(false)">
-                  <i class="fa-solid fa-microphone" id="recMicIcon"></i>
-                  <span id="recBtnText">بول کر سوال تحریر کریں</span>
-                </button>
-                <button type="button" class="btn-voice-unified btn-up" id="btnAppendVoice" onclick="startVoiceAppend()" style="display: none; background: #e0f2fe; color: #0369a1; border-color: #7dd3fc;">
-                  <i class="fa-solid fa-plus"></i>
-                  <span>مزید بول کر شامل کریں</span>
-                </button>
-                <button type="button" class="btn-voice-unified btn-up" onclick="document.getElementById('audioFileInput').click()">
-                  <i class="fa-solid fa-file-audio"></i>
-                  <span>آڈیو فائل اپلوڈ کریں</span>
-                </button>
-                <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" style="display: none;" onchange="handleAudioFileSelect(event)"  aria-label="صوتی فائل اپلوڈ کریں"/>
+          <!-- Unified Composer Card: Docked Live Listening Strip + Textarea + Attached Single Action Toolbar -->
+          <div class="question-composer-shell">
+            <!-- Docked Midnight Live Listening Strip (Opens seamlessly above textarea while speaking) -->
+            <div id="agLiveStudioPanel" class="ag-live-studio" role="region" aria-label="لائیو صوتی تحریر اسٹوڈیو">
+              <div class="ag-studio-topbar">
+                <div class="ag-studio-brand">
+                  <div class="ag-mini-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <span class="ag-studio-timer" id="agStudioTimer">00:00</span>
+                  <span id="agStudioStatusText" class="ag-studio-status-inline">سن رہا ہے... اطمینان سے بولتے جائیں، نیچے سوال خودکار لکھا جا رہا ہے</span>
+                </div>
+                <div id="agVisualizerRow" class="ag-visualizer-row" aria-hidden="true">
+                  <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                  <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                  <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                  <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
+                </div>
+                <div class="ag-studio-controls">
+                  <button type="button" id="agCtrlPauseBtn" class="ag-ctrl-circle" aria-pressed="false" onclick="pauseResumeRecording()" title="عارضی وقفہ / دوبارہ شروع کریں" aria-label="عارضی وقفہ یا دوبارہ شروع کریں">
+                    <i class="fa-solid fa-pause" id="agCtrlPauseIcon" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="ag-btn-end" onclick="stopVoiceStudio()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> ختم کریں
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Live Recording Timer Badge -->
-            <div id="recordingTimerBadge" class="rec-timer-badge" style="display: none;">
-              <span class="rec-dot-pulse"></span>
-              <span id="recordingTimerText">00:00</span>
-              <button type="button" class="btn-timer-action" id="btnPauseResumeRec" onclick="pauseResumeRecording()" title="وقفہ / جاری رکھیں">
-                <i class="fa-solid fa-pause" id="pauseResumeIcon"></i>
+            <!-- Question Textarea + Antigravity Circular Waveform+Sparkle Toggle Button -->
+            <div class="question-input-shell">
+              <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا شرعی سوال تفصیل سے لکھیں، یا کونے کا صوتی بٹن دبا کر بولتے جائیں — آپ کی آواز فوراً تحریر بنتی جائے گی..." required minlength="10" oninput="onQuestionInput(this)"></textarea>
+              <button type="button" id="agVoiceFabBtn" class="ag-voice-fab" aria-pressed="false" onclick="toggleAudioRecording(false)" title="بول کر فوری سوال تحریر کریں (دوبارہ دبانے پر رکے گا)" aria-label="بول کر فوری سوال تحریر کریں">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <rect x="6" y="12" width="2.6" height="8" rx="1.3" fill="currentColor"/>
+                  <rect x="11.2" y="8" width="2.6" height="14" rx="1.3" fill="currentColor"/>
+                  <rect x="16.4" y="13.5" width="2.6" height="6.5" rx="1.3" fill="currentColor"/>
+                  <path d="M21.5 3.5L22.6 6.4L25.5 7.5L22.6 8.6L21.5 11.5L20.4 8.6L17.5 7.5L20.4 6.4L21.5 3.5Z" fill="#38bdf8"/>
+                </svg>
               </button>
             </div>
-          </div>
 
-          <!-- Live Polite Darul Ifta Proofread & Preview Bar -->
-          <div class="polite-assistant-bar">
-            <div class="polite-assistant-top">
-              <div class="polite-metrics-pill">
-                <span><i class="fa-solid fa-align-right" style="color:#0d9488;"></i> الفاظ: <b id="qWordCount">0</b></span>
-                <span>•</span>
-                <span>حروف: <b id="qCharCount">0</b></span>
-                <span style="color:#0f766e; font-size:11.5px;">(حسبِ ضرورت خود ترمیم و اضافہ فرمائیں)</span>
-              </div>
-              <div class="polite-actions-row">
-                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()">
-                  <i class="fa-solid fa-wand-magic-sparkles"></i> عبارت مہذب و درست کریں
+            <!-- ONE Unified Attached Footer Toolbar (Modern Web Guidance: role="toolbar" focusgroup="toolbar wrap") -->
+            <div id="composerUnifiedToolbar" class="composer-unified-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="سوال کی صوتی اور تحریری اصلاح کے اوزار" aria-controls="questionBody">
+              <div class="composer-toolbar-group" role="group" aria-label="تحریری اصلاح اور آڈیو اپلوڈ">
+                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()" title="لائیو صوتی یا تحریری سوال کی املا، فقہی اصطلاحات اور اسلوب درست کریں">
+                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                  <span>عبارت مہذب و درست کریں</span>
                 </button>
                 <button type="button" id="btnUndoPolish" class="btn-polite-action btn-polite-undo" onclick="undoQuestionPolish()" style="display: none;">
-                  <i class="fa-solid fa-rotate-right"></i> اصل تحریر بحال کریں
+                  <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                  <span>اصل تحریر بحال کریں</span>
+                </button>
+                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو فائل منسلک کریں">
+                  <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
+                  <span>آڈیو فائل اپلوڈ کریں</span>
                 </button>
               </div>
-            </div>
 
-            <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
-              <div class="polite-preview-head">
-                <span class="polite-preview-badge">
-                  <i class="fa-solid fa-sparkles"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت (مفہوم میں کوئی تبدیلی نہیں):
+              <span class="composer-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+
+              <div class="composer-toolbar-group" role="group" aria-label="صوتی زبان اور الفاظ کی تعداد">
+                <select id="agVoiceLangSelect" class="composer-lang-select" onchange="changeVoiceStudioLanguage(this.value)" aria-label="صوتی تحریر کی زبان منتخب کریں" title="بول کر لکھنے کی زبان">
+                  <option value="ur-IN" selected>🎙 اردو (ہند)</option>
+                  <option value="ur-PK">🎙 اردو (پاکستان)</option>
+                  <option value="hi-IN">🎙 ہندی / ہندوستانی</option>
+                  <option value="ar-SA">🎙 عربی</option>
+                  <option value="en-IN">🎙 انگریزی</option>
+                </select>
+                <span class="polite-metrics-pill" aria-live="off">
+                  <span>الفاظ: <b id="qWordCount">0</b></span>
+                  <span>•</span>
+                  <span>حروف: <b id="qCharCount">0</b></span>
                 </span>
-                <button type="button" class="btn-polite-action btn-polite-secondary" style="min-height: 30px; padding: 3px 10px; font-size: 12px;" onclick="applyPolitePreviewToBox()">
-                  <i class="fa-solid fa-check-double"></i> سوال باکس میں منتقل کریں
-                </button>
               </div>
-              <div id="politePreviewText" class="polite-preview-text"></div>
-              <div id="politeCorrectionsChips" class="polite-corrections-chips" style="display: none;"></div>
             </div>
           </div>
 
-          <!-- Immediate Transcription Progress / Status Feedback  -->
+          <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
+
+          <!-- Dignified Darul Ifta Polite Preview Card (Shown when user clicks "عبارت مہذب و درست کریں") -->
+          <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
+            <div class="polite-preview-head">
+              <span class="polite-preview-badge">
+                <i class="fa-solid fa-sparkles" aria-hidden="true"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت (مفہوم میں کوئی تبدیلی نہیں):
+              </span>
+              <button type="button" class="btn-polite-action btn-polite-secondary" style="min-block-size: 32px; padding: 3px 10px; font-size: 12px;" onclick="applyPolitePreviewToBox()">
+                <i class="fa-solid fa-check-double" aria-hidden="true"></i> سوال باکس میں منتقل کریں
+              </button>
+            </div>
+            <div id="politePreviewText" class="polite-preview-text"></div>
+            <div id="politeCorrectionsChips" class="polite-corrections-chips" style="display: none;"></div>
+          </div>
+
+          <!-- Audio-to-Text Progress Feedback (for uploaded audio files / neural Whisper fallback) -->
           <div id="transcriptionStatusBox" class="transcription-feedback-box" style="display: none;">
             <div class="status-spinner-row" id="transcriptionStatusInner">
               <span class="status-pulse-icon">🎙</span>
               <span id="transcriptionStatusText">آڈیو موصول ہوگئی۔ آپ کے سوال کو تحریری شکل دی جارہی ہے...</span>
             </div>
             <div class="transcription-steps-hint" id="transcriptionStepsHint">
-              <span class="tx-step-pill active">● سننا</span>
-              <span class="tx-step-pill active">● تحریر تیار کرنا</span>
-              <span class="tx-step-pill">● سوال مکمل کرنا</span>
+              <span class="tx-step-pill active">● آڈیو تجزیہ</span>
+              <span class="tx-step-pill active">● صوتی تحریر</span>
+              <span class="tx-step-pill">● سوال تیار</span>
             </div>
           </div>
 
-          <!-- Dual Input Conflict Resolution Notice  -->
+          <!-- Dual Input Conflict Resolution Notice -->
           <div id="dualInputNotice" class="dual-input-conflict-box" style="display: none;">
             <div class="dual-notice-content">
               <i class="fa-solid fa-circle-exclamation dual-notice-icon"></i>
@@ -4106,7 +4081,7 @@ body *::-webkit-scrollbar-thumb:hover {
             </div>
           </div>
 
-          <!-- Audio Preview Player Container  -->
+          <!-- Audio Preview Player Container (Shown only when an audio recording or uploaded file is attached) -->
           <div id="audioPreviewContainer" class="audio-unified-preview-card" style="display: none;">
             <div class="audio-preview-head">
               <div class="audio-preview-meta">
@@ -7591,6 +7566,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
-  <script src="./javascript/fatawa-studio-ui.js?v=v20"></script>
+  <script src="./javascript/fatawa-studio-ui.js?v=v21"></script>
 </body>
 </html>

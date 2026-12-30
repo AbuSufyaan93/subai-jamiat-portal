@@ -476,38 +476,79 @@
       });
     }
 
-    // 5. Audio Transcription API
+    // 5. Audio Transcription API (Instant client transcript refinement OR On-Device Neural Whisper ASR for audio files!)
     if (relPath === '/api/fatawa/transcribe-audio' && method === 'POST') {
+      var buildTranscriptionResponse = function (rawSpoken, extraSegments, durSec) {
+        var cleanSpoken = String(rawSpoken || '').trim();
+        var refinedTr = proofreader
+          ? proofreader.refine(cleanSpoken)
+          : { raw_transcript: cleanSpoken, refined_question: cleanSpoken, polite_formatted_question: cleanSpoken, corrections: [] };
+        return classifySafe(refinedTr.refined_question || cleanSpoken, '').then(function (cls) {
+          var genTitle = titleEngine
+            ? titleEngine.synthesize(refinedTr.refined_question || cleanSpoken, cls.categoryNameUrdu)
+            : (refinedTr.refined_question || cleanSpoken).slice(0, 60);
+          return jsonResponse({
+            success: true,
+            transcript: cleanSpoken,
+            refined_question: refinedTr.refined_question,
+            polite_formatted_question: refinedTr.polite_formatted_question,
+            raw_transcript: cleanSpoken,
+            original_transcript: cleanSpoken,
+            corrections: refinedTr.corrections || [],
+            segments: extraSegments || [],
+            duration_seconds: durSec || parseInt(body.duration_seconds, 10) || 0,
+            detected_language: 'اردو',
+            categoryId: cls.categoryId,
+            categoryNameUrdu: cls.categoryNameUrdu,
+            categoryPath: cls.categoryPath,
+            generatedTitle: genTitle,
+            confidence: cls.confidence || 88
+          }, 200);
+        });
+      };
+
       var clientTr = String(body.client_transcript || '').trim();
-      if (!clientTr || clientTr.length < 3) {
-        return Promise.resolve(jsonResponse({
-          success: false,
-          error: 'STATIC_AUDIO_NEEDS_LIVE_MIC',
-          message: 'اپلوڈ کی گئی آڈیو فائل منسلک ہو گئی ہے۔ فوری آٹو ٹیکسٹ کے لیے لائیو مائیک بٹن سے بولیں یا سوال نیچے تحریر فرمائیں — آپ کی اصل آڈیو ایڈمن کو محفوظ پہنچ جائے گی۔'
-        }, 400));
+      if (clientTr && clientTr.length >= 3) {
+        return buildTranscriptionResponse(clientTr, [], parseInt(body.duration_seconds, 10) || 0);
       }
-      var refinedTr = proofreader
-        ? proofreader.refine(clientTr)
-        : { raw_transcript: clientTr, refined_question: clientTr, polite_formatted_question: clientTr, corrections: [] };
-      return classifySafe(refinedTr.refined_question, '').then(function (cls) {
-        var genTitle = titleEngine ? titleEngine.synthesize(refinedTr.refined_question, cls.categoryNameUrdu) : refinedTr.refined_question.slice(0, 60);
-        return jsonResponse({
-          success: true,
-          transcript: refinedTr.refined_question,
-          refined_question: refinedTr.refined_question,
-          polite_formatted_question: refinedTr.polite_formatted_question,
-          raw_transcript: refinedTr.raw_transcript,
-          original_transcript: refinedTr.raw_transcript,
-          corrections: refinedTr.corrections || [],
-          duration_seconds: parseInt(body.duration_seconds, 10) || 0,
-          detected_language: 'اردو',
-          categoryId: cls.categoryId,
-          categoryNameUrdu: cls.categoryNameUrdu,
-          categoryPath: cls.categoryPath,
-          generatedTitle: genTitle,
-          confidence: cls.confidence || 88
-        }, 200);
+
+      var uploadedAudioEntry = (body._files || []).find(function (f) {
+        return f && f.file && (f.fieldname === 'audio' || (f.type && f.type.indexOf('audio/') === 0) || /\.(mp3|m4a|wav|aac|ogg|opus|webm)$/i.test(f.name || ''));
       });
+
+      if (uploadedAudioEntry && uploadedAudioEntry.file && window.DarulIftaBrowserWhisperASR) {
+        var stText = document.getElementById('transcriptionStatusText');
+        return window.DarulIftaBrowserWhisperASR.transcribeBlob(
+          uploadedAudioEntry.file,
+          body.language || 'ur-IN',
+          function (prog) {
+            if (stText && prog && prog.message) {
+              stText.textContent = '🎙 ' + prog.message;
+            }
+          }
+        ).then(function (wOut) {
+          if (!wOut || !wOut.text || !wOut.text.trim()) {
+            return jsonResponse({
+              success: false,
+              error: 'EMPTY_AUDIO_SPEECH',
+              message: 'آڈیو میں واضح آواز سنائی نہیں دی۔ براہِ کرم واضح آواز والی فائل منتخب کریں یا صوتی بٹن دبا کر براہِ راست بولیں۔'
+            }, 400);
+          }
+          return buildTranscriptionResponse(wOut.text, wOut.segments || [], wOut.durationSeconds || 0);
+        }).catch(function (err) {
+          return jsonResponse({
+            success: false,
+            error: 'WHISPER_ASR_FALLBACK_NOTE',
+            message: 'آڈیو فائل محفوظ کر لی گئی ہے (' + ((err && err.message) || 'ایڈمن کو اصل آڈیو موصول ہوگی') + ')۔ براہِ راست تحریر کے لیے صوتی بٹن دبا کر بولیں۔'
+          }, 400);
+        });
+      }
+
+      return Promise.resolve(jsonResponse({
+        success: false,
+        error: 'STATIC_AUDIO_NEEDS_LIVE_MIC',
+        message: 'فوری صوتی تحریر کے لیے سوال باکس کے کونے میں موجود صوتی بٹن دبا کر بولیں — آپ بولتے جائیں گے اور تحریر تیار ہوتی جائے گی۔'
+      }, 400));
     }
 
     // 6. Duplicate Check API

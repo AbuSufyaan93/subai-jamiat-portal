@@ -65,24 +65,50 @@
     { pattern: /دعائے\s+قنوط|دعا\s+قنوت|دعا\s+قنوط/gi, replace: 'دعائے قنوت', original: 'دعا قنوت/قنوط', corrected: 'دعائے قنوت', reason: 'فقہی اصطلاح: دعائے قنوت', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /قنوط\s+نازلہ|قنوت\s+نازلہ/gi, replace: 'قنوتِ نازلہ', original: 'قنوت نازلہ', corrected: 'قنوتِ نازلہ', reason: 'فقہی اصطلاح: قنوتِ نازلہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /تحی[ۃتہ]\s+المسجد/gi, replace: 'تحیۃ المسجد', original: 'تحیت المسجد', corrected: 'تحیۃ المسجد', reason: 'فقہی اصطلاح: تحیۃ المسجد', category: 'fiqh_term', confidence: 'high' },
-    { pattern: /(?:ذکو[ۃتہ]|زکات|ذکات|زکوت|زکوۃ)(?=\s|$|[،۔؟])/gu, replace: 'زکوٰۃ', original: 'زکات / زکوۃ', corrected: 'زکوٰۃ', reason: 'معیاری شرعی املا: زکوٰۃ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:ذکوٰ?[ۃتہ]|زکات|ذکات|زکوت|زکوۃ)(?=\s|$|[،۔؟])/gu, replace: 'زکوٰۃ', original: 'زکات / زکوۃ', corrected: 'زکوٰۃ', reason: 'معیاری شرعی املا: زکوٰۃ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /نصاب\s+زکوٰ?ۃ/gi, replace: 'نصابِ زکوٰۃ', original: 'نصاب زکوٰۃ', corrected: 'نصابِ زکوٰۃ', reason: 'اضافت: نصابِ زکوٰۃ', category: 'izafat', confidence: 'high' },
     { pattern: /صدقہ\s+فطر|صدقے\s+فطر/gi, replace: 'صدقۂ فطر', original: 'صدقہ فطر', corrected: 'صدقۂ فطر', reason: 'فقہی اصطلاح: صدقۂ فطر', category: 'fiqh_term', confidence: 'high' },
     { pattern: /(?:طیمم|تیامم|تیموم)(?=\s|$|[،۔؟])/gu, replace: 'تیمم', original: 'طیمم', corrected: 'تیمم', reason: 'شرعی املا: تیمم', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:نماذ|نماس)(?=\s|$|[،۔؟])/gu, replace: 'نماز', original: 'نماذ / نماس', corrected: 'نماز', reason: 'شرعی املا: نماز', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:ووضو|وزو|وذو|وضوء)(?=\s|$|[،۔؟])/gu, replace: 'وضو', original: 'ووضو / وزو / وذو', corrected: 'وضو', reason: 'شرعی املا: وضو', category: 'fiqh_term', confidence: 'very_high' },
-    { pattern: /(?:گسل|غصل)(?=\s+(?:کرنا|کرنے|فرض|واجب|جنابت|کا|کی|کے|سے|میں))/gu, replace: 'غسل', original: 'گسل', corrected: 'غسل', reason: 'صوتی تصحیح: غسل', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /(?:گسل|غصل)(?=\s|$|[،۔؟])/gu, replace: 'غسل', original: 'گسل / غصل', corrected: 'غسل', reason: 'صوتی تصحیح: غسل', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /استنجا(?![ء])(?=\s|$|[،۔؟])/gu, replace: 'استنجاء', original: 'استنجا', corrected: 'استنجاء', reason: 'فقہی املا: استنجاء', category: 'fiqh_term', confidence: 'high' },
+    { pattern: /جنابات(?=\s+(?:کا|کی|کے|سے|میں|غسل|حالت))/gu, replace: 'جنابت', original: 'جنابات', corrected: 'جنابت', reason: 'فقہی املا: جنابت', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:حیز|ہیز|حیذ)(?=\s+(?:کی|کے|کا|میں|سے|آنا|آنے|حالت|ختم))/gu, replace: 'حیض', original: 'حیز / ہیز', corrected: 'حیض', reason: 'صوتی تصحیح: حیض', category: 'asr_context', confidence: 'very_high' },
     { pattern: /حالت\s+حیض/gi, replace: 'حالتِ حیض', original: 'حالت حیض', corrected: 'حالتِ حیض', reason: 'اردو اضافت: حالتِ حیض', category: 'izafat', confidence: 'high' },
     { pattern: /نفاث(?=\s+(?:کی|کے|کا|میں|سے|حالت|کا\s+خون))/gu, replace: 'نفاس', original: 'نفاث', corrected: 'نفاس', reason: 'صوتی تصحیح: نفاس', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /(?:استحازہ|استحاضا)(?=\s|$|[،۔؟])/gu, replace: 'استحاضہ', original: 'استحازہ', corrected: 'استحاضہ', reason: 'فقہی املا: استحاضہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:ازان)(?=\s+(?:کی|کے|کا|دینا|دینے|ہو|سنتے|جواب|فجر|جمعہ|مغرب|عشاء|ظہر|عصر))/gu, replace: 'اذان', original: 'ازان', corrected: 'اذان', reason: 'شرعی املا: اذان', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:اکامت)(?=\s|$|[،۔؟])/gu, replace: 'اقامت', original: 'اکامت', corrected: 'اقامت', reason: 'شرعی املا: اقامت', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:مسبوک)(?=\s|$|[،۔؟])/gu, replace: 'مسبوق', original: 'مسبوک', corrected: 'مسبوق', reason: 'فقہی اصطلاح: مسبوق', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:مکتدی)(?=\s|$|[،۔؟])/gu, replace: 'مقتدی', original: 'مکتدی', corrected: 'مقتدی', reason: 'فقہی اصطلاح: مقتدی', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:تراوی|تراویہ)(?=\s|$|[،۔؟])/gu, replace: 'تراویح', original: 'تراوی / تراویہ', corrected: 'تراویح', reason: 'شرعی املا: تراویح', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:تھجد)(?=\s|$|[،۔؟])/gu, replace: 'تہجد', original: 'تھجد', corrected: 'تہجد', reason: 'شرعی املا: تہجد', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:استخارا)(?=\s|$|[،۔؟])/gu, replace: 'استخارہ', original: 'استخارا', corrected: 'استخارہ', reason: 'شرعی املا: استخارہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(دو|تین|چار|ایک|۲|۳|۴)\s+(?:رکات|رقعت)(?=\s|$|[،۔؟])/gu, replace: '$1 رکعت', original: 'رکات / رقعت', corrected: 'رکعت', reason: 'شرعی املا: رکعت', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:روذہ|روذے)(?=\s|$|[،۔؟])/gu, replace: function (m) { return m === 'روذے' ? 'روزے' : 'روزہ'; }, original: 'روذہ / روذے', corrected: 'روزہ / روزے', reason: 'شرعی املا: روزہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:اتکاف|اعتقاف)(?=\s|$|[،۔؟])/gu, replace: 'اعتکاف', original: 'اتکاف', corrected: 'اعتکاف', reason: 'شرعی املا: اعتکاف', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:عمرا)(?=\s+(?:کرنا|کرنے|کا|کی|کے|میں|پر|ادائیگی))/gu, replace: 'عمرہ', original: 'عمرا', corrected: 'عمرہ', reason: 'شرعی املا: عمرہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:اکیکہ|عقیقا|عقیکہ)(?=\s|$|[،۔؟])/gu, replace: 'عقیقہ', original: 'اکیکہ', corrected: 'عقیقہ', reason: 'شرعی املا: عقیقہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:کربانی|قرمانی)(?=\s|$|[،۔؟])/gu, replace: 'قربانی', original: 'کربانی', corrected: 'قربانی', reason: 'صوتی تصحیح: قربانی', category: 'asr_context', confidence: 'very_high' },
     { pattern: /رکیہ\s+شرعیہ|رقیہ\s+شرعی(?![ہۃ])/gi, replace: 'رقیہ شرعیہ', original: 'رکیہ شرعیہ', corrected: 'رقیہ شرعیہ', reason: 'شرعی اصطلاح: رقیہ شرعیہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:تعویز|تاویذ|تاویز)(?=\s|$|[،۔؟])/gu, replace: 'تعویذ', original: 'تعویز / تاویذ', corrected: 'تعویذ', reason: 'شرعی املا: تعویذ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:تلاک|تلاق|طلاک)(?=\s|$|[،۔؟])/gu, replace: 'طلاق', original: 'تلاک / تلاق / طلاک', corrected: 'طلاق', reason: 'شرعی املا: طلاق', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:نکاہ)(?=\s|$|[،۔؟])/gu, replace: 'نکاح', original: 'نکاہ', corrected: 'نکاح', reason: 'شرعی املا: نکاح', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:خلہ|خلا)(?=\s+(?:لینا|لینے|کا|کی|کے|دینا|ہو|پر))/gu, replace: 'خلع', original: 'خلہ / خلا', corrected: 'خلع', reason: 'فقہی اصطلاح: خلع', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /حق\s+مہر/gu, replace: 'حقِ مہر', original: 'حق مہر', corrected: 'حقِ مہر', reason: 'اردو اضافت: حقِ مہر', category: 'izafat', confidence: 'high' },
+    { pattern: /(?:حلالا)(?=\s+(?:کرنا|کرنے|کا|کی|کے|حرام|جائز))/gu, replace: 'حلالہ', original: 'حلالا', corrected: 'حلالہ', reason: 'شرعی املا: حلالہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:رزاعت)(?=\s|$|[،۔؟])/gu, replace: 'رضاعت', original: 'رزاعت', corrected: 'رضاعت', reason: 'فقہی اصطلاح: رضاعت', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:کفارا)(?=\s|$|[،۔؟])/gu, replace: 'کفارہ', original: 'کفارا', corrected: 'کفارہ', reason: 'شرعی املا: کفارہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:فدیا)(?=\s|$|[،۔؟])/gu, replace: 'فدیہ', original: 'فدیا', corrected: 'فدیہ', reason: 'شرعی املا: فدیہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:وراست|ورثت)(?=\s|$|[،۔؟])/gu, replace: 'وراثت', original: 'وراست', corrected: 'وراثت', reason: 'شرعی املا: وراثت', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:میراس)(?=\s|$|[،۔؟])/gu, replace: 'میراث', original: 'میراس', corrected: 'میراث', reason: 'شرعی املا: میراث', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:وسیت|وصییت)(?=\s|$|[،۔؟])/gu, replace: 'وصیت', original: 'وسیت', corrected: 'وصیت', reason: 'شرعی املا: وصیت', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(?:سودھ)(?=\s+(?:کا|کی|کے|کھانا|لینا|دینا|بینک|حرام|پر))/gu, replace: 'سود', original: 'سودھ', corrected: 'سود', reason: 'صوتی تصحیح: سود', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /قرض[ہۂ]?\s+حسنہ/gu, replace: 'قرضِ حسنہ', original: 'قرضہ حسنہ', corrected: 'قرضِ حسنہ', reason: 'فقہی ترکیب: قرضِ حسنہ', category: 'izafat', confidence: 'high' },
+    { pattern: /انشاء\s*اللہ|ان\s+شاءاللہ/gu, replace: 'ان شاء اللہ', original: 'انشاءاللہ', corrected: 'ان شاء اللہ', reason: 'درست قرآنی و عربی املا: ان شاء اللہ', category: 'typography', confidence: 'very_high' },
+    { pattern: /ماشاء\s*اللہ/gu, replace: 'ما شاء اللہ', original: 'ماشاءاللہ', corrected: 'ما شاء اللہ', reason: 'درست عربی املا: ما شاء اللہ', category: 'typography', confidence: 'very_high' },
+    { pattern: /الحمدللہ/gu, replace: 'الحمد للہ', original: 'الحمدللہ', corrected: 'الحمد للہ', reason: 'درست املا: الحمد للہ', category: 'typography', confidence: 'high' },
     { pattern: /صلی\s+اللہ\s+علیہ\s+وسلم/g, replace: 'ﷺ', original: 'صلی اللہ علیہ وسلم', corrected: 'ﷺ', reason: 'معیاری اسلامی ٹائپوگرافی', category: 'typography', confidence: 'very_high' },
     { pattern: /عصر\s+حاضر/g, replace: 'عصرِ حاضر', original: 'عصر حاضر', corrected: 'عصرِ حاضر', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
     { pattern: /شریعت\s+مطہرہ/g, replace: 'شریعتِ مطہرہ', original: 'شریعت مطہرہ', corrected: 'شریعتِ مطہرہ', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
@@ -108,19 +134,20 @@
   ];
 
   var SPOKEN_FILLERS = [
-    'تو\\s+بھائی', 'ارے\\s+بھائی', 'دیکھیں\\s+جی', 'دیکھو\\s+جی', 'اچھا\\s+جی', 'تو\\s+جی',
-    'جی\\s+تو', 'وہ\\s+کیا\\s+ہے\\s+نا', 'وہ\\s+کیا\\s+کہتے\\s+ہیں',
-    'میں\\s+یہ\\s+کہہ\\s+رہا\\s+تھا\\s+کہ', 'بس\\s+یہ\\s+کہ\\s+جی',
+    'تو\\s+بھائی', 'ارے\\s+بھائی', 'سنیں\\s+نا', 'سنو\\s+نا', 'دیکھیں\\s+جی', 'دیکھو\\s+جی',
+    'اچھا\\s+جی', 'تو\\s+جی', 'جی\\s+تو', 'وہ\\s+کیا\\s+ہے\\s+نا', 'مطلب\\s+یہ\\s+ہے\\s+نا',
+    'وہ\\s+کیا\\s+کہتے\\s+ہیں', 'میں\\s+یہ\\s+کہہ\\s+رہا\\s+تھا\\s+کہ', 'بس\\s+یہ\\s+کہ\\s+جی',
     'مطلب\\s+یہ\\s+کہ\\s+جی', 'ہاں\\s+تو\\s+جی'
   ];
 
   var POLITE_UPGRADES = [
     { pattern: /(?:^|(?<=\s))یار\s+(?=مفتی|مولانا|شیخ|عالم|صاحب|بھائی|بتا|مجھے)/gu, replace: 'محترم ', original: 'یار', corrected: 'محترم', reason: 'مہذب و باوقار خطاب', category: 'politeness', confidence: 'very_high' },
-    { pattern: /جواب\s+دو(?=$|[\s،۔؟!])/gu, replace: 'جواب عنایت فرمائیں', original: 'جواب دو', corrected: 'جواب عنایت فرمائیں', reason: 'مہذب و باوقار اسلوب', category: 'politeness', confidence: 'very_high' },
+    { pattern: /جواب\s+(?:دے\s+دو|دو)(?=$|[\s،۔؟!])/gu, replace: 'جواب عنایت فرمائیں', original: 'جواب دو', corrected: 'جواب عنایت فرمائیں', reason: 'مہذب و باوقار اسلوب', category: 'politeness', confidence: 'very_high' },
     { pattern: /بتا\s+دو(?=$|[\s،۔؟!])/gu, replace: 'رہنمائی فرمائیں', original: 'بتا دو', corrected: 'رہنمائی فرمائیں', reason: 'مہذب و باوقار اسلوب', category: 'politeness', confidence: 'very_high' },
     { pattern: /بتاؤ(?=$|[\s،۔؟!])/gu, replace: 'مطلع فرمائیں', original: 'بتاؤ', corrected: 'مطلع فرمائیں', reason: 'مہذب و باوقار اسلوب', category: 'politeness', confidence: 'very_high' },
     { pattern: /جلدی\s+جواب\s+(?:دینا|دو)/gu, replace: 'از راہِ کرم جلد جواب عنایت فرمائیں', original: 'جلدی جواب دینا/دو', corrected: 'از راہِ کرم جلد جواب عنایت فرمائیں', reason: 'مہذب درخواست', category: 'politeness', confidence: 'high' },
-    { pattern: /ذرا\s+بتانا(?=$|[\s،۔؟!])/gu, replace: 'براہِ کرم رہنمائی فرمائیں', original: 'ذرا بتانا', corrected: 'براہِ کرم رہنمائی فرمائیں', reason: 'مہذب درخواست', category: 'politeness', confidence: 'high' }
+    { pattern: /(?:ذرا\s+بتانا|بتانا\s+ذرا)(?=$|[\s،۔؟!])/gu, replace: 'براہِ کرم رہنمائی فرمائیں', original: 'ذرا بتانا', corrected: 'براہِ کرم رہنمائی فرمائیں', reason: 'مہذب درخواست', category: 'politeness', confidence: 'high' },
+    { pattern: /(?:کا\s+)?کیا\s+(?:چکر|سین)\s+ہے(?=$|[\s،۔؟!])/gu, replace: function (m) { return /^کا\s/.test(m) ? 'کا شرعی حکم کیا ہے' : 'اس کا شرعی حکم کیا ہے'; }, original: 'کیا چکر/سین ہے', corrected: 'کا شرعی حکم کیا ہے', reason: 'مہذب علمی اسلوب', category: 'politeness', confidence: 'high' }
   ];
 
   var DarulIftaProofreader = {
@@ -773,8 +800,197 @@
   };
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 5. LIVE VOICE-TO-TEXT STUDIO CONTROLLER (Antigravity-Inspired Live UX)
+  // 5. OVERLAP-SAFE SPEECH MERGER & IN-BROWSER NEURAL WHISPER ASR FALLBACK
   // ═══════════════════════════════════════════════════════════════════════════
+  function mergeSpeechOverlap(existing, addition) {
+    var a = String(existing || '').trim();
+    var b = String(addition || '').trim();
+    if (!a) return b;
+    if (!b) return a;
+    if (a === b) return a;
+    // Android Chrome cumulative expansion: b starts with all of a
+    if (b.indexOf(a) === 0) return b;
+    // Redundant echo: a already starts with b (when short) or ends with b
+    if (a.length >= b.length && a.slice(a.length - b.length) === b) return a;
+
+    // Word-level suffix-to-prefix stitch (prevents boundary repeats across restarts)
+    var aWords = a.split(/\s+/);
+    var bWords = b.split(/\s+/);
+    var maxK = Math.min(7, aWords.length, bWords.length);
+    for (var k = maxK; k >= 1; k--) {
+      var aTail = aWords.slice(aWords.length - k).join(' ');
+      var bHead = bWords.slice(0, k).join(' ');
+      if (aTail === bHead) {
+        var rest = bWords.slice(k).join(' ');
+        return rest ? (a + ' ' + rest) : a;
+      }
+    }
+    return a + ' ' + b;
+  }
+
+  function joinAroundCursor(prefix, spoken, suffix) {
+    var pre = String(prefix || '');
+    var mid = String(spoken || '').trim();
+    var suf = String(suffix || '');
+    if (!mid) {
+      return { text: pre + suf, caretPos: pre.length };
+    }
+    var needPreSpace = pre.length > 0 && !/[\s\n]$/.test(pre);
+    var needSufSpace = suf.length > 0 && !/^[\s\n،۔؟!.,?]/.test(suf);
+    var left = pre + (needPreSpace ? ' ' : '') + mid;
+    return {
+      text: left + (needSufSpace ? ' ' : '') + suf,
+      caretPos: left.length
+    };
+  }
+
+  var DarulIftaBrowserWhisperASR = {
+    _pipelinePromise: null,
+    _activeModel: 'onnx-community/whisper-base',
+
+    mapLangToWhisper: function (langCode) {
+      var lc = String(langCode || 'ur-IN').toLowerCase();
+      if (lc.indexOf('ar') === 0) return 'arabic';
+      if (lc.indexOf('hi') === 0) return 'hindi';
+      if (lc.indexOf('en') === 0) return 'english';
+      return 'urdu';
+    },
+
+    decodeBlobTo16kMono: async function (blob) {
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      var OfflineCtx = global.OfflineAudioContext || global.webkitOfflineAudioContext;
+      if (!AudioCtx || !OfflineCtx) {
+        throw new Error('اس براؤزر میں آڈیو ڈیکوڈنگ دستیاب نہیں ہے۔');
+      }
+      var arrayBuf = await blob.arrayBuffer();
+      var tempCtx = new AudioCtx();
+      var decoded;
+      try {
+        decoded = await tempCtx.decodeAudioData(arrayBuf.slice(0));
+      } finally {
+        try { await tempCtx.close(); } catch (_) {}
+      }
+      var targetRate = 16000;
+      var frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+      var offline = new OfflineCtx(1, frameCount, targetRate);
+      var source = offline.createBufferSource();
+      source.buffer = decoded;
+      source.connect(offline.destination);
+      source.start(0);
+      var rendered = await offline.startRendering();
+      return {
+        pcm: rendered.getChannelData(0),
+        durationSeconds: Math.max(1, Math.round(decoded.duration))
+      };
+    },
+
+    getTranscriber: function (onProgress) {
+      var self = this;
+      if (this._pipelinePromise) return this._pipelinePromise;
+
+      this._pipelinePromise = (async function () {
+        if (onProgress) {
+          onProgress({ phase: 'loading_sdk', percent: 8, message: 'صوتی تحریر کا ذہین انجن فعال کیا جا رہا ہے...' });
+        }
+        var mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.2');
+        if (mod && mod.env) {
+          mod.env.allowLocalModels = false;
+          mod.env.useBrowserCache = true;
+        }
+        var hasWebGPU = Boolean(global.navigator && global.navigator.gpu);
+        try {
+          return await mod.pipeline('automatic-speech-recognition', self._activeModel, {
+            dtype: hasWebGPU ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
+            device: hasWebGPU ? 'webgpu' : 'wasm',
+            progress_callback: function (p) {
+              if (!onProgress || !p) return;
+              if (typeof p.progress === 'number') {
+                var pct = Math.max(10, Math.min(95, Math.round(p.progress)));
+                onProgress({
+                  phase: 'downloading_model',
+                  percent: pct,
+                  message: 'اردو صوتی ماڈل تیار ہو رہا ہے (' + pct + '%) — پہلی بار چند لمحے لگ سکتے ہیں...'
+                });
+              }
+            }
+          });
+        } catch (_) {
+          // Fallback strictly to WASM q8 if WebGPU shader init fails
+          return await mod.pipeline('automatic-speech-recognition', self._activeModel, {
+            dtype: 'q8',
+            device: 'wasm',
+            progress_callback: function (p) {
+              if (!onProgress || !p || typeof p.progress !== 'number') return;
+              var pct = Math.max(10, Math.min(95, Math.round(p.progress)));
+              onProgress({
+                phase: 'downloading_model',
+                percent: pct,
+                message: 'اردو صوتی ماڈل تیار ہو رہا ہے (' + pct + '%)...'
+              });
+            }
+          });
+        }
+      })();
+
+      this._pipelinePromise.catch(function () {
+        self._pipelinePromise = null;
+      });
+      return this._pipelinePromise;
+    },
+
+    transcribeBlob: async function (blob, langCode, onProgress) {
+      if (!blob || blob.size < 200) {
+        throw new Error('آڈیو بہت مختصر یا خالی ہے۔ براہِ کرم واضح آواز میں دوبارہ ریکارڈ کریں۔');
+      }
+      if (onProgress) {
+        onProgress({ phase: 'decoding', percent: 5, message: 'آڈیو آواز کا تجزیہ کیا جا رہا ہے...' });
+      }
+      var decoded = await this.decodeBlobTo16kMono(blob);
+      var transcriber = await this.getTranscriber(onProgress);
+      if (onProgress) {
+        onProgress({ phase: 'transcribing', percent: 96, message: 'آپ کی آواز کو فوری اردو تحریر میں تبدیل کیا جا رہا ہے...' });
+      }
+      var wLang = this.mapLangToWhisper(langCode);
+      var out = await transcriber(decoded.pcm, {
+        language: wLang,
+        task: 'transcribe',
+        chunk_length_s: 30,
+        stride_length_s: 5,
+        return_timestamps: true
+      });
+      var rawText = (out && out.text ? String(out.text) : '').trim();
+      var segments = [];
+      if (out && Array.isArray(out.chunks)) {
+        segments = out.chunks.map(function (ch) {
+          var ts = Array.isArray(ch.timestamp) ? ch.timestamp : [0, 0];
+          var st = Math.max(0, Math.round(Number(ts[0]) || 0));
+          var en = Math.max(st + 1, Math.round(Number(ts[1]) || (st + 3)));
+          return {
+            timestamp: formatDuration(st),
+            start_seconds: st,
+            end_seconds: en,
+            text: String(ch.text || '').trim(),
+            confidence: 93
+          };
+        }).filter(function (s) { return Boolean(s.text); });
+      }
+      return {
+        text: rawText,
+        durationSeconds: decoded.durationSeconds,
+        segments: segments,
+        language: wLang
+      };
+    }
+  };
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6. LIVE VOICE-TO-TEXT STUDIO CONTROLLER v2 (Zero-Contention Real-Time UX)
+  // ═══════════════════════════════════════════════════════════════════════════
+  function isMobileSpeechDevice() {
+    var ua = (global.navigator && global.navigator.userAgent) || '';
+    return /Android|iPhone|iPad|iPod|Mobile|CriOS|FxiOS/i.test(ua);
+  }
+
   function LiveVoiceStudio(opts) {
     this.opts = opts || {};
     this.isRecording = false;
@@ -786,16 +1002,27 @@
     this.audioCtx = null;
     this.analyser = null;
     this.vizFrame = null;
+    this.cadenceTimer = null;
     this.speechRec = null;
     this.timerInt = null;
+    this.bgRecTimer = null;
     this.seconds = 0;
     this.lang = 'ur-IN';
+    this.prefixBeforeCursor = '';
+    this.suffixAfterCursor = '';
     this.baseTextBeforeSession = '';
+    this.priorInstancesText = '';
+    this.currentInstanceFinal = '';
+    this.currentInstanceInterim = '';
     this.sessionFinalTranscript = '';
     this.sessionInterimTranscript = '';
     this.segments = [];
-    this.lastFinalChunk = '';
-    this.lastRawForUndo = '';
+    this._exclusiveSpeechOnly = false;
+    this._speechActiveEnergy = 0;
+    this._networkErrCount = 0;
+    this._langFallbackTried = {};
+    this._finishEmitted = false;
+    this._pureWhisperMode = false;
   }
 
   LiveVoiceStudio.prototype.isSpeechApiSupported = function () {
@@ -804,16 +1031,71 @@
 
   LiveVoiceStudio.prototype.setLanguage = function (langCode) {
     this.lang = langCode || 'ur-IN';
+    this._langFallbackTried = {};
     if (this.isRecording && !this.isPaused && this.speechRec) {
       try {
+        this._commitCurrentSpeechInstance();
         this._restartingForLang = true;
-        this.speechRec.lang = this.lang;
         this.speechRec.stop();
       } catch (_) {}
     }
   };
 
-  LiveVoiceStudio.prototype.start = async function (appendMode) {
+  LiveVoiceStudio.prototype._captureTextareaSelection = function (textarea) {
+    if (!textarea) {
+      this.prefixBeforeCursor = '';
+      this.suffixAfterCursor = '';
+      this.baseTextBeforeSession = '';
+      return;
+    }
+    var val = String(textarea.value || '');
+    var start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : val.length;
+    var end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : val.length;
+    // If cursor is at 0 on an unfocused non-empty textarea, append at end rather than prepending before greeting
+    if (start === 0 && end === 0 && val.trim().length > 0 && document.activeElement !== textarea) {
+      start = val.length;
+      end = val.length;
+    }
+    this.prefixBeforeCursor = val.slice(0, start);
+    this.suffixAfterCursor = val.slice(end);
+    this.baseTextBeforeSession = val.trim();
+  };
+
+  LiveVoiceStudio.prototype._commitCurrentSpeechInstance = function () {
+    var instBest = mergeSpeechOverlap(this.currentInstanceFinal, this.currentInstanceInterim);
+    if (instBest) {
+      this.priorInstancesText = mergeSpeechOverlap(this.priorInstancesText, instBest);
+    }
+    this.currentInstanceFinal = '';
+    this.currentInstanceInterim = '';
+    this.sessionFinalTranscript = this.priorInstancesText;
+    this.sessionInterimTranscript = '';
+  };
+
+  LiveVoiceStudio.prototype._emitLiveUpdate = function () {
+    var instLive = mergeSpeechOverlap(this.currentInstanceFinal, this.currentInstanceInterim);
+    var fullSessionLive = mergeSpeechOverlap(this.priorInstancesText, instLive);
+    var fullSessionCommitted = mergeSpeechOverlap(this.priorInstancesText, this.currentInstanceFinal);
+    this.sessionFinalTranscript = fullSessionCommitted;
+    this.sessionInterimTranscript = this.currentInstanceInterim;
+
+    var joinedLive = joinAroundCursor(this.prefixBeforeCursor, fullSessionLive, this.suffixAfterCursor);
+    var joinedCommitted = joinAroundCursor(this.prefixBeforeCursor, fullSessionCommitted, this.suffixAfterCursor);
+
+    if (this.opts.onLiveTranscript) {
+      this.opts.onLiveTranscript({
+        finalSessionText: fullSessionCommitted,
+        interimText: this.currentInstanceInterim,
+        liveSessionText: fullSessionLive,
+        committedFullText: joinedCommitted.text,
+        liveFullText: joinedLive.text,
+        caretPos: joinedLive.caretPos,
+        segmentsCount: this.segments.length
+      });
+    }
+  };
+
+  LiveVoiceStudio.prototype.start = function (appendMode) {
     if (this.isRecording) {
       this.stop();
       return;
@@ -821,87 +1103,59 @@
 
     var textarea = this.opts.textarea || document.getElementById('questionBody');
     this.appendMode = Boolean(appendMode);
-    var existing = textarea ? textarea.value.trim() : '';
-    this.baseTextBeforeSession = (this.appendMode || existing.length > 0) ? existing : '';
+    this._captureTextareaSelection(textarea);
+
+    this.priorInstancesText = '';
+    this.currentInstanceFinal = '';
+    this.currentInstanceInterim = '';
     this.sessionFinalTranscript = '';
     this.sessionInterimTranscript = '';
     this.segments = [];
-    this.lastFinalChunk = '';
+    this.audioChunks = [];
     this.seconds = 0;
     this.isPaused = false;
-
-    // 1. Request microphone stream for BOTH live visualizer AND high-quality audio recording
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (this.opts.onError) this.opts.onError('آپ کے براؤزر میں مائیکروفون ریکارڈنگ کی سہولت دستیاب نہیں ہے۔ براہِ کرم آڈیو فائل اپلوڈ کریں یا کروم/ایج استعمال کریں۔');
-      return;
-    }
-
-    try {
-      this.audioStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
-    } catch (err) {
-      if (this.opts.onError) this.opts.onError('مائیکروفون کی اجازت نہیں مل سکی۔ براہِ کرم براؤزر کی سیٹنگز میں مائیکروفون آن کریں یا آڈیو فائل اپلوڈ کریں۔');
-      return;
-    }
-
-    this.isRecording = true;
-    this.audioChunks = [];
-
-    // 2. Setup MediaRecorder (cross-browser mimeType)
-    var mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
-    var chosenMime = '';
-    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-      for (var i = 0; i < mimeCandidates.length; i++) {
-        if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
-          chosenMime = mimeCandidates[i];
-          break;
-        }
-      }
-    }
-
-    try {
-      this.mediaRecorder = chosenMime ? new MediaRecorder(this.audioStream, { mimeType: chosenMime }) : new MediaRecorder(this.audioStream);
-    } catch (_) {
-      this.mediaRecorder = new MediaRecorder(this.audioStream);
-    }
-    this._mimeType = chosenMime || (this.mediaRecorder.mimeType || 'audio/webm');
+    this._finishEmitted = false;
+    this._networkErrCount = 0;
+    this._langFallbackTried = {};
+    this._pureWhisperMode = false;
+    this._speechActiveEnergy = 0.25;
+    // Mobile OS (Android/iOS) locks hardware mic exclusively for SpeechRecognition
+    this._exclusiveSpeechOnly = isMobileSpeechDevice();
 
     var self = this;
-    this.mediaRecorder.ondataavailable = function (e) {
-      if (e.data && e.data.size > 0) self.audioChunks.push(e.data);
-    };
+    var speechSupported = this.isSpeechApiSupported();
 
-    this.mediaRecorder.onstop = function () {
-      var blob = self.audioChunks.length > 0 ? new Blob(self.audioChunks, { type: self._mimeType }) : null;
-      var fullRaw = self.sessionFinalTranscript.trim();
-      var durationSec = Math.max(1, self.seconds);
-
-      // Run instant local refinement + polite Darul Ifta formatting
-      var refinement = fullRaw ? DarulIftaProofreader.refine(fullRaw) : null;
-      if (self.opts.onFinish) {
-        self.opts.onFinish({
-          blob: blob,
-          mimeType: self._mimeType,
-          durationSeconds: durationSec,
-          rawTranscript: fullRaw,
-          segments: self.segments.slice(),
-          baseTextBeforeSession: self.baseTextBeforeSession,
-          refinement: refinement,
-          lang: self.lang
-        });
+    if (speechSupported) {
+      // CRITICAL: Start SpeechRecognition SYNCHRONOUSLY inside user tap gesture (0ms delay, zero mic contention!)
+      this.isRecording = true;
+      var startedOk = this._startSpeechRecognition();
+      if (startedOk) {
+        this._startTimer();
+        this._startSpeechCadenceVisualizer();
+        if (this.opts.onStart) {
+          this.opts.onStart({ speechSupported: true, mode: 'live_speech', lang: this.lang });
+        }
+        // On Desktop only, gently attach background MediaRecorder AFTER SpeechRecognition owns the stream
+        if (!this._exclusiveSpeechOnly && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          clearTimeout(this.bgRecTimer);
+          this.bgRecTimer = setTimeout(function () {
+            if (self.isRecording && !self.isPaused && !self._exclusiveSpeechOnly) {
+              self._startBackgroundMediaRecorder();
+            }
+          }, 360);
+        }
+        return;
       }
-    };
+      this.isRecording = false;
+    }
 
-    this.mediaRecorder.start(250);
+    // Fallback when browser lacks Web Speech API (e.g. Firefox / restricted WebView):
+    // Record crisp audio + transcribe via On-Device Neural Whisper ASR
+    this._startPureAudioWhisperMode();
+  };
 
-    // 3. Setup Live Web Audio Harmonic Visualizer
-    this._startVisualizer();
-
-    // 4. Start Live Speech Recognition with Continuous Auto-Restart Watchdog
-    this._startSpeechRecognition();
-
-    // 5. Start Timer (max 10 mins)
+  LiveVoiceStudio.prototype._startTimer = function () {
+    var self = this;
     clearInterval(this.timerInt);
     this.timerInt = setInterval(function () {
       if (!self.isRecording || self.isPaused) return;
@@ -909,9 +1163,155 @@
       if (self.opts.onTick) self.opts.onTick(self.seconds, formatDuration(self.seconds));
       if (self.seconds >= 600) self.stop();
     }, 1000);
+  };
 
-    if (this.opts.onStart) {
-      this.opts.onStart({ speechSupported: this.isSpeechApiSupported(), lang: this.lang });
+  LiveVoiceStudio.prototype._startSpeechCadenceVisualizer = function () {
+    var self = this;
+    clearInterval(this.cadenceTimer);
+    var phase = 0;
+    this.cadenceTimer = setInterval(function () {
+      if (!self.isRecording || self.isPaused) return;
+      // If real Web Audio FFT analyser is active, let _startVisualizer drive bars instead
+      if (self.analyser) return;
+      phase += 0.45;
+      self._speechActiveEnergy = Math.max(0.18, self._speechActiveEnergy * 0.86);
+      if (self.opts.onAudioLevel) {
+        var bars = [];
+        for (var b = 0; b < 14; b++) {
+          var wave = Math.sin(phase + b * 0.55) * 0.5 + 0.5;
+          var centerBoost = 1 - Math.abs(b - 6.5) / 8.5;
+          var lvl = Math.round((16 + wave * 68 * self._speechActiveEnergy) * (0.55 + centerBoost * 0.65));
+          bars.push(Math.max(12, Math.min(98, lvl)));
+        }
+        self.opts.onAudioLevel(bars);
+      }
+    }, 85);
+  };
+
+  LiveVoiceStudio.prototype._startBackgroundMediaRecorder = async function () {
+    if (!this.isRecording || this._exclusiveSpeechOnly || this.audioStream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    var self = this;
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      if (!self.isRecording || self._exclusiveSpeechOnly) {
+        stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+        return;
+      }
+      self.audioStream = stream;
+      self.audioChunks = [];
+      var mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      var chosenMime = '';
+      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+        for (var i = 0; i < mimeCandidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
+            chosenMime = mimeCandidates[i];
+            break;
+          }
+        }
+      }
+      try {
+        self.mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      } catch (_) {
+        self.mediaRecorder = new MediaRecorder(stream);
+      }
+      self._mimeType = chosenMime || (self.mediaRecorder.mimeType || 'audio/webm');
+      self.mediaRecorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) self.audioChunks.push(e.data);
+      };
+      self.mediaRecorder.onstop = function () {
+        if (!self.isRecording && !self._finishEmitted) {
+          var blob = self.audioChunks.length > 0 ? new Blob(self.audioChunks, { type: self._mimeType }) : null;
+          self._emitFinish(blob);
+        }
+      };
+      self.mediaRecorder.start(250);
+      self._startVisualizer();
+    } catch (_) {
+      // Non-fatal: SpeechRecognition continues seamlessly even if secondary MediaRecorder stream is declined
+    }
+  };
+
+  LiveVoiceStudio.prototype._releaseCompetingAudioStream = function () {
+    this._exclusiveSpeechOnly = true;
+    clearTimeout(this.bgRecTimer);
+    if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
+    if (this.audioCtx) {
+      try { this.audioCtx.close(); } catch (_) {}
+      this.audioCtx = null;
+      this.analyser = null;
+    }
+    if (this.mediaRecorder) {
+      try {
+        this.mediaRecorder.onstop = null;
+        if (this.mediaRecorder.state !== 'inactive') this.mediaRecorder.stop();
+      } catch (_) {}
+      this.mediaRecorder = null;
+    }
+    if (this.audioStream) {
+      this.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+      this.audioStream = null;
+    }
+    this.audioChunks = [];
+  };
+
+  LiveVoiceStudio.prototype._startPureAudioWhisperMode = async function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (this.opts.onError) {
+        this.opts.onError('آپ کے براؤزر میں مائیکروفون کی سہولت دستیاب نہیں ہے۔ براہِ کرم کروم/ایج استعمال کریں یا آڈیو فائل اپلوڈ کریں۔');
+      }
+      return;
+    }
+    var self = this;
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      this._pureWhisperMode = true;
+      this.isRecording = true;
+      this.audioStream = stream;
+      this.audioChunks = [];
+
+      var mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      var chosenMime = '';
+      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+        for (var i = 0; i < mimeCandidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
+            chosenMime = mimeCandidates[i];
+            break;
+          }
+        }
+      }
+      try {
+        this.mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      } catch (_) {
+        this.mediaRecorder = new MediaRecorder(stream);
+      }
+      this._mimeType = chosenMime || (this.mediaRecorder.mimeType || 'audio/webm');
+      this.mediaRecorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) self.audioChunks.push(e.data);
+      };
+      this.mediaRecorder.onstop = function () {
+        var blob = self.audioChunks.length > 0 ? new Blob(self.audioChunks, { type: self._mimeType }) : null;
+        self._emitFinish(blob);
+      };
+      this.mediaRecorder.start(250);
+      this._startTimer();
+      this._startVisualizer();
+
+      // Pre-warm Whisper model in background while user is speaking so transcription is fast on stop!
+      DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
+
+      if (this.opts.onStart) {
+        this.opts.onStart({ speechSupported: false, mode: 'neural_whisper', lang: this.lang });
+      }
+    } catch (_) {
+      this.isRecording = false;
+      if (this.opts.onError) {
+        this.opts.onError('مائیکروفون کی اجازت نہیں مل سکی۔ براہِ کرم براؤزر ایڈریس بار کے مائیک آئیکن سے اجازت آن کریں۔');
+      }
     }
   };
 
@@ -929,9 +1329,9 @@
       var dataArr = new Uint8Array(this.analyser.frequencyBinCount);
 
       var loop = function () {
-        if (!self.isRecording) return;
+        if (!self.isRecording || !self.analyser) return;
         self.vizFrame = requestAnimationFrame(loop);
-        if (self.isPaused || !self.analyser) return;
+        if (self.isPaused) return;
         self.analyser.getByteFrequencyData(dataArr);
         if (self.opts.onAudioLevel) {
           var bars = [];
@@ -948,101 +1348,202 @@
 
   LiveVoiceStudio.prototype._startSpeechRecognition = function () {
     var SpeechRec = global.SpeechRecognition || global.webkitSpeechRecognition;
-    if (!SpeechRec) return;
+    if (!SpeechRec) return false;
 
     var self = this;
+    var mobile = isMobileSpeechDevice();
     try {
       var rec = new SpeechRec();
       rec.lang = this.lang || 'ur-IN';
-      rec.continuous = true;
+      // On Android mobile, continuous=false + auto-restart prevents Android's cumulative duplication bug;
+      // combined with our overlap-safe merger, BOTH modes stay 100% clean.
+      rec.continuous = !mobile;
       rec.interimResults = true;
-      rec.maxAlternatives = 2;
+      rec.maxAlternatives = 1;
+
+      this.currentInstanceFinal = '';
+      this.currentInstanceInterim = '';
+
+      rec.onsoundstart = function () {
+        self._speechActiveEnergy = 0.85;
+      };
+      rec.onspeechstart = function () {
+        self._speechActiveEnergy = 1.0;
+      };
 
       rec.onresult = function (evt) {
-        var interim = '';
-        for (var i = evt.resultIndex; i < evt.results.length; i++) {
+        self._networkErrCount = 0;
+        self._speechActiveEnergy = 1.0;
+
+        var instFinals = [];
+        var instInterims = [];
+        for (var i = 0; i < evt.results.length; i++) {
           var res = evt.results[i];
-          var txt = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+          var txt = (res && res[0] && res[0].transcript) ? String(res[0].transcript).trim() : '';
           if (!txt) continue;
 
           if (res.isFinal) {
-            // Overlap deduplication against repeated Android/Chrome final chunks
-            if (txt !== self.lastFinalChunk) {
-              self.lastFinalChunk = txt;
-              self.sessionFinalTranscript = (self.sessionFinalTranscript ? (self.sessionFinalTranscript + ' ') : '') + txt;
-              self.segments.push({
-                timestamp: formatDuration(self.seconds),
-                start_seconds: self.seconds,
-                end_seconds: self.seconds + 4,
-                text: txt,
-                confidence: Math.round(((res[0] && res[0].confidence) || 0.94) * 100)
-              });
+            if (instFinals.length > 0) {
+              var prev = instFinals[instFinals.length - 1];
+              if (txt === prev) continue;
+              if (txt.indexOf(prev) === 0) {
+                instFinals[instFinals.length - 1] = txt;
+              } else if (prev.indexOf(txt) === 0) {
+                continue;
+              } else {
+                instFinals.push(txt);
+              }
+            } else {
+              instFinals.push(txt);
             }
           } else {
-            interim += (interim ? ' ' : '') + txt;
+            instInterims.push(txt);
           }
         }
-        self.sessionInterimTranscript = interim;
-        var combinedLive = [self.baseTextBeforeSession, self.sessionFinalTranscript, interim].filter(Boolean).join(self.baseTextBeforeSession ? '\n' : ' ').replace(/\s+\n/g, '\n').trim();
-        var committedOnly = [self.baseTextBeforeSession, self.sessionFinalTranscript].filter(Boolean).join(self.baseTextBeforeSession ? '\n' : ' ').trim();
 
-        if (self.opts.onLiveTranscript) {
-          self.opts.onLiveTranscript({
-            finalSessionText: self.sessionFinalTranscript,
-            interimText: interim,
-            committedFullText: committedOnly,
-            liveFullText: combinedLive,
-            segmentsCount: self.segments.length
-          });
+        var joinedInstFinal = '';
+        for (var f = 0; f < instFinals.length; f++) {
+          joinedInstFinal = mergeSpeechOverlap(joinedInstFinal, instFinals[f]);
         }
+        var joinedInstInterim = '';
+        for (var m = 0; m < instInterims.length; m++) {
+          joinedInstInterim = mergeSpeechOverlap(joinedInstInterim, instInterims[m]);
+        }
+        // Strip interim prefix if Android echoed final inside interim
+        if (joinedInstFinal && joinedInstInterim.indexOf(joinedInstFinal) === 0) {
+          joinedInstInterim = joinedInstInterim.slice(joinedInstFinal.length).trim();
+        }
+
+        if (joinedInstFinal && joinedInstFinal !== self.currentInstanceFinal) {
+          var deltaSeg = joinedInstFinal;
+          if (self.currentInstanceFinal && joinedInstFinal.indexOf(self.currentInstanceFinal) === 0) {
+            deltaSeg = joinedInstFinal.slice(self.currentInstanceFinal.length).trim();
+          }
+          if (deltaSeg) {
+            self.segments.push({
+              timestamp: formatDuration(self.seconds),
+              start_seconds: self.seconds,
+              end_seconds: self.seconds + 3,
+              text: deltaSeg,
+              confidence: 95
+            });
+          }
+        }
+
+        self.currentInstanceFinal = joinedInstFinal;
+        self.currentInstanceInterim = joinedInstInterim;
+        self._emitLiveUpdate();
       };
 
       rec.onerror = function (evt) {
-        if (evt && (evt.error === 'not-allowed' || evt.error === 'service-not-allowed')) {
-          if (self.opts.onSpeechNote) self.opts.onSpeechNote('اسپیچ ریکگنیشن کی اجازت نہیں ملی — آڈیو ریکارڈ ہو رہی ہے۔');
+        var code = (evt && evt.error) || '';
+        if (!self.isRecording) return;
+
+        // 1. Hardware mic contention with background MediaRecorder -> release MediaRecorder immediately!
+        if ((code === 'audio-capture' || code === 'aborted') && self.audioStream) {
+          self._releaseCompetingAudioStream();
           return;
         }
-        // Transient errors ('no-speech', 'network', 'aborted') handled gracefully by onend watchdog
+
+        // 2. Dialect auto-fallback chain: ur-IN -> ur-PK -> hi-IN
+        if (code === 'language-not-supported') {
+          self._langFallbackTried[self.lang] = true;
+          var nextLang = !self._langFallbackTried['ur-PK'] ? 'ur-PK' : (!self._langFallbackTried['hi-IN'] ? 'hi-IN' : '');
+          if (nextLang) {
+            self.lang = nextLang;
+            self._restartingForLang = true;
+            return;
+          }
+        }
+
+        // 3. Permission denied
+        if (code === 'not-allowed') {
+          self.isRecording = false;
+          self._cleanupAllStreams();
+          if (self.opts.onError) {
+            self.opts.onError('مائیکروفون یا اسپیچ کی اجازت نہیں ملی۔ براہِ کرم براؤزر کے ایڈریس بار میں مائیک کی اجازت (Allow) دیں۔');
+          }
+          return;
+        }
+
+        // 4. Browser lacks cloud speech service (e.g. ungoogled Chromium / WebView) -> seamless Neural Whisper switch!
+        if (code === 'service-not-allowed' || code === 'network') {
+          self._networkErrCount++;
+          if (code === 'service-not-allowed' || (self._networkErrCount >= 2 && !self.priorInstancesText && !self.currentInstanceFinal)) {
+            try { rec.onend = null; rec.stop(); } catch (_) {}
+            self.speechRec = null;
+            if (!self.audioStream) {
+              self._pureWhisperMode = true;
+              if (self.opts.onSpeechNote) {
+                self.opts.onSpeechNote('🎙 آن ڈیوائس اردو صوتی انجن فعال ہے — بولنا مکمل کر کے «ختم کریں» دبائیں، تحریر فوراً تیار ہو جائے گی۔');
+              }
+              self._startBackgroundMediaRecorder();
+              DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
+            } else {
+              self._pureWhisperMode = true;
+              if (self.opts.onSpeechNote) {
+                self.opts.onSpeechNote('🎙 آن ڈیوائس اردو صوتی انجن فعال ہے — بولنا مکمل کر کے «ختم کریں» دبائیں، تحریر فوراً تیار ہو جائے گی۔');
+              }
+              DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
+            }
+          }
+        }
       };
 
       rec.onend = function () {
-        if (self.isRecording && !self.isPaused) {
+        // NEVER lose uncommitted interim words across pauses or restarts!
+        self._commitCurrentSpeechInstance();
+        if (self.isRecording && !self.isPaused && !self._pureWhisperMode) {
+          var delay = self._restartingForLang ? 40 : (mobile ? 60 : 120);
+          self._restartingForLang = false;
           setTimeout(function () {
-            if (self.isRecording && !self.isPaused) {
+            if (self.isRecording && !self.isPaused && !self._pureWhisperMode) {
               self._startSpeechRecognition();
             }
-          }, self._restartingForLang ? 80 : 180);
-          self._restartingForLang = false;
+          }, delay);
         }
       };
 
       this.speechRec = rec;
       rec.start();
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      this.speechRec = null;
+      return false;
+    }
   };
 
   LiveVoiceStudio.prototype.togglePause = function () {
-    if (!this.isRecording || !this.mediaRecorder) return false;
+    if (!this.isRecording) return false;
+    var textarea = this.opts.textarea || document.getElementById('questionBody');
     if (!this.isPaused) {
       this.isPaused = true;
-      try { if (this.mediaRecorder.state === 'recording') this.mediaRecorder.pause(); } catch (_) {}
-      try { if (this.speechRec) this.speechRec.stop(); } catch (_) {}
+      this._commitCurrentSpeechInstance();
+      this._emitLiveUpdate();
+      try { if (this.mediaRecorder && this.mediaRecorder.state === 'recording') this.mediaRecorder.pause(); } catch (_) {}
+      try { if (this.speechRec) { this.speechRec.onend = null; this.speechRec.stop(); } } catch (_) {}
       if (this.opts.onPauseChange) this.opts.onPauseChange(true);
       return true;
     } else {
       this.isPaused = false;
-      try { if (this.mediaRecorder.state === 'paused') this.mediaRecorder.resume(); } catch (_) {}
-      this._startSpeechRecognition();
+      // Re-sync cursor/text in case user edited #questionBody while paused!
+      this._captureTextareaSelection(textarea);
+      this.priorInstancesText = '';
+      this.currentInstanceFinal = '';
+      this.currentInstanceInterim = '';
+      try { if (this.mediaRecorder && this.mediaRecorder.state === 'paused') this.mediaRecorder.resume(); } catch (_) {}
+      if (!this._pureWhisperMode && this.isSpeechApiSupported()) {
+        this._startSpeechRecognition();
+      }
       if (this.opts.onPauseChange) this.opts.onPauseChange(false);
       return false;
     }
   };
 
-  LiveVoiceStudio.prototype.stop = function () {
-    if (!this.isRecording) return;
-    this.isRecording = false;
-    this.isPaused = false;
+  LiveVoiceStudio.prototype._cleanupAllStreams = function () {
     clearInterval(this.timerInt);
+    clearInterval(this.cadenceTimer);
+    clearTimeout(this.bgRecTimer);
     if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
     if (this.speechRec) {
       try { this.speechRec.onend = null; this.speechRec.stop(); } catch (_) {}
@@ -1053,21 +1554,93 @@
       this.audioCtx = null;
       this.analyser = null;
     }
-    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-      try { this.mediaRecorder.stop(); } catch (_) {}
-    }
     if (this.audioStream) {
       this.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
       this.audioStream = null;
     }
   };
 
+  LiveVoiceStudio.prototype._emitFinish = function (blob) {
+    if (this._finishEmitted) return;
+    this._finishEmitted = true;
+    var fullRaw = String(this.priorInstancesText || this.sessionFinalTranscript || '').trim();
+    var joinedFinal = joinAroundCursor(this.prefixBeforeCursor, fullRaw, this.suffixAfterCursor);
+    var durationSec = Math.max(1, this.seconds);
+    var refinement = fullRaw ? DarulIftaProofreader.refine(joinedFinal.text || fullRaw) : null;
+
+    if (this.opts.onFinish) {
+      this.opts.onFinish({
+        blob: blob,
+        mimeType: this._mimeType || 'audio/webm',
+        durationSeconds: durationSec,
+        rawTranscript: fullRaw,
+        mergedFullText: joinedFinal.text,
+        caretPos: joinedFinal.caretPos,
+        segments: this.segments.slice(),
+        baseTextBeforeSession: this.baseTextBeforeSession,
+        refinement: refinement,
+        needsNeuralTranscription: Boolean(!fullRaw && blob && blob.size > 250),
+        lang: this.lang
+      });
+    }
+  };
+
+  LiveVoiceStudio.prototype.stop = function () {
+    if (!this.isRecording) return;
+    this.isRecording = false;
+    this.isPaused = false;
+
+    // Commit any in-flight interim words BEFORE stopping speechRec!
+    this._commitCurrentSpeechInstance();
+    this._emitLiveUpdate();
+
+    clearInterval(this.timerInt);
+    clearInterval(this.cadenceTimer);
+    clearTimeout(this.bgRecTimer);
+    if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
+
+    if (this.speechRec) {
+      try { this.speechRec.onend = null; this.speechRec.stop(); } catch (_) {}
+      this.speechRec = null;
+    }
+    if (this.audioCtx) {
+      try { this.audioCtx.close(); } catch (_) {}
+      this.audioCtx = null;
+      this.analyser = null;
+    }
+
+    var self = this;
+    var hasActiveRecorder = this.mediaRecorder && this.mediaRecorder.state !== 'inactive';
+    if (hasActiveRecorder) {
+      try {
+        this.mediaRecorder.stop();
+      } catch (_) {
+        this._emitFinish(null);
+      }
+      setTimeout(function () {
+        if (self.audioStream) {
+          self.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+          self.audioStream = null;
+        }
+        if (!self._finishEmitted) self._emitFinish(null);
+      }, 280);
+    } else {
+      if (this.audioStream) {
+        this.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+        this.audioStream = null;
+      }
+      this._emitFinish(null);
+    }
+  };
+
   // Expose globally
   global.DarulIftaEscapeHtml = escapeHtml;
   global.DarulIftaFormatDuration = formatDuration;
+  global.DarulIftaMergeSpeechOverlap = mergeSpeechOverlap;
   global.DarulIftaProofreader = DarulIftaProofreader;
   global.DarulIftaTitleEngine = DarulIftaTitleEngine;
   global.DarulIftaCategorizer = DarulIftaCategorizer;
   global.DarulIftaLocalDB = DarulIftaLocalDB;
+  global.DarulIftaBrowserWhisperASR = DarulIftaBrowserWhisperASR;
   global.DarulIftaLiveVoiceStudio = LiveVoiceStudio;
 })(window);

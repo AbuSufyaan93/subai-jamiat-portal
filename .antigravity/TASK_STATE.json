@@ -2,15 +2,15 @@
   "project": "subai-jamiat-portal",
   "repository": "AbuSufyaan93/subai-jamiat-portal",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
+  "version": "v21",
   "status": "COMPLETED",
-  "updated_at": "2026-12-30T20:50:00Z",
+  "updated_at": "2026-12-30T21:09:00Z",
   "completed_milestones": [
-    "Synced latest live updates from ahlehadeesmumbai.com: Rajab 1448H & Jamadi-ul-Awwal 1448H moon sightings (99 total), 71 live-ordered posters including Tahaffuz-e-Huqooq Conference (3 Jan 2027) & Masjid Trustees Tarbiyati Ijtima (3 Jan 2027)",
-    "Synced Al-Jamaah Nov-Dec 2026 Special Issue across aljama, mujallah, ar-aljama, and 172 sidebar swipers",
-    "Updated site-wide marquee across 329 pages with verbatim Tahaffuz-e-Huqooq Conference (3 Jan 2027) announcement and synced imp-notice circular SJAH 6992/23",
-    "Synced Tarbiyati Ijtima 2026 official registration closed notice (31 Oct 2026)",
-    "Built unified RTL Central Admin Dashboard at /admin/index.html linked with /admin/fatawa/ and role-aware /adminLogin tunnel",
-    "Verified all JSON, HTML, inline JS syntax, and live GitHub Pages deployment"
+    "Synced latest live updates from ahlehadeesmumbai.com: Rajab 1448H & Jamadi-ul-Awwal 1448H moon sightings (99 total), 71 live-ordered posters including Tahaffuz-e-Huqooq Conference (3 Jan 2027) & Masjid Trustees Tarbiyati Ijtima (3 Jan 2027), Al-Jamaah Nov-Dec 2026 Special Issue, and Central Admin Dashboard (/admin/)",
+    "Upgraded Fatawa Live Voice-to-Text Studio to v21: synchronous zero-contention SpeechRecognition startup (fixing Android/mobile 0-word mic contention), overlap-safe cumulative prefix deduplicator, zero-loss mid-sentence interim commit, and cursor-aware real-time insertion inside #questionBody",
+    "Integrated on-device WebAssembly/WebGPU Neural Whisper Urdu ASR fallback (DarulIftaBrowserWhisperASR) for uploaded audio files and non-Web-Speech browsers",
+    "Unified Question Composer UI into single clutter-free card matching user red-annotated screenshots: corner Antigravity voice toggle, docked live listening strip, and single role='toolbar' footer bar with 1-click 'عبارت مہذب و درست کریں', audio upload, dialect selector, and live word/char counter",
+    "Expanded client and backend UrduSemanticProofreader to 100+ spoken Urdu ASR, fiqh, izafat, and politeness rules; verified 100% pass across Node.js suite and Desktop (1440px) + Mobile (390px) Chrome DevTools MCP QA"
   ],
-  "next_action": "None — all verified live public updates and Central Admin Panel updates deployed to GitHub Pages."
+  "next_action": "None — v21 deployed to GitHub Pages and synced to Google Drive."
 }
