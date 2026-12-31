@@ -526,7 +526,7 @@
       });
     }
 
-    // 5. Audio Transcription API (Gemini Transcribe 1 <1s Smart Urdu ASR + Gemini 3.5 Flash-Lite Thinking Mode + Offline Fallback)
+    // 5. Audio Transcription API (Smart Urdu ASR + Multimodal Verification + Offline Fallback)
     if (relPath === '/api/fatawa/transcribe-audio' && method === 'POST') {
       var buildTranscriptionResponse = function (rawSpoken, extraSegments, durSec, geminiMeta) {
         var cleanSpoken = String(rawSpoken || '').trim();
@@ -545,17 +545,19 @@
           return jsonResponse({
             success: true,
             transcript: cleanSpoken,
+            original_text: meta.original_text || cleanSpoken,
+            is_non_urdu: Boolean(meta.is_non_urdu),
             refined_question: finalRefined,
             polite_formatted_question: finalPolite,
             raw_transcript: cleanSpoken,
             original_transcript: cleanSpoken,
             thought_note: meta.thought_note || '',
             thinking_applied: Boolean(meta.thinking_applied),
-            engine: meta.engine || 'gemini-transcribe-1',
+            engine: meta.engine || 'smart-audio',
             corrections: finalCorrections,
             segments: extraSegments || [],
             duration_seconds: durSec || parseInt(body.duration_seconds, 10) || 0,
-            detected_language: 'اردو',
+            detected_language: meta.detected_language || 'اردو',
             categoryId: cls.categoryId,
             categoryNameUrdu: cls.categoryNameUrdu,
             categoryPath: cls.categoryPath,
@@ -590,7 +592,7 @@
 
         var onProgFn = function (prog) {
           if (stText && prog && prog.message) {
-            stText.textContent = prog.message.indexOf('🧠') === 0 || prog.message.indexOf('✓') === 0 ? prog.message : ('🎙 ' + prog.message);
+            stText.textContent = prog.message.indexOf('✓') === 0 ? prog.message : ('🎙 ' + prog.message);
           }
           if (progBar && prog && typeof prog.percent === 'number') {
             progBar.value = Math.max(6, Math.min(100, prog.percent));
@@ -600,8 +602,8 @@
             var isThink = prog.phase === 'thinking' || prog.phase === 'done' || (prog.percent && prog.percent >= 70);
             stepsEl.innerHTML =
               '<span class="tx-step-pill active">● آڈیو سننا</span>' +
-              '<span class="tx-step-pill ' + (isTx ? 'active' : '') + '">● Gemini صوتی تحریر</span>' +
-              '<span class="tx-step-pill ' + (isThink ? 'active' : '') + '">● 🧠 تھنکنگ درستی</span>';
+              '<span class="tx-step-pill ' + (isTx ? 'active' : '') + '">● صوتی تحریر</span>' +
+              '<span class="tx-step-pill ' + (isThink ? 'active' : '') + '">● صوتی و املائی تصدیق</span>';
           }
         };
 
@@ -633,7 +635,7 @@
               onThought: onThoughtFn
             }
           ).catch(function (gemErr) {
-            console.warn('Gemini upload fallback to offline worker:', gemErr && gemErr.message);
+            console.warn('Smart audio upload fallback to offline worker:', gemErr && gemErr.message);
             return window.DarulIftaBrowserWhisperASR.transcribeBlob(
               uploadedAudioEntry.file,
               body.language || 'ur-IN',
@@ -659,8 +661,8 @@
               message: 'آڈیو میں واضح آواز سنائی نہیں دی۔ براہِ کرم واضح آواز والی فائل منتخب کریں یا صوتی بٹن دبا کر براہِ راست بولیں۔'
             }, 400);
           }
-          if (wOut.thought_note && typeof window.__renderThinkingLiveBanner === 'function') {
-            window.__renderThinkingLiveBanner('🧠 تھنکنگ موڈ خلاصہ: ' + wOut.thought_note, false);
+          if (wOut.is_non_urdu && typeof window.renderOriginalLanguageCard === 'function') {
+            window.renderOriginalLanguageCard(wOut.original_text || wOut.text, wOut.detected_language || 'غیر اردو', false);
           }
           return buildTranscriptionResponse(wOut.text, wOut.segments || [], wOut.durationSeconds || 0, wOut);
         }).catch(function (err) {
@@ -677,6 +679,36 @@
         error: 'STATIC_AUDIO_NEEDS_LIVE_MIC',
         message: 'فوری صوتی تحریر کے لیے سوال باکس کے کونے میں موجود صوتی بٹن دبا کر بولیں — آپ بولتے جائیں گے اور تحریر تیار ہوتی جائے گی۔'
       }, 400));
+    }
+
+    // 5b. Handwritten Paper / Image / PDF OCR -> Responsible Urdu Extraction API
+    if (relPath === '/api/fatawa/extract-paper-question' && method === 'POST') {
+      var uploadedPaperEntry = (body._files || []).find(function (f) {
+        return f && f.file && (
+          f.fieldname === 'paper' ||
+          f.fieldname === 'paper_question_file' ||
+          (f.type && (f.type.indexOf('image/') === 0 || f.type === 'application/pdf'))
+        );
+      });
+      if (!uploadedPaperEntry || !uploadedPaperEntry.file || !window.DarulIftaGeminiGateway) {
+        return Promise.resolve(jsonResponse({ success: false, message: 'براہِ کرم تحریری ورق کی واضح تصویر یا پی ڈی ایف منتخب کریں۔' }, 400));
+      }
+      return window.DarulIftaGeminiGateway.extractPaperQuestion(uploadedPaperEntry.file).then(function (out) {
+        return classifySafe(out.refined_question, out.generatedTitle || '').then(function (cls) {
+          return jsonResponse(Object.assign({
+            success: true,
+            categoryId: cls.categoryId,
+            categoryNameUrdu: cls.categoryNameUrdu,
+            categoryPath: cls.categoryPath
+          }, out), 200);
+        });
+      }).catch(function (err) {
+        return jsonResponse({
+          success: false,
+          error: (err && err.message) || 'PAPER_OCR_FAILED',
+          message: 'ورق میں تحریر واضح طور پر پڑھی نہیں جا سکی۔ براہِ کرم صاف تصویر اپلوڈ کریں۔'
+        }, 400);
+      });
     }
 
     // 6. Duplicate Check API
@@ -697,80 +729,144 @@
       });
     }
 
-    // 7. Submit New Fatawa Question (saves audio blob to IndexedDB + full 4-layer question to LocalDB)
+    // 7. Submit New Fatawa Question (saves audio + handwritten paper blobs to IndexedDB + Urdu-first Mufti record with preserved original language)
     if (relPath === '/fatawa-question' && method === 'POST') {
       var subText = String(body.question || '').trim();
       var audioEntry = (body._files || []).find(function (f) {
         return f.fieldname === 'audio' || (f.type && f.type.indexOf('audio/') === 0);
       });
-      if (!subText && !audioEntry) {
-        return Promise.resolve(jsonResponse({ status: 'error', message: 'براہ کرم سوال تحریر کریں یا صوتی پیغام ریکارڈ کریں۔' }, 400));
+      var paperEntry = (body._files || []).find(function (f) {
+        return f.fieldname === 'paper_question_file';
+      });
+      if (!subText && !audioEntry && !paperEntry) {
+        return Promise.resolve(jsonResponse({ status: 'error', message: 'براہ کرم سوال تحریر کریں، تحریری ورق اپلوڈ کریں یا صوتی پیغام ریکارڈ کریں۔' }, 400));
       }
 
-      var checkDup = localDB
-        ? localDB.findDuplicate({ question: subText, whatsapp: body.whatsapp || body.phoneNo || '', email: body.email || '' })
-        : Promise.resolve({ isDuplicate: false });
+      var ensureUrduPromise = Promise.resolve({
+        urduText: subText,
+        politeText: body.polite_formatted_question || '',
+        refinedText: body.refined_question || '',
+        originalText: body.original_question_text || '',
+        sourceLang: body.source_language_name || '',
+        isNonUrdu: body.is_non_urdu === 'true' || body.is_non_urdu === true,
+        genTitle: body.generated_title || ''
+      });
 
-      return checkDup.then(function (dup) {
-        if (dup && dup.isDuplicate) {
-          return jsonResponse({
-            status: 'duplicate',
-            message: 'یہ سوال آپ پہلے ہی پیش کر چکے ہیں۔',
-            duplicateInfo: dup.details
-          }, 200);
-        }
-        return classifySafe(subText || body.raw_transcript || '', body.title || '').then(function (cls) {
-          var parsedCorrections = [];
-          try { parsedCorrections = body.correction_log ? JSON.parse(body.correction_log) : []; } catch (_) {}
-          var parsedSegments = [];
-          try { parsedSegments = body.audio_segments ? JSON.parse(body.audio_segments) : []; } catch (_) {}
-          var otherAtts = (body._files || []).filter(function (f) { return f !== audioEntry; }).map(function (f) {
-            return { originalname: f.name, mimetype: f.type, size: f.size, url: '' };
+      if (subText && proofreader && proofreader.isNonUrduText(subText) && window.DarulIftaGeminiGateway) {
+        ensureUrduPromise = window.DarulIftaGeminiGateway.refineWithThinking(subText, { deep: true })
+          .then(function (tr) {
+            if (tr && tr.refined_question) {
+              return {
+                urduText: tr.refined_question,
+                politeText: tr.polite_formatted_question || '',
+                refinedText: tr.refined_question,
+                originalText: body.original_question_text || subText,
+                sourceLang: body.source_language_name || tr.detected_language || proofreader.detectLanguage(subText),
+                isNonUrdu: true,
+                genTitle: tr.generatedTitle || body.generated_title || ''
+              };
+            }
+            return {
+              urduText: subText,
+              politeText: body.polite_formatted_question || '',
+              refinedText: body.refined_question || '',
+              originalText: body.original_question_text || subText,
+              sourceLang: body.source_language_name || proofreader.detectLanguage(subText),
+              isNonUrdu: true,
+              genTitle: body.generated_title || ''
+            };
+          }).catch(function () {
+            return {
+              urduText: subText,
+              politeText: body.polite_formatted_question || '',
+              refinedText: body.refined_question || '',
+              originalText: body.original_question_text || subText,
+              sourceLang: body.source_language_name || 'اردو',
+              isNonUrdu: false,
+              genTitle: body.generated_title || ''
+            };
           });
+      }
 
-          if (!localDB) {
+      return ensureUrduPromise.then(function (normQ) {
+        var effectiveUrduQuestion = normQ.urduText || subText;
+        var checkDup = localDB
+          ? localDB.findDuplicate({ question: effectiveUrduQuestion, whatsapp: body.whatsapp || body.phoneNo || '', email: body.email || '' })
+          : Promise.resolve({ isDuplicate: false });
+
+        return checkDup.then(function (dup) {
+          if (dup && dup.isDuplicate) {
             return jsonResponse({
-              status: 'success',
-              message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
-              data: { id: Date.now(), question_number: 'Q-' + String(Math.floor(100000 + Math.random() * 899999)), slug: 'fatwa-' + Date.now(), status: 'submitted', created_at: new Date().toISOString() }
+              status: 'duplicate',
+              message: 'یہ سوال آپ پہلے ہی پیش کر چکے ہیں۔',
+              duplicateInfo: dup.details
             }, 200);
           }
+          return classifySafe(effectiveUrduQuestion || body.raw_transcript || '', body.title || normQ.genTitle || '').then(function (cls) {
+            var parsedCorrections = [];
+            try { parsedCorrections = body.correction_log ? JSON.parse(body.correction_log) : []; } catch (_) {}
+            var parsedSegments = [];
+            try { parsedSegments = body.audio_segments ? JSON.parse(body.audio_segments) : []; } catch (_) {}
+            var otherAtts = (body._files || []).filter(function (f) { return f !== audioEntry && f !== paperEntry; }).map(function (f) {
+              return { originalname: f.name, mimetype: f.type, size: f.size, url: '' };
+            });
 
-          return localDB.createQuestion({
-            name: body.name || 'سائل',
-            city: body.city || '',
-            email: body.email || '',
-            whatsapp: body.whatsapp || body.phoneNo || '',
-            title: body.final_title || body.title || body.generated_title || '',
-            generated_title: body.generated_title || '',
-            final_title: body.final_title || body.title || '',
-            category_id: body.category_id ? parseInt(body.category_id, 10) : cls.categoryId,
-            category_source: body.category_source || 'auto',
-            category_confidence: body.category_confidence || cls.confidence || 95,
-            question: subText,
-            raw_transcript: body.raw_transcript || body.audio_transcript || '',
-            refined_question: body.refined_question || '',
-            polite_formatted_question: body.polite_formatted_question || '',
-            corrections: parsedCorrections,
-            audio_segments: parsedSegments,
-            audio_duration: parseInt(body.audio_duration, 10) || 0,
-            audio_source: body.audio_source || (audioEntry ? 'recorded_audio' : ''),
-            audio_filename: audioEntry ? audioEntry.name : '',
-            audio_originalname: audioEntry ? audioEntry.name : '',
-            attachments_meta: otherAtts
-          }, audioEntry ? audioEntry.file : null).then(function (created) {
-            return jsonResponse({
-              status: 'success',
-              message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
-              data: {
-                id: created.id,
-                question_number: created.question_number,
-                slug: created.slug,
-                status: created.status,
-                polite_formatted_question: created.polite_formatted_question,
-                created_at: created.created_at
-              }
-            }, 200);
+            if (!localDB) {
+              return jsonResponse({
+                status: 'success',
+                message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
+                data: { id: Date.now(), question_number: 'Q-' + String(Math.floor(100000 + Math.random() * 899999)), slug: 'fatwa-' + Date.now(), status: 'submitted', created_at: new Date().toISOString() }
+              }, 200);
+            }
+
+            var submittedTitle = body.final_title || body.title || normQ.genTitle || body.generated_title || '';
+            if (submittedTitle && proofreader && proofreader.isNonUrduText(submittedTitle) && normQ.genTitle) {
+              submittedTitle = normQ.genTitle;
+            }
+
+            return localDB.createQuestion({
+              name: body.name || 'سائل',
+              city: body.city || '',
+              email: body.email || '',
+              whatsapp: body.whatsapp || body.phoneNo || '',
+              title: submittedTitle,
+              generated_title: normQ.genTitle || body.generated_title || '',
+              final_title: submittedTitle,
+              category_id: body.category_id ? parseInt(body.category_id, 10) : cls.categoryId,
+              category_source: body.category_source || 'auto',
+              category_confidence: body.category_confidence || cls.confidence || 95,
+              question: effectiveUrduQuestion,
+              urdu_translation: effectiveUrduQuestion,
+              original_question_text: normQ.originalText || body.original_question_text || '',
+              source_language_name: normQ.sourceLang || body.source_language_name || '',
+              is_non_urdu: Boolean(normQ.isNonUrdu),
+              raw_transcript: body.raw_transcript || body.audio_transcript || '',
+              refined_question: normQ.refinedText || body.refined_question || effectiveUrduQuestion,
+              polite_formatted_question: normQ.politeText || body.polite_formatted_question || '',
+              corrections: parsedCorrections,
+              audio_segments: parsedSegments,
+              audio_duration: parseInt(body.audio_duration, 10) || 0,
+              audio_source: body.audio_source || (audioEntry ? 'recorded_audio' : ''),
+              audio_filename: audioEntry ? audioEntry.name : '',
+              audio_originalname: audioEntry ? audioEntry.name : '',
+              paper_filename: paperEntry ? paperEntry.name : '',
+              paper_originalname: paperEntry ? paperEntry.name : '',
+              paper_mimetype: paperEntry ? paperEntry.type : '',
+              attachments_meta: otherAtts
+            }, audioEntry ? audioEntry.file : null, paperEntry ? paperEntry.file : null).then(function (created) {
+              return jsonResponse({
+                status: 'success',
+                message: 'آپ کا سوال کامیابی سے موصول ہو گیا ہے، جائزے کے بعد جواب شائع کیا جائے گا۔',
+                data: {
+                  id: created.id,
+                  question_number: created.question_number,
+                  slug: created.slug,
+                  status: created.status,
+                  polite_formatted_question: created.polite_formatted_question,
+                  created_at: created.created_at
+                }
+              }, 200);
+            });
           });
         });
       });

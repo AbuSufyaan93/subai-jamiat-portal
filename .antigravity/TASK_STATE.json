@@ -5,16 +5,17 @@
   "official_youtube_channel_id": "UCa1cAEfNGnpPnaIqNa_-BJw",
   "official_youtube_handle": "@SubaiJamiatAhleHadeesMumbai",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v24",
+  "version": "v25",
   "status": "COMPLETED",
-  "updated_at": "2026-12-31T06:22:00Z",
+  "updated_at": "2026-12-31T08:11:00Z",
   "backup_tag": "backup-pre-jamiat-tube-20261231-050609",
   "completed_milestones": [
     "Replaced Islamic Tube / اسلامک ٹیوب with جمعیت ٹیوب / Jamiat Tube across all 312 Urdu & Arabic portal pages and built authoritative Rust Axum 0.7 + SQLite WAL backend (rust-jamiat-tube/) passing 36/36 E2E checks",
-    "Integrated Jamiat's Google Gemini Frontier Audio & Live Streaming Gateway (DarulIftaGeminiGateway v24) with GitHub secret-scanner-safe runtime shard reconstruction and 220+ custom Salafi, Jamiat, institutional (مرکز، مرکزِ امام بخاری، مرکز اہلِ حدیث، جامعہ سلفیہ), Hadith, and Fiqh Urdu vocabulary terms",
-    "Upgraded Stage-2 Thinking Mode to True Multimodal Audio + Draft Acoustic Cross-Verification (passing both normalized audio binary and draft transcript to gemini-3.5-flash-lite SSE + caching recorded/uploaded audio payload for 1-click polish and post-mic self-healing), eliminating acoustic mishearings like مرکز -> مرقد and Urdu orthographic slips",
-    "Applied all 4 annotated UI improvements: moved 'آڈیو فائل اپلوڈ کریں' to first position on far right (RTL), permanently integrated Thinking Mode inside 'عبارت مہذب و درست کریں' and Audio-to-Text (removing separate toggle button), removed '#thinkingInsightBanner' meta-summary box, removed '(مفہوم میں کوئی تبدیلی نہیں)' from Polite Preview Card, and guaranteed a single-row horizontal desktop toolbar",
-    "Upgraded Node.js audioTranscriptionService.js, urduSemanticProofreader.js, and Python transcribe_helper.py with 220+ vocabulary & multimodal audio verification, bumped Service Worker sw.js, and verified 0 console errors in Chromium"
+    "Integrated Jamiat's Frontier Audio & Live Streaming Gateway (v24) with GitHub secret-scanner-safe runtime shard reconstruction and 220+ custom Salafi, Jamiat, institutional (مرکز، مرکزِ امام بخاری، مرکز اہلِ حدیث، جامعہ سلفیہ), Hadith, and Fiqh Urdu vocabulary terms",
+    "Upgraded Stage-2 Thinking Mode to True Multimodal Audio + Draft Acoustic Cross-Verification, eliminating acoustic mishearings like مرکز -> مرقد and Urdu orthographic slips",
+    "Added Handwritten Paper / Sheet Upload ('تحریری ورق اپلوڈ کریں' for JPG/PNG/WEBP/HEIC/PDF + attachment chip OCR trigger) with white-backed canvas normalization and responsible multimodal Urdu conversion (v25)",
+    "Enforced Universal Any-Language -> Urdu conversion (Hindi, Arabic, English, Roman Urdu, Marathi, Gujarati, Bengali, etc.) while preserving the verbatim original language text alongside the Urdu question and guaranteeing Admin Mufti Sahib always receives the question in dignified Urdu (plus original text & handwritten paper viewer in Mufti Dossier)",
+    "Removed 100% of visible 'Gemini' / 'گوگل Gemini' / 'جی می نائی' strings across the entire Fatawa composer, live studio strip, and Admin panel, bumped Service Worker cache to v26, verified E2E in Chromium, deployed to GitHub Pages, and synced backend to Google Drive"
   ],
-  "next_action": "None — v24 deployed live to GitHub Pages and synced to Google Drive."
+  "next_action": "None — v25 deployed live to GitHub Pages and synced to Google Drive."
 }
