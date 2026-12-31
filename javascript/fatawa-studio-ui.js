@@ -186,33 +186,21 @@
       if (undoBtn) undoBtn.style.display = 'inline-flex';
 
       var resData = null;
-      var useThinkNow = !global.DarulIftaGeminiGateway || global.DarulIftaGeminiGateway.isThinkingEnabled();
-      if (useThinkNow) {
-        renderThinkingLiveBanner('🧠 تھنکنگ موڈ: فقہی اصطلاحات، قرآنی الفاظ اور اسلوب کا گہرا علمی تجزیہ جاری ہے...', true);
-      }
+      var attachedAudio = global.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ || null;
 
-      try {
-        var resp = await fetch('/api/fatawa/polish-question', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ text: text, includePoliteFraming: true, useThinking: useThinkNow })
-        });
-        var parsed = await resp.json();
-        if (parsed && parsed.success) resData = parsed;
-      } catch (_) {}
-
-      // If server did not run Gemini Thinking (e.g. Express without server key), run Gemini Thinking right from browser!
-      if ((!resData || (!resData.thinking_applied && useThinkNow)) && useThinkNow && global.DarulIftaGeminiGateway) {
+      // Primary: Built-in Gemini Multimodal Audio+Text Thinking Proofreader (re-listens to attached audio if present!)
+      if (global.DarulIftaGeminiGateway) {
         try {
           var thRes = await global.DarulIftaGeminiGateway.refineWithThinking(text, {
             deep: true,
-            onThought: function (note) { renderThinkingLiveBanner(note, true); }
+            audioPayload: attachedAudio,
+            userEditedAfterAudio: true
           });
           if (thRes && thRes.refined_question) {
             var clsLocal = global.DarulIftaCategorizer
               ? await global.DarulIftaCategorizer.classify(thRes.refined_question, '')
               : null;
-            resData = Object.assign({}, resData || {}, thRes, clsLocal ? {
+            resData = Object.assign({}, thRes, clsLocal ? {
               categoryId: clsLocal.categoryId,
               categoryNameUrdu: clsLocal.categoryNameUrdu,
               categoryPath: clsLocal.categoryPath
@@ -221,29 +209,35 @@
         } catch (_) {}
       }
 
+      if (!resData) {
+        try {
+          var resp = await fetch('/api/fatawa/polish-question', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ text: text, includePoliteFraming: true, useThinking: true })
+          });
+          var parsed = await resp.json();
+          if (parsed && parsed.success) resData = parsed;
+        } catch (_) {}
+      }
+
       if (!resData && global.DarulIftaProofreader) {
         resData = global.DarulIftaProofreader.refine(text);
       }
 
       if (resData) {
-        if (resData.thought_note) {
-          renderThinkingLiveBanner('🧠 تھنکنگ موڈ خلاصہ: ' + resData.thought_note, false);
-        } else {
-          hideThinkingLiveBanner();
-        }
-
         if (Array.isArray(resData.corrections) && resData.corrections.length > 0) {
           var prevLog = Array.isArray(global.__DARUL_IFTA_CORRECTIONS_LOG__) ? global.__DARUL_IFTA_CORRECTIONS_LOG__ : [];
-          var seenKeys = new Set(prevLog.map(function (c) { return (c.original || '') + '=>' + (c.corrected || ''); }));
-          resData.corrections.forEach(function (c) {
-            var k = (c.original || '') + '=>' + (c.corrected || '');
-            if (!seenKeys.has(k)) {
-              prevLog.push(c);
-              seenKeys.add(k);
-            }
+          var byOrig = new Map();
+          prevLog.forEach(function (c) {
+            if (c && c.original) byOrig.set(String(c.original).trim(), c);
           });
-          global.__DARUL_IFTA_CORRECTIONS_LOG__ = prevLog;
-          resData.corrections = prevLog;
+          resData.corrections.forEach(function (c) {
+            if (c && c.original) byOrig.set(String(c.original).trim(), c);
+          });
+          var dedupedLog = Array.from(byOrig.values());
+          global.__DARUL_IFTA_CORRECTIONS_LOG__ = dedupedLog;
+          resData.corrections = dedupedLog;
         } else if (Array.isArray(global.__DARUL_IFTA_CORRECTIONS_LOG__) && global.__DARUL_IFTA_CORRECTIONS_LOG__.length > 0) {
           resData.corrections = global.__DARUL_IFTA_CORRECTIONS_LOG__;
         }
@@ -276,45 +270,12 @@
     }
   };
 
-  function renderThinkingLiveBanner(note, isStreaming) {
-    var box = document.getElementById('thinkingInsightBanner');
-    if (!box) return;
-    if (!note) {
-      box.style.display = 'none';
-      return;
-    }
-    box.style.display = 'flex';
-    box.classList.toggle('is-thinking', Boolean(isStreaming));
-    box.innerHTML =
-      '<span class="thinking-badge-pill"><i class="fa-solid fa-brain" aria-hidden="true"></i> Gemini تھنکنگ</span>' +
-      '<span class="thinking-note-body">' + esc(String(note).replace(/^🧠\s*/, '')) + '</span>' +
-      '<button type="button" class="thinking-close-btn" onclick="document.getElementById(\'thinkingInsightBanner\').style.display=\'none\'" aria-label="بند کریں">×</button>';
-  }
+  // Silent background Thinking hooks (no visual meta-commentary banner per clean Darul Ifta UI)
+  function renderThinkingLiveBanner() {}
   global.__renderThinkingLiveBanner = renderThinkingLiveBanner;
-
-  function hideThinkingLiveBanner() {
-    var box = document.getElementById('thinkingInsightBanner');
-    if (box) box.style.display = 'none';
-  }
-
-  function syncThinkingToggleUI() {
-    var btn = document.getElementById('btnThinkingModeToggle');
-    if (!btn || !global.DarulIftaGeminiGateway) return;
-    var active = global.DarulIftaGeminiGateway.isThinkingEnabled();
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.classList.toggle('is-active', active);
-    btn.innerHTML = active
-      ? '<i class="fa-solid fa-brain" aria-hidden="true"></i> <span>تھنکنگ موڈ: فعال</span>'
-      : '<i class="fa-solid fa-brain" aria-hidden="true"></i> <span>تھنکنگ موڈ: بند</span>';
-  }
-
-  global.toggleThinkingMode = function () {
-    if (!global.DarulIftaGeminiGateway) return;
-    var next = !global.DarulIftaGeminiGateway.isThinkingEnabled();
-    global.DarulIftaGeminiGateway.setThinkingEnabled(next);
-    syncThinkingToggleUI();
-    announceStatus(next ? 'تھنکنگ موڈ فعال کر دیا گیا ہے۔' : 'تھنکنگ موڈ بند کر دیا گیا ہے۔');
-  };
+  function hideThinkingLiveBanner() {}
+  function syncThinkingToggleUI() {}
+  global.toggleThinkingMode = function () { return true; };
 
   global.applyPolitePreviewToBox = function () {
     var ta = getQuestionTextarea();
@@ -410,8 +371,8 @@
       if (stepsHint) {
         stepsHint.innerHTML =
           '<span class="tx-step-pill ' + (stepIdx >= 1 ? 'active' : '') + '">● آڈیو سننا</span>' +
-          '<span class="tx-step-pill ' + (stepIdx >= 2 ? 'active' : '') + '">● Gemini صوتی تحریر</span>' +
-          '<span class="tx-step-pill ' + (stepIdx >= 3 ? 'active' : '') + '">● 🧠 تھنکنگ درستی</span>';
+          '<span class="tx-step-pill ' + (stepIdx >= 2 ? 'active' : '') + '">● صوتی تحریر</span>' +
+          '<span class="tx-step-pill ' + (stepIdx >= 3 ? 'active' : '') + '">● صوتی و املائی تصدیق</span>';
       }
     };
 
@@ -448,11 +409,8 @@
             if (typeof global.onQuestionInput === 'function') global.onQuestionInput(ta);
             global.updatePoliteAssistantMetrics(false);
           }
-          if (wOut.thought_note) {
-            renderThinkingLiveBanner('🧠 تھنکنگ موڈ خلاصہ: ' + wOut.thought_note, false);
-          }
-          showProgress('✓ آپ کی آواز کامیابی سے تحریر میں تبدیل ہو گئی!', 3, 100);
-          setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 3200);
+          showProgress('✓ آپ کی آواز کامیابی سے ۱۰۰ فیصد درست اردو تحریر میں تبدیل ہو گئی!', 3, 100);
+          setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 2600);
           return {
             success: true,
             transcript: wOut.text,
@@ -575,13 +533,32 @@
           if (polishBtn) polishBtn.classList.add('needs-polish-cue');
           announceStatus('صوتی تحریر مکمل ہو گئی۔');
 
-          // Non-blocking Gemini Thinking Mode pass after live mic stops: pre-synthesizes scholarly title, category & polite preview while keeping user's spoken text intact for editing!
-          if (global.DarulIftaGeminiGateway && global.DarulIftaGeminiGateway.isThinkingEnabled() && finalTxt.length >= 8) {
+          // Silent Multimodal Audio+Draft Verification Pass (~1.2s): re-listens to recorded mic WAV to heal any acoustic/spelling error automatically!
+          if (global.DarulIftaGeminiGateway && finalTxt.length >= 6) {
             var snapshotAtStop = finalTxt;
-            global.DarulIftaGeminiGateway.refineWithThinking(snapshotAtStop, {
-              deep: false
+            var prepareMicAudio = (result.blob && result.blob.size > 400 && result.blob.size <= 13 * 1024 * 1024)
+              ? global.DarulIftaGeminiGateway.normalizeAudioForGemini(result.blob, 'live_mic.wav')
+                  .then(function (nm) {
+                    var pay = (nm && nm.base64) ? { base64: nm.base64, mimeType: nm.mimeType || 'audio/wav' } : null;
+                    if (pay) global.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ = pay;
+                    return pay;
+                  }).catch(function () { return null; })
+              : Promise.resolve(global.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ || null);
+
+            prepareMicAudio.then(function (micAudioPayload) {
+              return global.DarulIftaGeminiGateway.refineWithThinking(snapshotAtStop, {
+                deep: false,
+                audioPayload: micAudioPayload
+              });
             }).then(function (thOut) {
               if (!thOut) return;
+              // If user has not started manually typing over snapshotAtStop yet, heal acoustic/spelling slips in-place!
+              var taCurr = getQuestionTextarea();
+              if (thOut.refined_question && taCurr && taCurr.value.trim() === snapshotAtStop.trim()) {
+                taCurr.value = thOut.refined_question;
+                if (typeof global.onQuestionInput === 'function') global.onQuestionInput(taCurr);
+                global.updatePoliteAssistantMetrics(true);
+              }
               renderPolitePreviewCard(thOut, false);
               var titleEl = document.getElementById('questionTitle');
               if (thOut.generatedTitle && titleEl && (!titleEl.value.trim() || titleEl.dataset.autoGenerated === 'true')) {

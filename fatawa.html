@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
   <script>window.__SJAHM_REL_PREFIX__ = ".";</script>
-  <script src="./javascript/fatawa-voice-engine.js?v=v23"></script>
-  <script src="./javascript/live-remote-tunnel.js?v=v23"></script>
+  <script src="./javascript/fatawa-voice-engine.js?v=v24"></script>
+  <script src="./javascript/live-remote-tunnel.js?v=v24"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -58,7 +58,7 @@
 <!-- view tracker script -->
 <script defer src="./javascript/view-tracker.js?v=v18"></script>
 <!-- performance & instant prefetch enhancer -->
-<script defer src="./javascript/perf-enhancer.js?v=v23"></script>
+<script defer src="./javascript/perf-enhancer.js?v=v24"></script>
 <!-- autonomous YouTube videos & reels live sync -->
 <script defer src="./javascript/youtube-live-autosync.js?v=v18"></script>
 <!-- swiper js cdn link  -->
@@ -2550,7 +2550,7 @@
       color: #0f172a;
     }
   </style>
-  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v23">
+  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v24">
   <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
@@ -3999,22 +3999,18 @@ body *::-webkit-scrollbar-thumb:hover {
 
             <!-- ONE Unified Attached Footer Toolbar (Modern Web Guidance: role="toolbar" focusgroup="toolbar wrap") -->
             <div id="composerUnifiedToolbar" class="composer-unified-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="سوال کی صوتی اور تحریری اصلاح کے اوزار" aria-controls="questionBody">
-              <div class="composer-toolbar-group" role="group" aria-label="تحریری اصلاح اور آڈیو اپلوڈ">
-                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()" title="لائیو صوتی یا تحریری سوال کی املا، فقہی اصطلاحات اور اسلوب درست کریں">
+              <div class="composer-toolbar-group" role="group" aria-label="آڈیو اپلوڈ اور تحریری اصلاح">
+                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو یا ویڈیو صوتی فائل اپلوڈ کر کے تحریر میں بدلیں">
+                  <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
+                  <span>آڈیو فائل اپلوڈ کریں</span>
+                </button>
+                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()" title="صوتی یا تحریری سوال کی املا، فقہی اصطلاحات اور اسلوب خودکار تھنکنگ کے ساتھ ۱۰۰ فیصد درست کریں">
                   <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                   <span>عبارت مہذب و درست کریں</span>
                 </button>
                 <button type="button" id="btnUndoPolish" class="btn-polite-action btn-polite-undo" onclick="undoQuestionPolish()" style="display: none;">
                   <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                   <span>اصل تحریر بحال کریں</span>
-                </button>
-                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو یا ویڈیو صوتی فائل اپلوڈ کر کے تحریر میں بدلیں">
-                  <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
-                  <span>آڈیو فائل اپلوڈ کریں</span>
-                </button>
-                <button type="button" id="btnThinkingModeToggle" class="btn-polite-action btn-thinking-toggle is-active" aria-pressed="true" onclick="toggleThinkingMode()" title="گوگل Gemini تھنکنگ موڈ: آڈیو اور سوال کی گہری فقہی، قرآنی اور املائی درستی">
-                  <i class="fa-solid fa-brain" aria-hidden="true"></i>
-                  <span>تھنکنگ موڈ: فعال</span>
                 </button>
               </div>
 
@@ -4040,14 +4036,11 @@ body *::-webkit-scrollbar-thumb:hover {
 
           <input type="file" id="audioFileInput" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm,.mp4" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
 
-          <!-- Gemini Thinking Mode Live Reasoning & Refinement Summary Strip -->
-          <div id="thinkingInsightBanner" class="thinking-insight-banner" style="display: none;" role="status" aria-live="polite"></div>
-
           <!-- Dignified Darul Ifta Polite Preview Card (Shown when user clicks "عبارت مہذب و درست کریں") -->
           <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
             <div class="polite-preview-head">
               <span class="polite-preview-badge">
-                <i class="fa-solid fa-sparkles" aria-hidden="true"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت (مفہوم میں کوئی تبدیلی نہیں):
+                <i class="fa-solid fa-sparkles" aria-hidden="true"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت:
               </span>
               <button type="button" class="btn-polite-action btn-polite-secondary" style="min-block-size: 32px; padding: 3px 10px; font-size: 12px;" onclick="applyPolitePreviewToBox()">
                 <i class="fa-solid fa-check-double" aria-hidden="true"></i> سوال باکس میں منتقل کریں
@@ -6969,6 +6962,8 @@ body *::-webkit-scrollbar-thumb:hover {
       const dualNotice = document.getElementById('dualInputNotice');
       if (dualNotice) dualNotice.style.display = 'none';
       state.pendingTranscribedText = null;
+      window.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ = null;
+      window.__DARUL_IFTA_RECORDED_AUDIO__ = null;
     }
 
     function handleAudioFileSelect(e) {
@@ -7660,6 +7655,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
-  <script src="./javascript/fatawa-studio-ui.js?v=v23"></script>
+  <script src="./javascript/fatawa-studio-ui.js?v=v24"></script>
 </body>
 </html>

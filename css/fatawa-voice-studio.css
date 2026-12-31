@@ -306,19 +306,19 @@
   outline-offset: 2px;
 }
 
-/* ─── ONE Single Unified Attached Action Footer Toolbar (Replaces stacked 2-box clutter!) ─── */
+/* ─── ONE Single Unified Attached Action Footer Toolbar (Single horizontal row on desktop!) ─── */
 .composer-unified-toolbar {
   background: linear-gradient(180deg, #f8fafc 0%, #f0fdfa 100%);
   border: 1.5px solid #cbd5e1;
   border-top: none;
   border-end-start-radius: 12px;
   border-end-end-radius: 12px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -329,8 +329,8 @@
 .composer-toolbar-group {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 7px;
   min-inline-size: 0;
 }
 
@@ -339,21 +339,23 @@
   block-size: 20px;
   border-inline-start: 1px solid transparent;
   opacity: 0;
+  flex-shrink: 0;
 }
 
 .btn-polite-action {
   min-block-size: var(--di-target-min);
   min-inline-size: var(--di-target-min);
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 10px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
+  white-space: nowrap;
   user-select: none;
 }
 
@@ -421,11 +423,18 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
-  padding-inline: 10px;
-  font-size: max(16px, 0.85rem);
+  padding-inline: 9px;
+  font-size: 13px;
   font-weight: 700;
   font-family: inherit;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .composer-lang-select {
+    font-size: 16px;
+  }
 }
 
 .composer-lang-select:focus-visible {
@@ -434,13 +443,15 @@
 }
 
 .polite-metrics-pill {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #475569;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding-inline: 6px;
+  gap: 5px;
+  padding-inline: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ─── Dignified Darul Ifta Polite Preview Card (Appears cleanly below unified composer) ─── */
@@ -738,7 +749,7 @@
   padding: 2px 6px;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .ag-studio-topbar {
     padding: 9px 11px;
   }
@@ -760,9 +771,11 @@
   .composer-unified-toolbar {
     padding: 9px 10px;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .composer-toolbar-group {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
   .btn-polite-action {

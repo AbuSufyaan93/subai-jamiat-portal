@@ -5,18 +5,16 @@
   "official_youtube_channel_id": "UCa1cAEfNGnpPnaIqNa_-BJw",
   "official_youtube_handle": "@SubaiJamiatAhleHadeesMumbai",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v24-jamiat-tube",
+  "version": "v24",
   "status": "COMPLETED",
-  "updated_at": "2026-12-31T06:10:00Z",
+  "updated_at": "2026-12-31T06:22:00Z",
   "backup_tag": "backup-pre-jamiat-tube-20261231-050609",
   "completed_milestones": [
-    "Preserved DarulIftaGeminiGateway v23 (gemini-transcribe-1 Smart Urdu ASR & LiveVoiceStudio v23) and all portal services intact",
-    "Created restorable git backup tag backup-pre-jamiat-tube-20261231-050609",
-    "Replaced Islamic Tube / اسلامک ٹیوب with جمعیت ٹیوب / Jamiat Tube across all 312 Urdu & Arabic portal pages, headers, metadata, share texts, and scripts",
-    "Removed studioDirectPublishCheck, hardcoded passkeys/passwords, permanent delete on rejection, and local-storage fake approval/view inflation",
-    "Built authoritative Rust Axum 0.7 + SQLite WAL backend (rust-jamiat-tube/) with RBAC, resumable chunked uploads, idempotency, 5-tab Scholar & Media Admin panels, combinable diacritic-aware search/filters, notifications, and audit logging",
-    "Integrated verified capabilities from Salafi Tube & Faqih Tube: 92 official Urdu/Arabic time-synced transcripts, in-transcript search, click-to-seek, CC subtitles, A-B loop, resume playback, timestamped mini-player, live broadcasts, learning tracks, timestamped citations/PNG cards, strict separate-file Audio-Only guard, comment moderation, reports, and human-reviewed scholarly summaries",
-    "Passed 36/36 automated 4-role Playwright + Rust API E2E checks across Desktop (1440px) and Mobile (390px) without publishing test data to the live YouTube channel"
+    "Replaced Islamic Tube / اسلامک ٹیوب with جمعیت ٹیوب / Jamiat Tube across all 312 Urdu & Arabic portal pages and built authoritative Rust Axum 0.7 + SQLite WAL backend (rust-jamiat-tube/) passing 36/36 E2E checks",
+    "Integrated Jamiat's Google Gemini Frontier Audio & Live Streaming Gateway (DarulIftaGeminiGateway v24) with GitHub secret-scanner-safe runtime shard reconstruction and 220+ custom Salafi, Jamiat, institutional (مرکز، مرکزِ امام بخاری، مرکز اہلِ حدیث، جامعہ سلفیہ), Hadith, and Fiqh Urdu vocabulary terms",
+    "Upgraded Stage-2 Thinking Mode to True Multimodal Audio + Draft Acoustic Cross-Verification (passing both normalized audio binary and draft transcript to gemini-3.5-flash-lite SSE + caching recorded/uploaded audio payload for 1-click polish and post-mic self-healing), eliminating acoustic mishearings like مرکز -> مرقد and Urdu orthographic slips",
+    "Applied all 4 annotated UI improvements: moved 'آڈیو فائل اپلوڈ کریں' to first position on far right (RTL), permanently integrated Thinking Mode inside 'عبارت مہذب و درست کریں' and Audio-to-Text (removing separate toggle button), removed '#thinkingInsightBanner' meta-summary box, removed '(مفہوم میں کوئی تبدیلی نہیں)' from Polite Preview Card, and guaranteed a single-row horizontal desktop toolbar",
+    "Upgraded Node.js audioTranscriptionService.js, urduSemanticProofreader.js, and Python transcribe_helper.py with 220+ vocabulary & multimodal audio verification, bumped Service Worker sw.js, and verified 0 console errors in Chromium"
   ],
-  "next_action": "NONE"
+  "next_action": "None — v24 deployed live to GitHub Pages and synced to Google Drive."
 }
