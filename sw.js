@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sjahm-ilmi-pwa-v27';
+const CACHE_NAME = 'sjahm-ilmi-pwa-v28';
 const PRECACHE_ASSETS = [
   './',
   './search/',

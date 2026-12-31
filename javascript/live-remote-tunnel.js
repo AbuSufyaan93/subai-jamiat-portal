@@ -42,6 +42,8 @@
 
   var origFetch = window.fetch.bind(window);
 
+  var LIVE_CLOUDFLARE_JT_ORIGIN = 'https://thumbs-pty-disposal-email.trycloudflare.com';
+
   function resolveDirectBackendOrigin() {
     if (window.__JAMIAT_TUBE_API_ORIGIN__) {
       return String(window.__JAMIAT_TUBE_API_ORIGIN__).replace(/\/+$/, '');
@@ -55,7 +57,7 @@
     if (window.location.hostname.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
       return window.location.origin;
     }
-    return '';
+    return LIVE_CLOUDFLARE_JT_ORIGIN;
   }
 
   var JT_TUNNEL_TOPIC = 'sjahm_jt_live_v25';

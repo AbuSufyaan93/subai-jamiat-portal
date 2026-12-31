@@ -193,22 +193,33 @@ async fn handle_tunnel_envelope(local_client: Client, ntfy_client: Client, port:
     let _ = post_req.body(serialized).send().await;
 }
 
+fn build_https_client(timeout_secs: Option<u64>) -> Client {
+    let mut builder = Client::builder()
+        .user_agent("JamiatTube-RustTunnel/2.5")
+        .connect_timeout(Duration::from_secs(10));
+    if let Some(secs) = timeout_secs {
+        builder = builder.timeout(Duration::from_secs(secs));
+    }
+    let ca_path = std::env::var("SSL_CERT_FILE")
+        .unwrap_or_else(|_| "/etc/ssl/certs/ca-certificates.crt".to_string());
+    if let Ok(pem_bytes) = std::fs::read(&ca_path) {
+        if let Ok(certs) = reqwest::Certificate::from_pem_bundle(&pem_bytes) {
+            for cert in certs {
+                builder = builder.add_root_certificate(cert);
+            }
+        }
+    }
+    builder.build().expect("HTTPS tunnel client")
+}
+
 pub fn spawn_live_ntfy_tunnel_worker(port: u16) {
     let topics = std::env::var("JT_TUNNEL_TOPICS")
         .unwrap_or_else(|_| "sjahm_jt_live_v25,sjahm_live_req_992".to_string());
     let stream_url = format!("https://ntfy.sh/{topics}/json");
 
     tokio::spawn(async move {
-        let stream_client = Client::builder()
-            .user_agent("JamiatTube-RustTunnel/2.5")
-            .connect_timeout(Duration::from_secs(10))
-            .build()
-            .expect("tunnel stream client");
-        let ntfy_post_client = Client::builder()
-            .user_agent("JamiatTube-RustTunnel/2.5")
-            .timeout(Duration::from_secs(20))
-            .build()
-            .expect("tunnel post client");
+        let stream_client = build_https_client(None);
+        let ntfy_post_client = build_https_client(Some(20));
         let local_client = Client::builder()
             .timeout(Duration::from_secs(25))
             .build()
@@ -219,6 +230,7 @@ pub fn spawn_live_ntfy_tunnel_worker(port: u16) {
         loop {
             match stream_client.get(&stream_url).send().await {
                 Ok(mut resp) if resp.status().is_success() => {
+                    println!("[JamiatTube Live Tunnel] Connected to ntfy stream ({})", resp.status());
                     let mut line_buf = String::new();
                     while let Ok(Some(chunk)) = resp.chunk().await {
                         if let Ok(s) = std::str::from_utf8(&chunk) {
@@ -242,7 +254,12 @@ pub fn spawn_live_ntfy_tunnel_worker(port: u16) {
                         }
                     }
                 }
-                _ => {}
+                Ok(resp) => {
+                    eprintln!("[JamiatTube Live Tunnel] Unexpected HTTP status from ntfy: {}", resp.status());
+                }
+                Err(err) => {
+                    eprintln!("[JamiatTube Live Tunnel] Stream connection error: {err}");
+                }
             }
             tokio::time::sleep(Duration::from_secs(2)).await;
         }

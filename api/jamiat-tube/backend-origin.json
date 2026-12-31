@@ -1,0 +1,6 @@
+{
+  "origin": "https://thumbs-pty-disposal-email.trycloudflare.com",
+  "engine": "Rust Axum 0.7 + SQLite WAL + FTS5",
+  "version": "2.5.0",
+  "updatedAt": "2026-12-31T09:38:30Z"
+}
