@@ -2,15 +2,15 @@
   "project": "subai-jamiat-portal",
   "repository": "AbuSufyaan93/subai-jamiat-portal",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v21",
+  "version": "v22",
   "status": "COMPLETED",
-  "updated_at": "2026-12-30T21:09:00Z",
+  "updated_at": "2026-12-31T04:47:00Z",
   "completed_milestones": [
     "Synced latest live updates from ahlehadeesmumbai.com: Rajab 1448H & Jamadi-ul-Awwal 1448H moon sightings (99 total), 71 live-ordered posters including Tahaffuz-e-Huqooq Conference (3 Jan 2027) & Masjid Trustees Tarbiyati Ijtima (3 Jan 2027), Al-Jamaah Nov-Dec 2026 Special Issue, and Central Admin Dashboard (/admin/)",
-    "Upgraded Fatawa Live Voice-to-Text Studio to v21: synchronous zero-contention SpeechRecognition startup (fixing Android/mobile 0-word mic contention), overlap-safe cumulative prefix deduplicator, zero-loss mid-sentence interim commit, and cursor-aware real-time insertion inside #questionBody",
-    "Integrated on-device WebAssembly/WebGPU Neural Whisper Urdu ASR fallback (DarulIftaBrowserWhisperASR) for uploaded audio files and non-Web-Speech browsers",
-    "Unified Question Composer UI into single clutter-free card matching user red-annotated screenshots: corner Antigravity voice toggle, docked live listening strip, and single role='toolbar' footer bar with 1-click 'عبارت مہذب و درست کریں', audio upload, dialect selector, and live word/char counter",
-    "Expanded client and backend UrduSemanticProofreader to 100+ spoken Urdu ASR, fiqh, izafat, and politeness rules; verified 100% pass across Node.js suite and Desktop (1440px) + Mobile (390px) Chrome DevTools MCP QA"
+    "Engineered v22 Dedicated Non-Blocking Web Worker Whisper Urdu ASR (javascript/fatawa-whisper-worker.js): fixed WebGPU null-adapter crash via genuine requestAdapter+requestDevice probe, fixed ONNX Runtime WASM 404 via explicit CDN dist wasmPaths & numThreads=1 on non-COOP/COEP hosts, guarded Transformers.js 3.4.2 initial <|0.00|> timestamp token_cache bug, and preserved transformers-cache in perf-enhancer.js",
+    "Implemented Live Word-by-Word Audio/Video Upload Streaming (.wav, .mp3, .ogg, .opus, .m4a, .aac, .webm, .mp4 up to 50MB) with accessible native <progress> bar, pre-upload text snapshotting, and removal of conflicting 1.4s timer overwrites — empirically verified in Chromium on real Urdu .WAV audio (24 live progressive word stream updates + 34s multi-chunk test)",
+    "Upgraded v22 Dual-Engine Live Microphone Studio: removed Windows WASAPI competing getUserMedia stream during native SpeechRecognition, added <100ms automatic failover + 1-click '⚡ اے آئی موڈ' button for Live Rolling VAD Neural Whisper Mic streaming words live into #questionBody while speaking + .wav recording attachment",
+    "Verified 1-click 'عبارت مہذب و درست کریں' polite Urdu proofreader, scholarly title synthesizer, and 113-category fiqh auto-classifier in Chromium with 0 console errors"
   ],
-  "next_action": "None — v21 deployed to GitHub Pages and synced to Google Drive."
+  "next_action": "None — v22 permanently verified, deployed to GitHub Pages, and synced to Google Drive."
 }

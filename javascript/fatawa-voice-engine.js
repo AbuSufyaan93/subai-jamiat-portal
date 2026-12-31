@@ -9,6 +9,8 @@
   if (global.__DARUL_IFTA_VOICE_ENGINE_LOADED__) return;
   global.__DARUL_IFTA_VOICE_ENGINE_LOADED__ = true;
 
+  var ENGINE_SCRIPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
+
   // ─── Safe HTML Escaping Utility (XSS Defense) ───
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -85,6 +87,7 @@
     { pattern: /(?:تراوی|تراویہ)(?=\s|$|[،۔؟])/gu, replace: 'تراویح', original: 'تراوی / تراویہ', corrected: 'تراویح', reason: 'شرعی املا: تراویح', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:تھجد)(?=\s|$|[،۔؟])/gu, replace: 'تہجد', original: 'تھجد', corrected: 'تہجد', reason: 'شرعی املا: تہجد', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:استخارا)(?=\s|$|[،۔؟])/gu, replace: 'استخارہ', original: 'استخارا', corrected: 'استخارہ', reason: 'شرعی املا: استخارہ', category: 'fiqh_term', confidence: 'very_high' },
+    { pattern: /(کتنی|کُل|بائیس|بیس|آٹھ|گیارہ)\s+(?:رکات|رقعت)(?=\s|$|[،۔؟])/gu, replace: '$1 رکعات', original: 'رکات', corrected: 'رکعات', reason: 'شرعی جمع املا: رکعات', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(دو|تین|چار|ایک|۲|۳|۴)\s+(?:رکات|رقعت)(?=\s|$|[،۔؟])/gu, replace: '$1 رکعت', original: 'رکات / رقعت', corrected: 'رکعت', reason: 'شرعی املا: رکعت', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:روذہ|روذے)(?=\s|$|[،۔؟])/gu, replace: function (m) { return m === 'روذے' ? 'روزے' : 'روزہ'; }, original: 'روذہ / روذے', corrected: 'روزہ / روزے', reason: 'شرعی املا: روزہ', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:اتکاف|اعتقاف)(?=\s|$|[،۔؟])/gu, replace: 'اعتکاف', original: 'اتکاف', corrected: 'اعتکاف', reason: 'شرعی املا: اعتکاف', category: 'fiqh_term', confidence: 'very_high' },
@@ -844,9 +847,101 @@
     };
   }
 
+  // ─── PCM Helpers: Downsampler, Flatten & WAV Encoder ───
+  function flattenFloat32Chunks(chunks) {
+    var total = 0;
+    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+    var out = new Float32Array(total);
+    var offset = 0;
+    for (var j = 0; j < chunks.length; j++) {
+      out.set(chunks[j], offset);
+      offset += chunks[j].length;
+    }
+    return out;
+  }
+
+  function downsampleFloat32(buffer, inRate, outRate) {
+    if (!buffer || !buffer.length) return new Float32Array(0);
+    if (inRate === outRate) return new Float32Array(buffer);
+    var ratio = inRate / outRate;
+    var newLen = Math.max(1, Math.round(buffer.length / ratio));
+    var result = new Float32Array(newLen);
+    var offsetResult = 0;
+    var offsetBuffer = 0;
+    while (offsetResult < result.length) {
+      var nextOffsetBuffer = Math.min(buffer.length, Math.round((offsetResult + 1) * ratio));
+      var accum = 0;
+      var count = 0;
+      for (var i = offsetBuffer; i < nextOffsetBuffer; i++) {
+        accum += buffer[i];
+        count++;
+      }
+      result[offsetResult] = count > 0 ? (accum / count) : 0;
+      offsetResult++;
+      offsetBuffer = nextOffsetBuffer;
+    }
+    return result;
+  }
+
+  function encodeWavBlob(samples, sampleRate) {
+    var rate = sampleRate || 16000;
+    var numSamples = samples ? samples.length : 0;
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    var writeStr = function (off, s) {
+      for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+    var offset = 44;
+    for (var i = 0; i < numSamples; i++, offset += 2) {
+      var s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function resolveWorkerScriptUrl() {
+    var src = ENGINE_SCRIPT_SRC;
+    if (!src && typeof document !== 'undefined' && document.scripts) {
+      for (var i = 0; i < document.scripts.length; i++) {
+        var s = document.scripts[i] && document.scripts[i].src;
+        if (s && s.indexOf('fatawa-voice-engine.js') !== -1) {
+          src = s;
+          break;
+        }
+      }
+    }
+    if (src) {
+      return src.replace(/fatawa-voice-engine\.js(?:\?.*)?$/, 'fatawa-whisper-worker.js?v=v22');
+    }
+    if (global.__SJAHM_BASE_ROOT__) {
+      return String(global.__SJAHM_BASE_ROOT__).replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v22';
+    }
+    var pref = global.__SJAHM_REL_PREFIX__ || '.';
+    return pref.replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v22';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 5b. DEDICATED WEB WORKER NEURAL WHISPER ENGINE (Zero UI Freeze + Word Streamer)
+  // ═══════════════════════════════════════════════════════════════════════════
   var DarulIftaBrowserWhisperASR = {
-    _pipelinePromise: null,
-    _activeModel: 'onnx-community/whisper-base',
+    _worker: null,
+    _jobs: {},
+    _jobSeq: 0,
+    _isReady: false,
+    _backend: 'wasm',
 
     mapLangToWhisper: function (langCode) {
       var lc = String(langCode || 'ur-IN').toLowerCase();
@@ -854,6 +949,80 @@
       if (lc.indexOf('hi') === 0) return 'hindi';
       if (lc.indexOf('en') === 0) return 'english';
       return 'urdu';
+    },
+
+    _ensureWorker: function () {
+      if (this._worker) return this._worker;
+      var self = this;
+      var wUrl = resolveWorkerScriptUrl();
+      var w = new Worker(wUrl, { type: 'module' });
+
+      w.onmessage = function (evt) {
+        var msg = evt.data || {};
+        var job = self._jobs[msg.id];
+        if (msg.type === 'ready' || msg.type === 'warmup_done') {
+          self._isReady = true;
+          if (msg.backend) self._backend = msg.backend;
+        }
+        if (!job) return;
+
+        if (msg.type === 'progress' || msg.type === 'ready') {
+          if (job.onProgress) {
+            job.onProgress({
+              phase: msg.phase || 'ready',
+              percent: msg.percent || 94,
+              message: msg.message || 'صوتی انجن تیار ہے...'
+            });
+          }
+        } else if (msg.type === 'partial') {
+          if (job.onPartial) {
+            job.onPartial(msg.textSoFar || '', msg.token || '');
+          }
+        } else if (msg.type === 'warmup_done') {
+          delete self._jobs[msg.id];
+          job.resolve({ ready: true, backend: msg.backend });
+        } else if (msg.type === 'done') {
+          delete self._jobs[msg.id];
+          job.resolve({
+            text: msg.text || '',
+            segments: msg.segments || [],
+            durationSeconds: msg.durationSeconds || 1,
+            backend: msg.backend || self._backend,
+            language: msg.language || 'urdu'
+          });
+        } else if (msg.type === 'error') {
+          delete self._jobs[msg.id];
+          job.reject(new Error(msg.message || 'صوتی ماڈل میں خرابی پیش آئی۔'));
+        }
+      };
+
+      w.onerror = function (errEvt) {
+        var errMsg = (errEvt && errEvt.message) || 'صوتی ورکر لوڈ نہیں ہو سکا۔';
+        Object.keys(self._jobs).forEach(function (k) {
+          var jb = self._jobs[k];
+          delete self._jobs[k];
+          if (jb && jb.reject) jb.reject(new Error(errMsg));
+        });
+        try { w.terminate(); } catch (_) {}
+        self._worker = null;
+      };
+
+      this._worker = w;
+      return w;
+    },
+
+    warmup: function (onProgress) {
+      var self = this;
+      return new Promise(function (resolve, reject) {
+        try {
+          var w = self._ensureWorker();
+          var id = 'warmup_' + (++self._jobSeq);
+          self._jobs[id] = { resolve: resolve, reject: reject, onProgress: onProgress };
+          w.postMessage({ id: id, type: 'warmup' });
+        } catch (err) {
+          reject(err);
+        }
+      });
     },
 
     decodeBlobTo16kMono: async function (blob) {
@@ -878,113 +1047,65 @@
       source.connect(offline.destination);
       source.start(0);
       var rendered = await offline.startRendering();
+      // Copy channel data cleanly so underlying buffer belongs solely to our Float32Array
+      var pcmCopy = new Float32Array(rendered.getChannelData(0));
       return {
-        pcm: rendered.getChannelData(0),
+        pcm: pcmCopy,
         durationSeconds: Math.max(1, Math.round(decoded.duration))
       };
     },
 
-    getTranscriber: function (onProgress) {
+    transcribePcm: function (pcmFloat32, langCode, opts) {
       var self = this;
-      if (this._pipelinePromise) return this._pipelinePromise;
-
-      this._pipelinePromise = (async function () {
-        if (onProgress) {
-          onProgress({ phase: 'loading_sdk', percent: 8, message: 'صوتی تحریر کا ذہین انجن فعال کیا جا رہا ہے...' });
-        }
-        var mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.2');
-        if (mod && mod.env) {
-          mod.env.allowLocalModels = false;
-          mod.env.useBrowserCache = true;
-        }
-        var hasWebGPU = Boolean(global.navigator && global.navigator.gpu);
+      var options = opts || {};
+      return new Promise(function (resolve, reject) {
         try {
-          return await mod.pipeline('automatic-speech-recognition', self._activeModel, {
-            dtype: hasWebGPU ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
-            device: hasWebGPU ? 'webgpu' : 'wasm',
-            progress_callback: function (p) {
-              if (!onProgress || !p) return;
-              if (typeof p.progress === 'number') {
-                var pct = Math.max(10, Math.min(95, Math.round(p.progress)));
-                onProgress({
-                  phase: 'downloading_model',
-                  percent: pct,
-                  message: 'اردو صوتی ماڈل تیار ہو رہا ہے (' + pct + '%) — پہلی بار چند لمحے لگ سکتے ہیں...'
-                });
-              }
-            }
-          });
-        } catch (_) {
-          // Fallback strictly to WASM q8 if WebGPU shader init fails
-          return await mod.pipeline('automatic-speech-recognition', self._activeModel, {
-            dtype: 'q8',
-            device: 'wasm',
-            progress_callback: function (p) {
-              if (!onProgress || !p || typeof p.progress !== 'number') return;
-              var pct = Math.max(10, Math.min(95, Math.round(p.progress)));
-              onProgress({
-                phase: 'downloading_model',
-                percent: pct,
-                message: 'اردو صوتی ماڈل تیار ہو رہا ہے (' + pct + '%)...'
-              });
-            }
-          });
+          if (!pcmFloat32 || pcmFloat32.length < 1600) {
+            resolve({ text: '', segments: [], durationSeconds: 0, language: self.mapLangToWhisper(langCode) });
+            return;
+          }
+          var w = self._ensureWorker();
+          var id = 'tx_' + (++self._jobSeq);
+          self._jobs[id] = {
+            resolve: resolve,
+            reject: reject,
+            onProgress: options.onProgress || null,
+            onPartial: options.onPartial || null
+          };
+          var transferableCopy = new Float32Array(pcmFloat32);
+          w.postMessage({
+            id: id,
+            type: 'transcribe',
+            pcm: transferableCopy,
+            lang: langCode || 'ur-IN',
+            returnTimestamps: Boolean(options.returnTimestamps)
+          }, [transferableCopy.buffer]);
+        } catch (err) {
+          reject(err);
         }
-      })();
-
-      this._pipelinePromise.catch(function () {
-        self._pipelinePromise = null;
       });
-      return this._pipelinePromise;
     },
 
-    transcribeBlob: async function (blob, langCode, onProgress) {
-      if (!blob || blob.size < 200) {
-        throw new Error('آڈیو بہت مختصر یا خالی ہے۔ براہِ کرم واضح آواز میں دوبارہ ریکارڈ کریں۔');
+    transcribeBlob: async function (blob, langCode, onProgress, onPartial) {
+      if (!blob || blob.size < 150) {
+        throw new Error('آڈیو فائل بہت مختصر یا خالی ہے۔ براہِ کرم واضح آواز والی فائل منتخب کریں۔');
       }
       if (onProgress) {
-        onProgress({ phase: 'decoding', percent: 5, message: 'آڈیو آواز کا تجزیہ کیا جا رہا ہے...' });
+        onProgress({ phase: 'decoding', percent: 4, message: 'آڈیو فائل کھولی جا رہی ہے...' });
       }
       var decoded = await this.decodeBlobTo16kMono(blob);
-      var transcriber = await this.getTranscriber(onProgress);
-      if (onProgress) {
-        onProgress({ phase: 'transcribing', percent: 96, message: 'آپ کی آواز کو فوری اردو تحریر میں تبدیل کیا جا رہا ہے...' });
-      }
-      var wLang = this.mapLangToWhisper(langCode);
-      var out = await transcriber(decoded.pcm, {
-        language: wLang,
-        task: 'transcribe',
-        chunk_length_s: 30,
-        stride_length_s: 5,
-        return_timestamps: true
+      return await this.transcribePcm(decoded.pcm, langCode, {
+        onProgress: onProgress,
+        onPartial: onPartial,
+        returnTimestamps: true
       });
-      var rawText = (out && out.text ? String(out.text) : '').trim();
-      var segments = [];
-      if (out && Array.isArray(out.chunks)) {
-        segments = out.chunks.map(function (ch) {
-          var ts = Array.isArray(ch.timestamp) ? ch.timestamp : [0, 0];
-          var st = Math.max(0, Math.round(Number(ts[0]) || 0));
-          var en = Math.max(st + 1, Math.round(Number(ts[1]) || (st + 3)));
-          return {
-            timestamp: formatDuration(st),
-            start_seconds: st,
-            end_seconds: en,
-            text: String(ch.text || '').trim(),
-            confidence: 93
-          };
-        }).filter(function (s) { return Boolean(s.text); });
-      }
-      return {
-        text: rawText,
-        durationSeconds: decoded.durationSeconds,
-        segments: segments,
-        language: wLang
-      };
     }
   };
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6. LIVE VOICE-TO-TEXT STUDIO CONTROLLER v2 (Zero-Contention Real-Time UX)
+  // 6. LIVE VOICE-TO-TEXT STUDIO CONTROLLER v22
+  //    - Mode A: Exclusive Zero-Contention Native SpeechRecognition (0ms live!)
+  //    - Mode B: Live Rolling VAD Neural Whisper Worker Mic (works in ALL browsers!)
   // ═══════════════════════════════════════════════════════════════════════════
   function isMobileSpeechDevice() {
     var ua = (global.navigator && global.navigator.userAgent) || '';
@@ -995,17 +1116,20 @@
     this.opts = opts || {};
     this.isRecording = false;
     this.isPaused = false;
+    this.isStopping = false;
     this.appendMode = false;
-    this.mediaRecorder = null;
+    this.activeEngineMode = 'native'; // 'native' | 'neural_live'
+    this.preferNeuralMode = false;
     this.audioStream = null;
-    this.audioChunks = [];
     this.audioCtx = null;
     this.analyser = null;
+    this.pcmProcessor = null;
+    this.pcmSource = null;
     this.vizFrame = null;
     this.cadenceTimer = null;
     this.speechRec = null;
     this.timerInt = null;
-    this.bgRecTimer = null;
+    this.stallHintTimer = null;
     this.seconds = 0;
     this.lang = 'ur-IN';
     this.prefixBeforeCursor = '';
@@ -1017,12 +1141,17 @@
     this.sessionFinalTranscript = '';
     this.sessionInterimTranscript = '';
     this.segments = [];
-    this._exclusiveSpeechOnly = false;
     this._speechActiveEnergy = 0;
-    this._networkErrCount = 0;
     this._langFallbackTried = {};
+    this._emptyCycleCount = 0;
     this._finishEmitted = false;
-    this._pureWhisperMode = false;
+    // Live Rolling Whisper buffers
+    this._allPcm16kChunks = [];
+    this._vadSegmentChunks = [];
+    this._vadSegmentSamples = 0;
+    this._vadHasSpeech = false;
+    this._vadSilenceSamples = 0;
+    this._pendingWhisperChain = Promise.resolve();
   }
 
   LiveVoiceStudio.prototype.isSpeechApiSupported = function () {
@@ -1032,7 +1161,7 @@
   LiveVoiceStudio.prototype.setLanguage = function (langCode) {
     this.lang = langCode || 'ur-IN';
     this._langFallbackTried = {};
-    if (this.isRecording && !this.isPaused && this.speechRec) {
+    if (this.isRecording && !this.isPaused && this.activeEngineMode === 'native' && this.speechRec) {
       try {
         this._commitCurrentSpeechInstance();
         this._restartingForLang = true;
@@ -1051,7 +1180,6 @@
     var val = String(textarea.value || '');
     var start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : val.length;
     var end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : val.length;
-    // If cursor is at 0 on an unfocused non-empty textarea, append at end rather than prepending before greeting
     if (start === 0 && end === 0 && val.trim().length > 0 && document.activeElement !== textarea) {
       start = val.length;
       end = val.length;
@@ -1090,12 +1218,13 @@
         committedFullText: joinedCommitted.text,
         liveFullText: joinedLive.text,
         caretPos: joinedLive.caretPos,
+        engineMode: this.activeEngineMode,
         segmentsCount: this.segments.length
       });
     }
   };
 
-  LiveVoiceStudio.prototype.start = function (appendMode) {
+  LiveVoiceStudio.prototype.start = function (appendMode, forceNeural) {
     if (this.isRecording) {
       this.stop();
       return;
@@ -1111,54 +1240,73 @@
     this.sessionFinalTranscript = '';
     this.sessionInterimTranscript = '';
     this.segments = [];
-    this.audioChunks = [];
     this.seconds = 0;
     this.isPaused = false;
+    this.isStopping = false;
     this._finishEmitted = false;
-    this._networkErrCount = 0;
     this._langFallbackTried = {};
-    this._pureWhisperMode = false;
+    this._emptyCycleCount = 0;
     this._speechActiveEnergy = 0.25;
-    // Mobile OS (Android/iOS) locks hardware mic exclusively for SpeechRecognition
-    this._exclusiveSpeechOnly = isMobileSpeechDevice();
+    this._allPcm16kChunks = [];
+    this._vadSegmentChunks = [];
+    this._vadSegmentSamples = 0;
+    this._vadHasSpeech = false;
+    this._vadSilenceSamples = 0;
+    this._pendingWhisperChain = Promise.resolve();
 
-    var self = this;
-    var speechSupported = this.isSpeechApiSupported();
+    var useNeural = Boolean(forceNeural || this.preferNeuralMode || !this.isSpeechApiSupported());
 
-    if (speechSupported) {
-      // CRITICAL: Start SpeechRecognition SYNCHRONOUSLY inside user tap gesture (0ms delay, zero mic contention!)
+    if (!useNeural) {
+      // Mode A: 100% Exclusive Zero-Contention Native SpeechRecognition (NO competing getUserMedia!)
+      this.activeEngineMode = 'native';
       this.isRecording = true;
       var startedOk = this._startSpeechRecognition();
       if (startedOk) {
         this._startTimer();
         this._startSpeechCadenceVisualizer();
         if (this.opts.onStart) {
-          this.opts.onStart({ speechSupported: true, mode: 'live_speech', lang: this.lang });
+          this.opts.onStart({ speechSupported: true, mode: 'native', lang: this.lang });
         }
-        // On Desktop only, gently attach background MediaRecorder AFTER SpeechRecognition owns the stream
-        if (!this._exclusiveSpeechOnly && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          clearTimeout(this.bgRecTimer);
-          this.bgRecTimer = setTimeout(function () {
-            if (self.isRecording && !self.isPaused && !self._exclusiveSpeechOnly) {
-              self._startBackgroundMediaRecorder();
-            }
-          }, 360);
-        }
+        var self = this;
+        clearTimeout(this.stallHintTimer);
+        this.stallHintTimer = setTimeout(function () {
+          if (self.isRecording && self.activeEngineMode === 'native' && !self.priorInstancesText && !self.currentInstanceFinal && !self.currentInstanceInterim) {
+            if (self.opts.onNativeStallHint) self.opts.onNativeStallHint();
+          }
+        }, 4500);
         return;
       }
       this.isRecording = false;
     }
 
-    // Fallback when browser lacks Web Speech API (e.g. Firefox / restricted WebView):
-    // Record crisp audio + transcribe via On-Device Neural Whisper ASR
-    this._startPureAudioWhisperMode();
+    // Mode B: Live Rolling Neural Whisper Worker Mic (works in Brave, Firefox, Edge, Chrome, Opera!)
+    this._startLiveWhisperStreamingMic();
+  };
+
+  // Switch live mid-session from Native SpeechRecognition to Live Rolling Neural Whisper Worker!
+  LiveVoiceStudio.prototype.switchToNeuralLiveMode = function () {
+    this.preferNeuralMode = true;
+    clearTimeout(this.stallHintTimer);
+    if (!this.isRecording) {
+      this.start(false, true);
+      return;
+    }
+    if (this.activeEngineMode === 'neural_live') return;
+
+    this._commitCurrentSpeechInstance();
+    if (this.speechRec) {
+      try { this.speechRec.onend = null; this.speechRec.stop(); } catch (_) {}
+      this.speechRec = null;
+    }
+    clearInterval(this.cadenceTimer);
+    this._startLiveWhisperStreamingMic(true);
   };
 
   LiveVoiceStudio.prototype._startTimer = function () {
     var self = this;
     clearInterval(this.timerInt);
     this.timerInt = setInterval(function () {
-      if (!self.isRecording || self.isPaused) return;
+      if (!self.isRecording || self.isPaused || self.isStopping) return;
       self.seconds++;
       if (self.opts.onTick) self.opts.onTick(self.seconds, formatDuration(self.seconds));
       if (self.seconds >= 600) self.stop();
@@ -1171,7 +1319,6 @@
     var phase = 0;
     this.cadenceTimer = setInterval(function () {
       if (!self.isRecording || self.isPaused) return;
-      // If real Web Audio FFT analyser is active, let _startVisualizer drive bars instead
       if (self.analyser) return;
       phase += 0.45;
       self._speechActiveEnergy = Math.max(0.18, self._speechActiveEnergy * 0.86);
@@ -1188,129 +1335,169 @@
     }, 85);
   };
 
-  LiveVoiceStudio.prototype._startBackgroundMediaRecorder = async function () {
-    if (!this.isRecording || this._exclusiveSpeechOnly || this.audioStream) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  LiveVoiceStudio.prototype._dispatchLiveWhisperSlice = function (pcmSlice, segStartSec) {
     var self = this;
-    try {
-      var stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
-      if (!self.isRecording || self._exclusiveSpeechOnly) {
-        stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-        return;
-      }
-      self.audioStream = stream;
-      self.audioChunks = [];
-      var mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
-      var chosenMime = '';
-      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-        for (var i = 0; i < mimeCandidates.length; i++) {
-          if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
-            chosenMime = mimeCandidates[i];
-            break;
+    if (!pcmSlice || pcmSlice.length < 3200) return Promise.resolve();
+
+    var langToUse = this.lang || 'ur-IN';
+    this._pendingWhisperChain = this._pendingWhisperChain.then(function () {
+      return DarulIftaBrowserWhisperASR.transcribePcm(pcmSlice, langToUse, {
+        returnTimestamps: false,
+        onProgress: function (prog) {
+          if (self.isRecording && prog && prog.phase === 'downloading_model' && self.opts.onSpeechNote) {
+            self.opts.onSpeechNote('⚡ ' + prog.message);
           }
+        },
+        onPartial: function (partialChunkText) {
+          if (!partialChunkText) return;
+          self.currentInstanceInterim = partialChunkText;
+          self._emitLiveUpdate();
         }
-      }
-      try {
-        self.mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
-      } catch (_) {
-        self.mediaRecorder = new MediaRecorder(stream);
-      }
-      self._mimeType = chosenMime || (self.mediaRecorder.mimeType || 'audio/webm');
-      self.mediaRecorder.ondataavailable = function (e) {
-        if (e.data && e.data.size > 0) self.audioChunks.push(e.data);
-      };
-      self.mediaRecorder.onstop = function () {
-        if (!self.isRecording && !self._finishEmitted) {
-          var blob = self.audioChunks.length > 0 ? new Blob(self.audioChunks, { type: self._mimeType }) : null;
-          self._emitFinish(blob);
+      }).then(function (res) {
+        var cleanTxt = (res && res.text ? String(res.text) : '').trim();
+        self.currentInstanceInterim = '';
+        if (cleanTxt) {
+          self.priorInstancesText = (self.priorInstancesText ? (self.priorInstancesText + ' ') : '') + cleanTxt;
+          self.sessionFinalTranscript = self.priorInstancesText;
+          self.segments.push({
+            timestamp: formatDuration(segStartSec),
+            start_seconds: segStartSec,
+            end_seconds: segStartSec + Math.max(1, Math.round(pcmSlice.length / 16000)),
+            text: cleanTxt,
+            confidence: 94
+          });
+          self._emitLiveUpdate();
         }
-      };
-      self.mediaRecorder.start(250);
-      self._startVisualizer();
-    } catch (_) {
-      // Non-fatal: SpeechRecognition continues seamlessly even if secondary MediaRecorder stream is declined
-    }
+        if (self.isRecording && !self.isStopping && self.opts.onSpeechNote) {
+          self.opts.onSpeechNote('🎙 اے آئی صوتی موڈ فعال — بولتے جائیں، ساتھ ساتھ نیچے تحریر ہو رہا ہے');
+        }
+      }).catch(function () {
+        self.currentInstanceInterim = '';
+      });
+    });
+
+    return this._pendingWhisperChain;
   };
 
-  LiveVoiceStudio.prototype._releaseCompetingAudioStream = function () {
-    this._exclusiveSpeechOnly = true;
-    clearTimeout(this.bgRecTimer);
-    if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
-    if (this.audioCtx) {
-      try { this.audioCtx.close(); } catch (_) {}
-      this.audioCtx = null;
-      this.analyser = null;
-    }
-    if (this.mediaRecorder) {
-      try {
-        this.mediaRecorder.onstop = null;
-        if (this.mediaRecorder.state !== 'inactive') this.mediaRecorder.stop();
-      } catch (_) {}
-      this.mediaRecorder = null;
-    }
-    if (this.audioStream) {
-      this.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-      this.audioStream = null;
-    }
-    this.audioChunks = [];
-  };
-
-  LiveVoiceStudio.prototype._startPureAudioWhisperMode = async function () {
+  LiveVoiceStudio.prototype._startLiveWhisperStreamingMic = async function (isMidSessionSwitch) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.isRecording = false;
       if (this.opts.onError) {
-        this.opts.onError('آپ کے براؤزر میں مائیکروفون کی سہولت دستیاب نہیں ہے۔ براہِ کرم کروم/ایج استعمال کریں یا آڈیو فائل اپلوڈ کریں۔');
+        this.opts.onError('آپ کے براؤزر میں مائیکروفون دستیاب نہیں ہے۔ براہِ کرم آڈیو فائل اپلوڈ کریں۔');
       }
       return;
     }
+
     var self = this;
     try {
       var stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
-      this._pureWhisperMode = true;
+
+      this.activeEngineMode = 'neural_live';
       this.isRecording = true;
       this.audioStream = stream;
-      this.audioChunks = [];
 
-      var mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
-      var chosenMime = '';
-      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-        for (var i = 0; i < mimeCandidates.length; i++) {
-          if (MediaRecorder.isTypeSupported(mimeCandidates[i])) {
-            chosenMime = mimeCandidates[i];
-            break;
-          }
+      if (!isMidSessionSwitch) {
+        this._startTimer();
+        if (this.opts.onStart) {
+          this.opts.onStart({ speechSupported: false, mode: 'neural_live', lang: this.lang });
         }
+      } else if (this.opts.onModeChange) {
+        this.opts.onModeChange('neural_live');
       }
-      try {
-        this.mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
-      } catch (_) {
-        this.mediaRecorder = new MediaRecorder(stream);
+
+      if (this.opts.onSpeechNote) {
+        this.opts.onSpeechNote(
+          DarulIftaBrowserWhisperASR._isReady
+            ? '🎙 اے آئی صوتی موڈ فعال — بولتے جائیں، ساتھ ساتھ نیچے تحریر ہو رہا ہے'
+            : '⚡ اے آئی اردو صوتی انجن تیار ہو رہا ہے — آپ ابھی بولنا شروع کر سکتے ہیں!'
+        );
       }
-      this._mimeType = chosenMime || (this.mediaRecorder.mimeType || 'audio/webm');
-      this.mediaRecorder.ondataavailable = function (e) {
-        if (e.data && e.data.size > 0) self.audioChunks.push(e.data);
+
+      // Warm up Web Worker Whisper model immediately while capturing user's voice!
+      DarulIftaBrowserWhisperASR.warmup(function (prog) {
+        if (self.isRecording && prog && prog.message && self.opts.onSpeechNote) {
+          self.opts.onSpeechNote('⚡ ' + prog.message);
+        }
+      }).then(function () {
+        if (self.isRecording && !self.isStopping && self.opts.onSpeechNote) {
+          self.opts.onSpeechNote('🎙 اے آئی صوتی موڈ فعال — بولتے جائیں، ساتھ ساتھ نیچے تحریر ہو رہا ہے');
+        }
+      }).catch(function () {});
+
+      // Setup AudioContext + AnalyserNode + 16kHz Live Rolling VAD Collector
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      this.audioCtx = new AudioCtx();
+      if (this.audioCtx.state === 'suspended') {
+        try { await this.audioCtx.resume(); } catch (_) {}
+      }
+      var inRate = this.audioCtx.sampleRate || 48000;
+      this.pcmSource = this.audioCtx.createMediaStreamSource(stream);
+      this.analyser = this.audioCtx.createAnalyser();
+      this.analyser.fftSize = 64;
+      this.analyser.smoothingTimeConstant = 0.76;
+      this.pcmSource.connect(this.analyser);
+
+      // ScriptProcessorNode captures raw PCM across 100% of browsers without needing external AudioWorklet file CORS
+      var proc = this.audioCtx.createScriptProcessor(4096, 1, 1);
+      this.pcmProcessor = proc;
+      var silentGain = this.audioCtx.createGain();
+      silentGain.gain.value = 0;
+      this.pcmSource.connect(proc);
+      proc.connect(silentGain);
+      silentGain.connect(this.audioCtx.destination);
+
+      var segStartSec = this.seconds;
+      proc.onaudioprocess = function (audioEvt) {
+        if (!self.isRecording || self.isPaused || self.isStopping) return;
+        var input = audioEvt.inputBuffer.getChannelData(0);
+        if (!input || !input.length) return;
+
+        // Compute RMS voice energy
+        var sumSq = 0;
+        for (var i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+        var rms = Math.sqrt(sumSq / input.length);
+
+        var pcm16k = downsampleFloat32(input, inRate, 16000);
+        self._allPcm16kChunks.push(pcm16k);
+        self._vadSegmentChunks.push(pcm16k);
+        self._vadSegmentSamples += pcm16k.length;
+
+        if (rms > 0.011) {
+          if (!self._vadHasSpeech) segStartSec = self.seconds;
+          self._vadHasSpeech = true;
+          self._vadSilenceSamples = 0;
+        } else if (self._vadHasSpeech) {
+          self._vadSilenceSamples += pcm16k.length;
+        } else if (self._vadSegmentSamples > 16000 * 1.2) {
+          // Trim dead leading silence to max 0.35s pre-roll so speech starts crisp
+          var keepPreRoll = pcm16k;
+          self._vadSegmentChunks = [keepPreRoll];
+          self._vadSegmentSamples = keepPreRoll.length;
+        }
+
+        // Dispatch live chunk when:
+        // (a) Speech followed by >= 0.6s natural pause (after >= 1.1s total chunk), OR
+        // (b) Continuous speech reaches 4.2s!
+        var pauseReached = self._vadHasSpeech && self._vadSegmentSamples >= 16000 * 1.1 && self._vadSilenceSamples >= 16000 * 0.6;
+        var maxChunkReached = self._vadHasSpeech && self._vadSegmentSamples >= 16000 * 4.2;
+
+        if (pauseReached || maxChunkReached) {
+          var slicePcm = flattenFloat32Chunks(self._vadSegmentChunks);
+          self._vadSegmentChunks = [];
+          self._vadSegmentSamples = 0;
+          self._vadHasSpeech = false;
+          self._vadSilenceSamples = 0;
+          self._dispatchLiveWhisperSlice(slicePcm, segStartSec);
+        }
       };
-      this.mediaRecorder.onstop = function () {
-        var blob = self.audioChunks.length > 0 ? new Blob(self.audioChunks, { type: self._mimeType }) : null;
-        self._emitFinish(blob);
-      };
-      this.mediaRecorder.start(250);
-      this._startTimer();
+
       this._startVisualizer();
-
-      // Pre-warm Whisper model in background while user is speaking so transcription is fast on stop!
-      DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
-
-      if (this.opts.onStart) {
-        this.opts.onStart({ speechSupported: false, mode: 'neural_whisper', lang: this.lang });
-      }
-    } catch (_) {
+    } catch (err) {
       this.isRecording = false;
       if (this.opts.onError) {
-        this.opts.onError('مائیکروفون کی اجازت نہیں مل سکی۔ براہِ کرم براؤزر ایڈریس بار کے مائیک آئیکن سے اجازت آن کریں۔');
+        this.opts.onError('مائیکروفون کی اجازت نہیں مل سکی۔ براہِ کرم براؤزر ایڈریس بار کے مائیک آئیکن سے اجازت (Allow) دیں۔');
       }
     }
   };
@@ -1318,16 +1505,8 @@
   LiveVoiceStudio.prototype._startVisualizer = function () {
     var self = this;
     try {
-      var AudioCtx = global.AudioContext || global.webkitAudioContext;
-      if (!AudioCtx || !this.audioStream) return;
-      this.audioCtx = new AudioCtx();
-      var src = this.audioCtx.createMediaStreamSource(this.audioStream);
-      this.analyser = this.audioCtx.createAnalyser();
-      this.analyser.fftSize = 64;
-      this.analyser.smoothingTimeConstant = 0.78;
-      src.connect(this.analyser);
+      if (!this.analyser) return;
       var dataArr = new Uint8Array(this.analyser.frequencyBinCount);
-
       var loop = function () {
         if (!self.isRecording || !self.analyser) return;
         self.vizFrame = requestAnimationFrame(loop);
@@ -1354,15 +1533,19 @@
     var mobile = isMobileSpeechDevice();
     try {
       var rec = new SpeechRec();
-      rec.lang = this.lang || 'ur-IN';
-      // On Android mobile, continuous=false + auto-restart prevents Android's cumulative duplication bug;
-      // combined with our overlap-safe merger, BOTH modes stay 100% clean.
+      // On Desktop Windows/Mac Chrome, ur-PK is Google's primary Urdu ASR locale and recognizes both Indian & Pakistani Urdu script reliably
+      var effectiveLang = this.lang || 'ur-IN';
+      if (!mobile && effectiveLang === 'ur-IN' && !this._langFallbackTried['ur-PK-desktop-pref']) {
+        effectiveLang = 'ur-PK';
+      }
+      rec.lang = effectiveLang;
       rec.continuous = !mobile;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
       this.currentInstanceFinal = '';
       this.currentInstanceInterim = '';
+      var gotAnyResultInThisCycle = false;
 
       rec.onsoundstart = function () {
         self._speechActiveEnergy = 0.85;
@@ -1372,7 +1555,9 @@
       };
 
       rec.onresult = function (evt) {
-        self._networkErrCount = 0;
+        gotAnyResultInThisCycle = true;
+        self._emptyCycleCount = 0;
+        clearTimeout(self.stallHintTimer);
         self._speechActiveEnergy = 1.0;
 
         var instFinals = [];
@@ -1409,7 +1594,6 @@
         for (var m = 0; m < instInterims.length; m++) {
           joinedInstInterim = mergeSpeechOverlap(joinedInstInterim, instInterims[m]);
         }
-        // Strip interim prefix if Android echoed final inside interim
         if (joinedInstFinal && joinedInstInterim.indexOf(joinedInstFinal) === 0) {
           joinedInstInterim = joinedInstInterim.slice(joinedInstFinal.length).trim();
         }
@@ -1437,18 +1621,12 @@
 
       rec.onerror = function (evt) {
         var code = (evt && evt.error) || '';
-        if (!self.isRecording) return;
+        if (!self.isRecording || self.activeEngineMode !== 'native') return;
 
-        // 1. Hardware mic contention with background MediaRecorder -> release MediaRecorder immediately!
-        if ((code === 'audio-capture' || code === 'aborted') && self.audioStream) {
-          self._releaseCompetingAudioStream();
-          return;
-        }
-
-        // 2. Dialect auto-fallback chain: ur-IN -> ur-PK -> hi-IN
+        // 1. Dialect auto-fallback chain: ur-PK <-> ur-IN -> hi-IN
         if (code === 'language-not-supported') {
-          self._langFallbackTried[self.lang] = true;
-          var nextLang = !self._langFallbackTried['ur-PK'] ? 'ur-PK' : (!self._langFallbackTried['hi-IN'] ? 'hi-IN' : '');
+          self._langFallbackTried[rec.lang] = true;
+          var nextLang = !self._langFallbackTried['ur-PK'] ? 'ur-PK' : (!self._langFallbackTried['ur-IN'] ? 'ur-IN' : (!self._langFallbackTried['hi-IN'] ? 'hi-IN' : ''));
           if (nextLang) {
             self.lang = nextLang;
             self._restartingForLang = true;
@@ -1456,48 +1634,36 @@
           }
         }
 
-        // 3. Permission denied
+        // 2. Permission denied
         if (code === 'not-allowed') {
           self.isRecording = false;
           self._cleanupAllStreams();
           if (self.opts.onError) {
-            self.opts.onError('مائیکروفون یا اسپیچ کی اجازت نہیں ملی۔ براہِ کرم براؤزر کے ایڈریس بار میں مائیک کی اجازت (Allow) دیں۔');
+            self.opts.onError('مائیکروفون کی اجازت نہیں ملی۔ براہِ کرم براؤزر ایڈریس بار کے مائیک آئیکن پر کلک کر کے Allow منتخب کریں۔');
           }
           return;
         }
 
-        // 4. Browser lacks cloud speech service (e.g. ungoogled Chromium / WebView) -> seamless Neural Whisper switch!
-        if (code === 'service-not-allowed' || code === 'network') {
-          self._networkErrCount++;
-          if (code === 'service-not-allowed' || (self._networkErrCount >= 2 && !self.priorInstancesText && !self.currentInstanceFinal)) {
-            try { rec.onend = null; rec.stop(); } catch (_) {}
-            self.speechRec = null;
-            if (!self.audioStream) {
-              self._pureWhisperMode = true;
-              if (self.opts.onSpeechNote) {
-                self.opts.onSpeechNote('🎙 آن ڈیوائس اردو صوتی انجن فعال ہے — بولنا مکمل کر کے «ختم کریں» دبائیں، تحریر فوراً تیار ہو جائے گی۔');
-              }
-              self._startBackgroundMediaRecorder();
-              DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
-            } else {
-              self._pureWhisperMode = true;
-              if (self.opts.onSpeechNote) {
-                self.opts.onSpeechNote('🎙 آن ڈیوائس اردو صوتی انجن فعال ہے — بولنا مکمل کر کے «ختم کریں» دبائیں، تحریر فوراً تیار ہو جائے گی۔');
-              }
-              DarulIftaBrowserWhisperASR.getTranscriber().catch(function () {});
-            }
-          }
+        // 3. Immediate Self-Healing Switch to Live Rolling Neural Whisper Mic!
+        // Fires in <300ms on Brave, Opera, Vivaldi, Ungoogled Chromium, or blocked speech service!
+        if (code === 'network' || code === 'service-not-allowed' || code === 'audio-capture') {
+          self.switchToNeuralLiveMode();
         }
       };
 
       rec.onend = function () {
-        // NEVER lose uncommitted interim words across pauses or restarts!
         self._commitCurrentSpeechInstance();
-        if (self.isRecording && !self.isPaused && !self._pureWhisperMode) {
-          var delay = self._restartingForLang ? 40 : (mobile ? 60 : 120);
+        if (!gotAnyResultInThisCycle) {
+          self._emptyCycleCount++;
+          if (self._emptyCycleCount === 1 && rec.lang === 'ur-PK') {
+            self._langFallbackTried['ur-PK-desktop-pref'] = true;
+          }
+        }
+        if (self.isRecording && !self.isPaused && self.activeEngineMode === 'native') {
+          var delay = self._restartingForLang ? 40 : (mobile ? 60 : 110);
           self._restartingForLang = false;
           setTimeout(function () {
-            if (self.isRecording && !self.isPaused && !self._pureWhisperMode) {
+            if (self.isRecording && !self.isPaused && self.activeEngineMode === 'native') {
               self._startSpeechRecognition();
             }
           }, delay);
@@ -1514,25 +1680,30 @@
   };
 
   LiveVoiceStudio.prototype.togglePause = function () {
-    if (!this.isRecording) return false;
+    if (!this.isRecording || this.isStopping) return false;
     var textarea = this.opts.textarea || document.getElementById('questionBody');
     if (!this.isPaused) {
       this.isPaused = true;
-      this._commitCurrentSpeechInstance();
-      this._emitLiveUpdate();
-      try { if (this.mediaRecorder && this.mediaRecorder.state === 'recording') this.mediaRecorder.pause(); } catch (_) {}
-      try { if (this.speechRec) { this.speechRec.onend = null; this.speechRec.stop(); } } catch (_) {}
+      if (this.activeEngineMode === 'native') {
+        this._commitCurrentSpeechInstance();
+        this._emitLiveUpdate();
+        try { if (this.speechRec) { this.speechRec.onend = null; this.speechRec.stop(); } } catch (_) {}
+      } else if (this._vadHasSpeech && this._vadSegmentSamples >= 3200) {
+        var slice = flattenFloat32Chunks(this._vadSegmentChunks);
+        this._vadSegmentChunks = [];
+        this._vadSegmentSamples = 0;
+        this._vadHasSpeech = false;
+        this._dispatchLiveWhisperSlice(slice, Math.max(0, this.seconds - 2));
+      }
       if (this.opts.onPauseChange) this.opts.onPauseChange(true);
       return true;
     } else {
       this.isPaused = false;
-      // Re-sync cursor/text in case user edited #questionBody while paused!
       this._captureTextareaSelection(textarea);
       this.priorInstancesText = '';
       this.currentInstanceFinal = '';
       this.currentInstanceInterim = '';
-      try { if (this.mediaRecorder && this.mediaRecorder.state === 'paused') this.mediaRecorder.resume(); } catch (_) {}
-      if (!this._pureWhisperMode && this.isSpeechApiSupported()) {
+      if (this.activeEngineMode === 'native' && this.isSpeechApiSupported()) {
         this._startSpeechRecognition();
       }
       if (this.opts.onPauseChange) this.opts.onPauseChange(false);
@@ -1543,11 +1714,19 @@
   LiveVoiceStudio.prototype._cleanupAllStreams = function () {
     clearInterval(this.timerInt);
     clearInterval(this.cadenceTimer);
-    clearTimeout(this.bgRecTimer);
+    clearTimeout(this.stallHintTimer);
     if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
     if (this.speechRec) {
       try { this.speechRec.onend = null; this.speechRec.stop(); } catch (_) {}
       this.speechRec = null;
+    }
+    if (this.pcmProcessor) {
+      try { this.pcmProcessor.onaudioprocess = null; this.pcmProcessor.disconnect(); } catch (_) {}
+      this.pcmProcessor = null;
+    }
+    if (this.pcmSource) {
+      try { this.pcmSource.disconnect(); } catch (_) {}
+      this.pcmSource = null;
     }
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (_) {}
@@ -1560,7 +1739,7 @@
     }
   };
 
-  LiveVoiceStudio.prototype._emitFinish = function (blob) {
+  LiveVoiceStudio.prototype._emitFinish = function (blob, mimeType) {
     if (this._finishEmitted) return;
     this._finishEmitted = true;
     var fullRaw = String(this.priorInstancesText || this.sessionFinalTranscript || '').trim();
@@ -1571,7 +1750,7 @@
     if (this.opts.onFinish) {
       this.opts.onFinish({
         blob: blob,
-        mimeType: this._mimeType || 'audio/webm',
+        mimeType: mimeType || 'audio/wav',
         durationSeconds: durationSec,
         rawTranscript: fullRaw,
         mergedFullText: joinedFinal.text,
@@ -1579,64 +1758,62 @@
         segments: this.segments.slice(),
         baseTextBeforeSession: this.baseTextBeforeSession,
         refinement: refinement,
-        needsNeuralTranscription: Boolean(!fullRaw && blob && blob.size > 250),
+        needsNeuralTranscription: false,
         lang: this.lang
       });
     }
   };
 
   LiveVoiceStudio.prototype.stop = function () {
-    if (!this.isRecording) return;
+    if (!this.isRecording || this.isStopping) return;
+    var self = this;
+
+    if (this.activeEngineMode === 'neural_live') {
+      this.isStopping = true;
+      // Flush any trailing spoken audio before emitting finish!
+      var remainingPcm = (this._vadHasSpeech && this._vadSegmentSamples >= 3200)
+        ? flattenFloat32Chunks(this._vadSegmentChunks)
+        : null;
+      this._vadSegmentChunks = [];
+      this._vadSegmentSamples = 0;
+      this._vadHasSpeech = false;
+
+      var allPcm = this._allPcm16kChunks.length > 0 ? flattenFloat32Chunks(this._allPcm16kChunks) : null;
+      var wavBlob = (allPcm && allPcm.length > 3200) ? encodeWavBlob(allPcm, 16000) : null;
+
+      this._cleanupAllStreams();
+
+      if (remainingPcm && this.opts.onSpeechNote) {
+        this.opts.onSpeechNote('⏳ آخری جملہ تحریر کیا جا رہا ہے...');
+      }
+
+      var waitPromise = remainingPcm
+        ? this._dispatchLiveWhisperSlice(remainingPcm, Math.max(0, this.seconds - 2))
+        : this._pendingWhisperChain;
+
+      waitPromise.finally(function () {
+        self.isRecording = false;
+        self.isPaused = false;
+        self.isStopping = false;
+        self._emitLiveUpdate();
+        self._emitFinish(wavBlob, 'audio/wav');
+      });
+      return;
+    }
+
     this.isRecording = false;
     this.isPaused = false;
-
-    // Commit any in-flight interim words BEFORE stopping speechRec!
     this._commitCurrentSpeechInstance();
     this._emitLiveUpdate();
-
-    clearInterval(this.timerInt);
-    clearInterval(this.cadenceTimer);
-    clearTimeout(this.bgRecTimer);
-    if (this.vizFrame) { cancelAnimationFrame(this.vizFrame); this.vizFrame = null; }
-
-    if (this.speechRec) {
-      try { this.speechRec.onend = null; this.speechRec.stop(); } catch (_) {}
-      this.speechRec = null;
-    }
-    if (this.audioCtx) {
-      try { this.audioCtx.close(); } catch (_) {}
-      this.audioCtx = null;
-      this.analyser = null;
-    }
-
-    var self = this;
-    var hasActiveRecorder = this.mediaRecorder && this.mediaRecorder.state !== 'inactive';
-    if (hasActiveRecorder) {
-      try {
-        this.mediaRecorder.stop();
-      } catch (_) {
-        this._emitFinish(null);
-      }
-      setTimeout(function () {
-        if (self.audioStream) {
-          self.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-          self.audioStream = null;
-        }
-        if (!self._finishEmitted) self._emitFinish(null);
-      }, 280);
-    } else {
-      if (this.audioStream) {
-        this.audioStream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
-        this.audioStream = null;
-      }
-      this._emitFinish(null);
-    }
+    this._cleanupAllStreams();
+    this._emitFinish(null, 'audio/webm');
   };
 
   // Expose globally
   global.DarulIftaEscapeHtml = escapeHtml;
   global.DarulIftaFormatDuration = formatDuration;
   global.DarulIftaMergeSpeechOverlap = mergeSpeechOverlap;
+  global.DarulIftaEncodeWavBlob = encodeWavBlob;
   global.DarulIftaProofreader = DarulIftaProofreader;
   global.DarulIftaTitleEngine = DarulIftaTitleEngine;
   global.DarulIftaCategorizer = DarulIftaCategorizer;

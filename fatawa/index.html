@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
   <script>window.__SJAHM_REL_PREFIX__ = "..";</script>
-  <script src="../javascript/fatawa-voice-engine.js?v=v21"></script>
-  <script src="../javascript/live-remote-tunnel.js?v=v21"></script>
+  <script src="../javascript/fatawa-voice-engine.js?v=v22"></script>
+  <script src="../javascript/live-remote-tunnel.js?v=v22"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -58,7 +58,7 @@
 <!-- view tracker script -->
 <script defer src="../javascript/view-tracker.js?v=v18"></script>
 <!-- performance & instant prefetch enhancer -->
-<script defer src="../javascript/perf-enhancer.js?v=v18"></script>
+<script defer src="../javascript/perf-enhancer.js?v=v22"></script>
 <!-- autonomous YouTube videos & reels live sync -->
 <script defer src="../javascript/youtube-live-autosync.js?v=v18"></script>
 <!-- swiper js cdn link  -->
@@ -2550,7 +2550,7 @@
       color: #0f172a;
     }
   </style>
-  <link rel="stylesheet" href="../css/fatawa-voice-studio.css?v=v21">
+  <link rel="stylesheet" href="../css/fatawa-voice-studio.css?v=v22">
   <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
@@ -3971,6 +3971,9 @@ body *::-webkit-scrollbar-thumb:hover {
                   <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
                 </div>
                 <div class="ag-studio-controls">
+                  <button type="button" id="agSwitchNeuralBtn" class="ag-btn-neural-mode" aria-pressed="false" onclick="switchVoiceToNeuralMode()" title="اگر براؤزر کی اسپیچ سروس نہ لکھے تو لوکل اے آئی اردو صوتی انجن چلائیں">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i> <span>اے آئی موڈ</span>
+                  </button>
                   <button type="button" id="agCtrlPauseBtn" class="ag-ctrl-circle" aria-pressed="false" onclick="pauseResumeRecording()" title="عارضی وقفہ / دوبارہ شروع کریں" aria-label="عارضی وقفہ یا دوبارہ شروع کریں">
                     <i class="fa-solid fa-pause" id="agCtrlPauseIcon" aria-hidden="true"></i>
                   </button>
@@ -4005,7 +4008,7 @@ body *::-webkit-scrollbar-thumb:hover {
                   <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                   <span>اصل تحریر بحال کریں</span>
                 </button>
-                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو فائل منسلک کریں">
+                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو یا ویڈیو صوتی فائل اپلوڈ کر کے تحریر میں بدلیں">
                   <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
                   <span>آڈیو فائل اپلوڈ کریں</span>
                 </button>
@@ -4030,7 +4033,7 @@ body *::-webkit-scrollbar-thumb:hover {
             </div>
           </div>
 
-          <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
+          <input type="file" id="audioFileInput" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm,.mp4" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
 
           <!-- Dignified Darul Ifta Polite Preview Card (Shown when user clicks "عبارت مہذب و درست کریں") -->
           <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
@@ -4046,16 +4049,18 @@ body *::-webkit-scrollbar-thumb:hover {
             <div id="politeCorrectionsChips" class="polite-corrections-chips" style="display: none;"></div>
           </div>
 
-          <!-- Audio-to-Text Progress Feedback (for uploaded audio files / neural Whisper fallback) -->
-          <div id="transcriptionStatusBox" class="transcription-feedback-box" style="display: none;">
-            <div class="status-spinner-row" id="transcriptionStatusInner">
-              <span class="status-pulse-icon">🎙</span>
-              <span id="transcriptionStatusText">آڈیو موصول ہوگئی۔ آپ کے سوال کو تحریری شکل دی جارہی ہے...</span>
+          <!-- Audio-to-Text Progress Feedback (for uploaded audio files / neural Whisper Web Worker) -->
+          <div id="transcriptionStatusBox" class="transcription-feedback-box" style="display: none; flex-direction: column; align-items: stretch;">
+            <div class="status-spinner-row" id="transcriptionStatusInner" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="status-pulse-icon" aria-hidden="true">🎙</span>
+              <span id="transcriptionStatusText" role="status" aria-live="polite">آڈیو موصول ہوگئی۔ آپ کے سوال کو تحریری شکل دی جارہی ہے...</span>
+              <button type="button" id="btnRetryTranscription" class="tx-retry-btn" style="display: none;" onclick="retryLastAudioTranscription()">↻ دوبارہ کوشش کریں</button>
             </div>
+            <progress id="transcriptionProgressBar" class="tx-native-progress" max="100" aria-labelledby="transcriptionStatusText"></progress>
             <div class="transcription-steps-hint" id="transcriptionStepsHint">
-              <span class="tx-step-pill active">● آڈیو تجزیہ</span>
-              <span class="tx-step-pill active">● صوتی تحریر</span>
-              <span class="tx-step-pill">● سوال تیار</span>
+              <span class="tx-step-pill active">● آڈیو سننا</span>
+              <span class="tx-step-pill">● براہِ راست تحریر</span>
+              <span class="tx-step-pill">● سوال کی تکمیل</span>
             </div>
           </div>
 
@@ -6730,89 +6735,164 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     }
 
-    // ─── Immediate Audio-to-Text Transcription & Intelligent Autofill (Master Requirements) ───
+    // ─── Immediate Audio-to-Text Transcription & Intelligent Autofill (v22 Live Streaming + Web Worker Whisper) ───
     async function triggerImmediateAudioTranscription({ fileOrBlob, source, durationSeconds, clientTranscript, clientSegments, fileName, skipOverwriteIfAlreadyFilled }) {
       const statusBox = document.getElementById('transcriptionStatusBox');
       const statusText = document.getElementById('transcriptionStatusText');
       const stepsHint = document.getElementById('transcriptionStepsHint');
+      const progBar = document.getElementById('transcriptionProgressBar');
+      const retryBtn = document.getElementById('btnRetryTranscription');
       const dualNotice = document.getElementById('dualInputNotice');
+
+      state.lastAudioTranscriptionArgs = { fileOrBlob, source, durationSeconds, clientTranscript, clientSegments, fileName, skipOverwriteIfAlreadyFilled };
+
+      // Snapshot text BEFORE upload begins so live word-by-word streaming never triggers a false dual-input conflict
+      const currentTypedBeforeUpload = (elements.questionBody && elements.questionBody.value ? elements.questionBody.value : '').trim();
+      window.__DARUL_IFTA_UPLOAD_BASE_TEXT__ = currentTypedBeforeUpload;
+      const isGenericPlaceholder = !currentTypedBeforeUpload ||
+        currentTypedBeforeUpload.includes('[صوتی سوال') ||
+        currentTypedBeforeUpload.includes('صوتی شرعی سوال') ||
+        currentTypedBeforeUpload.length < 5;
 
       if (statusBox) {
         statusBox.style.display = 'flex';
-        if (statusText) statusText.innerText = '🎙 آڈیو سے سوال تحریر کیا جا رہا ہے...';
-        if (stepsHint) {
-          stepsHint.innerHTML = `
-            <span class="tx-step-pill active">● آڈیو سننا</span>
-            <span class="tx-step-pill">● فہم و درستی</span>
-            <span class="tx-step-pill">● سوال کی تکمیل</span>
-          `;
-        }
+        statusBox.style.background = '';
+        statusBox.style.borderColor = '';
+      }
+      if (retryBtn) retryBtn.style.display = 'none';
+      if (progBar) progBar.removeAttribute('value');
+      if (statusText) statusText.innerText = '🎙 آڈیو فائل کھولی جا رہی ہے اور اردو الفاظ تحریر کیے جا رہے ہیں...';
+      if (stepsHint) {
+        stepsHint.innerHTML = `
+          <span class="tx-step-pill active">● آڈیو سننا</span>
+          <span class="tx-step-pill">● براہِ راست تحریر</span>
+          <span class="tx-step-pill">● سوال کی تکمیل</span>
+        `;
       }
 
-      // Step 2 intermediate transition while awaiting AI processing
-      const step2Timer = setTimeout(() => {
-        if (statusText && statusBox && statusBox.style.display !== 'none') {
-          statusText.innerText = '✓ سوال سمجھ کر عبارت مرتب کی جا رہی ہے...';
-          if (stepsHint) {
-            stepsHint.innerHTML = `
-              <span class="tx-step-pill active">● آڈیو سننا</span>
-              <span class="tx-step-pill active">● فہم و درستی</span>
-              <span class="tx-step-pill">● سوال کی تکمیل</span>
-            `;
-          }
-        }
-      }, 1400);
+      const langSel = document.getElementById('agVoiceLangSelect');
+      const selectedLang = (langSel && langSel.value) || 'ur-IN';
 
       try {
         const formData = new FormData();
-        formData.append('audio', fileOrBlob, fileName || 'audio-question.webm');
+        formData.append('audio', fileOrBlob, fileName || 'audio-question.wav');
         formData.append('source', source || 'recorded_audio');
         formData.append('duration_seconds', durationSeconds || 0);
         formData.append('client_transcript', clientTranscript || '');
-        const langSel = document.getElementById('agVoiceLangSelect');
-        formData.append('language', (langSel && langSel.value) || 'ur-IN');
+        formData.append('language', selectedLang);
         if (clientSegments && clientSegments.length > 0) {
           formData.append('client_segments', JSON.stringify(clientSegments));
         }
 
-        const res = await fetch('/api/fatawa/transcribe-audio', {
-          method: 'POST',
-          body: formData
-        });
+        let data = null;
+        try {
+          const res = await fetch('/api/fatawa/transcribe-audio', {
+            method: 'POST',
+            body: formData
+          });
+          data = await res.json();
+        } catch (_) {
+          data = null;
+        }
 
-        clearTimeout(step2Timer);
-        const data = await res.json();
+        // Seamless On-Device Web Worker Whisper Fallback when running against an Express server without server ASR keys
+        const alreadyTriedBrowserWhisper = data && (data.error === 'EMPTY_AUDIO_SPEECH' || data.error === 'WHISPER_ASR_FALLBACK_NOTE');
+        if ((!data || !data.success) && !alreadyTriedBrowserWhisper && fileOrBlob && window.DarulIftaBrowserWhisperASR) {
+          const wOut = await window.DarulIftaBrowserWhisperASR.transcribeBlob(
+            fileOrBlob,
+            selectedLang,
+            (prog) => {
+              if (statusText && prog && prog.message) statusText.innerText = '🎙 ' + prog.message;
+              if (progBar && prog && typeof prog.percent === 'number') progBar.value = Math.max(4, Math.min(99, prog.percent));
+              if (stepsHint && prog) {
+                const txActive = prog.phase === 'transcribing' || (prog.percent && prog.percent >= 90);
+                stepsHint.innerHTML = `
+                  <span class="tx-step-pill active">● آڈیو سننا</span>
+                  <span class="tx-step-pill ${txActive ? 'active' : ''}">● براہِ راست تحریر</span>
+                  <span class="tx-step-pill">● سوال کی تکمیل</span>
+                `;
+              }
+            },
+            (partialWords) => {
+              if (!partialWords || !elements.questionBody || !isGenericPlaceholder || skipOverwriteIfAlreadyFilled) return;
+              elements.questionBody.value = partialWords;
+              elements.questionBody.removeAttribute('aria-invalid');
+              elements.questionBody.scrollTop = elements.questionBody.scrollHeight;
+              if (typeof window.updatePoliteAssistantMetrics === 'function') {
+                window.updatePoliteAssistantMetrics(true);
+              }
+            }
+          );
+
+          if (wOut && wOut.text && wOut.text.trim()) {
+            const cleanRaw = wOut.text.trim();
+            const refObj = window.DarulIftaProofreader
+              ? window.DarulIftaProofreader.refine(cleanRaw)
+              : { raw_transcript: cleanRaw, refined_question: cleanRaw, polite_formatted_question: cleanRaw, corrections: [] };
+            const cls = window.DarulIftaCategorizer
+              ? await window.DarulIftaCategorizer.classify(refObj.refined_question || cleanRaw, '')
+              : { categoryId: 91, categoryNameUrdu: 'متفرقات', categoryPath: 'متفرقات', confidence: 88 };
+            const genTitle = window.DarulIftaTitleEngine
+              ? window.DarulIftaTitleEngine.synthesize(refObj.refined_question || cleanRaw, cls.categoryNameUrdu)
+              : (refObj.refined_question || cleanRaw).slice(0, 60);
+
+            data = {
+              success: true,
+              transcript: cleanRaw,
+              raw_transcript: cleanRaw,
+              original_transcript: cleanRaw,
+              refined_question: refObj.refined_question || cleanRaw,
+              polite_formatted_question: refObj.polite_formatted_question || cleanRaw,
+              corrections: refObj.corrections || [],
+              segments: wOut.segments || [],
+              duration_seconds: wOut.durationSeconds || durationSeconds || 0,
+              detected_language: 'اردو',
+              categoryId: cls.categoryId,
+              categoryNameUrdu: cls.categoryNameUrdu,
+              categoryPath: cls.categoryPath,
+              generatedTitle: genTitle,
+              confidence: cls.confidence || 88
+            };
+          }
+        }
 
         if (data && data.success) {
           state.audioTranscriptData = data;
           const transcriptText = (data.refined_question || data.transcript || data.original_transcript || '').trim();
 
+          if (progBar) progBar.value = 100;
           if (stepsHint) {
             stepsHint.innerHTML = `
               <span class="tx-step-pill active">● آڈیو سننا</span>
-              <span class="tx-step-pill active">● فہم و درستی</span>
+              <span class="tx-step-pill active">● براہِ راست تحریر</span>
               <span class="tx-step-pill active">● سوال کی تکمیل</span>
             `;
           }
           if (statusText) {
-            statusText.innerText = '✓ آپ کا سوال تیار ہے';
+            statusText.innerText = '✓ آڈیو سے آپ کا سوال تحریر ہو چکا ہے — حسبِ ضرورت ترمیم یا «عبارت مہذب و درست کریں» استعمال کریں';
           }
 
-          // Check if user already typed substantial text in questionBody
-          const currentTyped = (elements.questionBody.value || '').trim();
-          const isGenericPlaceholder = !currentTyped || currentTyped.includes('[صوتی سوال') || currentTyped.includes('صوتی شرعی سوال') || currentTyped.length < 5;
+          const hRaw = document.getElementById('rawTranscriptHidden');
+          if (hRaw) hRaw.value = data.raw_transcript || data.transcript || transcriptText;
+          const hPolite = document.getElementById('politeFormattedHidden');
+          if (hPolite && data.polite_formatted_question) hPolite.value = data.polite_formatted_question;
 
           if (!skipOverwriteIfAlreadyFilled && !isGenericPlaceholder && transcriptText) {
-            // Dual input: user typed text AND submitted uploaded audio! (Requirement 15)
+            // Dual input: user had already typed text BEFORE uploading audio
             state.pendingTranscribedText = transcriptText;
             if (dualNotice) dualNotice.style.display = 'block';
           } else if (!skipOverwriteIfAlreadyFilled && transcriptText) {
-            // Autofill the single source of truth questionBody (Requirement 12)
             elements.questionBody.value = transcriptText;
+            elements.questionBody.removeAttribute('aria-invalid');
             onQuestionInput(elements.questionBody);
+            if (typeof window.updatePoliteAssistantMetrics === 'function') {
+              window.updatePoliteAssistantMetrics(false);
+            }
+            const polishBtn = document.getElementById('btnPolishQuestionNow');
+            if (polishBtn) polishBtn.classList.add('needs-polish-cue');
           }
 
-          // Intelligent Autofill: Category & Scholarly Title (Requirements 17 & 18)
+          // Intelligent Autofill: Category & Scholarly Title
           if (data.categoryId) {
             state.autoRecommendedCatId = data.categoryId;
             state.autoRecommendedPath = data.categoryPath || 'متفرقات';
@@ -6832,35 +6912,37 @@ body *::-webkit-scrollbar-thumb:hover {
             }
           }
 
-          // Smoothly hide status box after 3 seconds
           setTimeout(() => {
             if (statusBox) statusBox.style.display = 'none';
-          }, 3000);
-
+          }, 3600);
         } else {
-          throw new Error(data?.message || 'آڈیو سے سوال کی تحریری نقل تیار نہیں ہوسکی۔ براہِ کرم دوبارہ کوشش کریں یا سوال تحریری صورت میں درج کریں۔');
+          throw new Error(data?.message || 'آڈیو سے سوال کی تحریری نقل تیار نہیں ہوسکی۔ براہِ کرم دوبارہ کوشش کریں۔');
         }
       } catch (err) {
         console.warn('Immediate transcription note:', err.message);
+        if (progBar) progBar.value = 0;
         if (stepsHint) {
           stepsHint.innerHTML = `<span class="tx-step-pill" style="color: #dc2626; opacity: 1; font-weight: 700;">● تحریری نقل مکمل نہیں ہو سکی</span>`;
         }
         if (statusText) {
-          statusText.innerText = err.message || 'آڈیو سے سوال کی تحریری نقل تیار نہیں ہوسکی۔ براہِ کرم دوبارہ کوشش کریں یا سوال تحریری صورت میں درج کریں۔';
+          statusText.innerText = err.message || 'آڈیو سے سوال کی تحریری نقل تیار نہیں ہوسکی۔ براہِ کرم دوبارہ کوشش کریں۔';
+        }
+        if (retryBtn && state.lastAudioTranscriptionArgs) {
+          retryBtn.style.display = 'inline-flex';
         }
         if (statusBox) {
           statusBox.style.background = '#fef2f2';
           statusBox.style.borderColor = '#fca5a5';
         }
-        setTimeout(() => {
-          if (statusBox) {
-            statusBox.style.display = 'none';
-            statusBox.style.background = '';
-            statusBox.style.borderColor = '';
-          }
-        }, 5000);
       }
     }
+
+    function retryLastAudioTranscription() {
+      if (state.lastAudioTranscriptionArgs) {
+        triggerImmediateAudioTranscription(state.lastAudioTranscriptionArgs);
+      }
+    }
+    window.retryLastAudioTranscription = retryLastAudioTranscription;
 
     function resolveDualInput(choice) {
       const pending = state.pendingTranscribedText || '';
@@ -6882,13 +6964,17 @@ body *::-webkit-scrollbar-thumb:hover {
     }
 
     function handleAudioFileSelect(e) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
 
-      if (file.size > 25 * 1024 * 1024) {
-        alert('آڈیو فائل کا سائز 25MB سے زیادہ نہیں ہونا چاہیے۔');
+      if (file.size > 50 * 1024 * 1024) {
+        alert('آڈیو فائل کا سائز 50MB سے زیادہ نہیں ہونا چاہیے۔');
+        e.target.value = '';
         return;
       }
+
+      // Reset file input value so re-selecting the same .wav/.mp3 file triggers onchange reliably every time
+      try { e.target.value = ''; } catch (_) {}
 
       state.uploadedAudioFile = file;
       state.recordedAudioBlob = null;
@@ -6899,10 +6985,10 @@ body *::-webkit-scrollbar-thumb:hover {
       const fileNameDisplay = document.getElementById('audioFileNameDisplay');
 
       if (player) player.src = previewUrl;
-      if (fileNameDisplay) fileNameDisplay.innerText = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+      if (fileNameDisplay) fileNameDisplay.innerText = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
       if (previewBox) previewBox.style.display = 'block';
 
-      // Trigger immediate transcription & autofill
+      // Trigger immediate transcription & live word-by-word autofill
       triggerImmediateAudioTranscription({
         fileOrBlob: file,
         source: 'uploaded_audio',
@@ -7566,6 +7652,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
-  <script src="../javascript/fatawa-studio-ui.js?v=v21"></script>
+  <script src="../javascript/fatawa-studio-ui.js?v=v22"></script>
 </body>
 </html>

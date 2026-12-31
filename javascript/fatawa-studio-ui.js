@@ -297,7 +297,19 @@
     }
   }
 
-  // Hybrid Audio-to-Text Helper (Server API -> On-Device Neural Whisper WASM/WebGPU Fallback)
+  function syncNeuralModeButtonState(mode, stallHint) {
+    var btn = document.getElementById('agSwitchNeuralBtn');
+    if (!btn) return;
+    var isNeural = mode === 'neural_live';
+    btn.classList.toggle('active', isNeural);
+    btn.classList.toggle('hint-pulse', Boolean(stallHint && !isNeural));
+    btn.setAttribute('aria-pressed', isNeural ? 'true' : 'false');
+    btn.innerHTML = isNeural
+      ? '<i class="fa-solid fa-bolt" aria-hidden="true"></i> <span>اے آئی موڈ فعال</span>'
+      : '<i class="fa-solid fa-bolt" aria-hidden="true"></i> <span>اے آئی موڈ</span>';
+  }
+
+  // Hybrid Audio-to-Text Helper (Server API -> On-Device Neural Whisper WASM/WebGPU Web Worker Fallback)
   global.transcribeAudioWithNeuralFallback = async function (opts) {
     var blob = opts && opts.fileOrBlob;
     if (!blob) return null;
@@ -305,16 +317,21 @@
     var statusBox = document.getElementById('transcriptionStatusBox');
     var statusText = document.getElementById('transcriptionStatusText');
     var stepsHint = document.getElementById('transcriptionStepsHint');
+    var progBar = document.getElementById('transcriptionProgressBar');
     var langSel = document.getElementById('agVoiceLangSelect');
     var langCode = (opts && opts.lang) || (langSel && langSel.value) || 'ur-IN';
 
-    var showProgress = function (msg, stepIdx) {
+    var showProgress = function (msg, stepIdx, pct) {
       if (statusBox) {
         statusBox.style.display = 'flex';
         statusBox.style.background = '';
         statusBox.style.borderColor = '';
       }
       if (statusText) statusText.textContent = msg;
+      if (progBar) {
+        if (typeof pct === 'number') progBar.value = Math.max(2, Math.min(100, pct));
+        else progBar.removeAttribute('value');
+      }
       if (stepsHint) {
         stepsHint.innerHTML =
           '<span class="tx-step-pill ' + (stepIdx >= 1 ? 'active' : '') + '">● آڈیو تجزیہ</span>' +
@@ -323,12 +340,16 @@
       }
     };
 
-    showProgress('🎙 آپ کی آواز سے اردو تحریر تیار کی جا رہی ہے...', 1);
+    var taBefore = getQuestionTextarea();
+    var existingBefore = taBefore ? taBefore.value.trim() : '';
+    global.__DARUL_IFTA_UPLOAD_BASE_TEXT__ = existingBefore;
+
+    showProgress('🎙 آپ کی آواز سے اردو تحریر تیار کی جا رہی ہے...', 1, 6);
 
     // 1. Try server/hybrid endpoint first
     try {
       var fd = new FormData();
-      fd.append('audio', blob, (opts && opts.fileName) || 'voice-question.webm');
+      fd.append('audio', blob, (opts && opts.fileName) || 'voice-question.wav');
       fd.append('source', (opts && opts.source) || 'recorded_audio');
       fd.append('duration_seconds', (opts && opts.durationSeconds) || 0);
       fd.append('client_transcript', (opts && opts.clientTranscript) || '');
@@ -337,30 +358,44 @@
       var resp = await fetch('/api/fatawa/transcribe-audio', { method: 'POST', body: fd });
       var data = await resp.json();
       if (data && data.success && (data.refined_question || data.transcript)) {
-        showProgress('✓ آپ کا صوتی سوال تحریر میں تبدیل ہو چکا ہے!', 3);
+        showProgress('✓ آپ کا صوتی سوال تحریر میں تبدیل ہو چکا ہے!', 3, 100);
         setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 2400);
         return data;
       }
+      if (data && (data.error === 'EMPTY_AUDIO_SPEECH' || data.error === 'WHISPER_ASR_FALLBACK_NOTE')) {
+        if (statusText) statusText.textContent = data.message;
+        return null;
+      }
     } catch (_) {}
 
-    // 2. Real On-Device Neural Whisper ASR in Browser (works 100% offline/static on GitHub Pages!)
+    // 2. Real On-Device Neural Whisper Web Worker ASR in Browser (works 100% offline/static & when server lacks ASR keys!)
     if (global.DarulIftaBrowserWhisperASR) {
       try {
-        var wOut = await global.DarulIftaBrowserWhisperASR.transcribeBlob(blob, langCode, function (prog) {
-          if (prog && prog.message) {
-            showProgress('🎙 ' + prog.message, prog.phase === 'transcribing' ? 2 : 1);
+        var wOut = await global.DarulIftaBrowserWhisperASR.transcribeBlob(
+          blob,
+          langCode,
+          function (prog) {
+            if (prog && prog.message) {
+              showProgress('🎙 ' + prog.message, prog.phase === 'transcribing' ? 2 : 1, prog.percent);
+            }
+          },
+          function (partialWords) {
+            var taLive = getQuestionTextarea();
+            if (!taLive || !partialWords) return;
+            taLive.value = existingBefore ? (existingBefore + ' ' + partialWords) : partialWords;
+            taLive.scrollTop = taLive.scrollHeight;
+            global.updatePoliteAssistantMetrics(true);
           }
-        });
+        );
         if (wOut && wOut.text) {
           var ta = getQuestionTextarea();
-          var existing = ta ? ta.value.trim() : '';
-          var combined = existing ? (existing + ' ' + wOut.text) : wOut.text;
+          var combined = existingBefore ? (existingBefore + ' ' + wOut.text) : wOut.text;
           if (ta) {
             ta.value = combined;
             if (typeof global.onQuestionInput === 'function') global.onQuestionInput(ta);
-            global.updatePoliteAssistantMetrics();
+            global.updatePoliteAssistantMetrics(false);
           }
-          showProgress('✓ آپ کی آواز کامیابی سے تحریر میں تبدیل ہو گئی! اصلاح کے لیے «عبارت مہذب و درست کریں» دبائیں۔', 3);
+          showProgress('✓ آپ کی آواز کامیابی سے تحریر میں تبدیل ہو گئی! اصلاح کے لیے «عبارت مہذب و درست کریں» دبائیں۔', 3, 100);
           setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 3500);
           return {
             success: true,
@@ -376,9 +411,8 @@
     }
 
     if (statusText) {
-      statusText.textContent = 'آڈیو محفوظ ہو گئی ہے — براہِ راست فوری تحریر کے لیے کروم/ایج میں صوتی بٹن دبا کر بولیں۔';
+      statusText.textContent = 'آڈیو محفوظ ہو گئی ہے — براہِ راست تحریر کے لیے کونے کا صوتی بٹن دبا کر بولیں۔';
     }
-    setTimeout(function () { if (statusBox) statusBox.style.display = 'none'; }, 4200);
     return null;
   };
 
@@ -390,15 +424,26 @@
       textarea: getQuestionTextarea(),
       onStart: function (info) {
         setVoiceActiveVisualState(true);
+        syncNeuralModeButtonState(info && info.mode, false);
         var statusNote = document.getElementById('agStudioStatusText');
         var timerEl = document.getElementById('agStudioTimer');
         if (timerEl) timerEl.textContent = '00:00';
         if (statusNote) {
-          statusNote.textContent = info.speechSupported
-            ? 'سن رہا ہے... اطمینان سے بولتے جائیں، نیچے سوال خودکار لکھا جا رہا ہے'
-            : 'آڈیو ریکارڈ ہو رہی ہے — مکمل ہونے پر خودکار اردو تحریر تیار ہوگی';
+          statusNote.textContent = (info && info.mode === 'neural_live')
+            ? '🎙 اے آئی صوتی موڈ فعال — بولتے جائیں، ساتھ ساتھ نیچے تحریر ہو رہا ہے'
+            : 'سن رہا ہے... اطمینان سے بولتے جائیں، نیچے سوال خودکار لکھا جا رہا ہے';
         }
         announceStatus('صوتی تحریر شروع ہو گئی ہے۔ اب اپنا سوال بولیں۔');
+      },
+      onModeChange: function (mode) {
+        syncNeuralModeButtonState(mode, false);
+      },
+      onNativeStallHint: function () {
+        syncNeuralModeButtonState('native', true);
+        var statusNote = document.getElementById('agStudioStatusText');
+        if (statusNote) {
+          statusNote.textContent = 'آواز موصول نہیں ہو رہی؟ دائیں جانب «⚡ اے آئی موڈ» دبائیں تاکہ لوکل اردو انجن فوراً لکھنا شروع کرے';
+        }
       },
       onTick: function (sec, formatted) {
         var timerEl = document.getElementById('agStudioTimer');
@@ -445,6 +490,7 @@
       },
       onError: function (msg) {
         setVoiceActiveVisualState(false);
+        syncNeuralModeButtonState('native', false);
         if (typeof global.showError === 'function') {
           global.showError(msg);
         } else {
@@ -453,6 +499,7 @@
       },
       onFinish: function (result) {
         setVoiceActiveVisualState(false);
+        syncNeuralModeButtonState('native', false);
         var ta = getQuestionTextarea();
 
         if (result && result.rawTranscript) {
@@ -472,7 +519,7 @@
           announceStatus('صوتی تحریر مکمل ہو گئی۔ اصلاح کے لیے عبارت مہذب و درست کریں پر کلک کریں۔');
         }
 
-        // Attach audio player only if an audio blob was captured
+        // Attach audio player if an audio blob was captured (e.g. .wav from Neural Live Mic!)
         if (result && result.blob && result.blob.size > 250) {
           var previewUrl = URL.createObjectURL(result.blob);
           var player = document.getElementById('audioPreviewPlayer');
@@ -499,7 +546,6 @@
             global.__syncStudioAudioToPageState(global.__DARUL_IFTA_RECORDED_AUDIO__);
           }
 
-          // If browser had no Web Speech API (0 live words), run Neural Whisper fallback automatically!
           if (result.needsNeuralTranscription) {
             global.transcribeAudioWithNeuralFallback({
               fileOrBlob: result.blob,
@@ -514,6 +560,13 @@
 
     return studioInstance;
   }
+
+  global.switchVoiceToNeuralMode = function () {
+    var st = ensureStudioInstance();
+    if (!st) return;
+    st.switchToNeuralLiveMode();
+    syncNeuralModeButtonState('neural_live', false);
+  };
 
   global.toggleAudioRecording = function (appendMode) {
     var st = ensureStudioInstance();

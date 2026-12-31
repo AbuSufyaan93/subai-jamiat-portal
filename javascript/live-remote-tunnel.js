@@ -513,11 +513,23 @@
       }
 
       var uploadedAudioEntry = (body._files || []).find(function (f) {
-        return f && f.file && (f.fieldname === 'audio' || (f.type && f.type.indexOf('audio/') === 0) || /\.(mp3|m4a|wav|aac|ogg|opus|webm)$/i.test(f.name || ''));
+        return f && f.file && (
+          f.fieldname === 'audio' ||
+          (f.type && (f.type.indexOf('audio/') === 0 || f.type === 'video/mp4' || f.type === 'video/webm')) ||
+          /\.(mp3|m4a|wav|aac|ogg|opus|webm|mp4)$/i.test(f.name || '')
+        );
       });
 
       if (uploadedAudioEntry && uploadedAudioEntry.file && window.DarulIftaBrowserWhisperASR) {
         var stText = document.getElementById('transcriptionStatusText');
+        var progBar = document.getElementById('transcriptionProgressBar');
+        var stepsEl = document.getElementById('transcriptionStepsHint');
+        var qBox = document.getElementById('questionBody');
+        var preUploadText = typeof window.__DARUL_IFTA_UPLOAD_BASE_TEXT__ === 'string'
+          ? window.__DARUL_IFTA_UPLOAD_BASE_TEXT__
+          : (qBox ? String(qBox.value || '').trim() : '');
+        var canLiveFillBox = !preUploadText || preUploadText.length < 5 || preUploadText.indexOf('[صوتی سوال') !== -1 || preUploadText.indexOf('صوتی شرعی سوال') !== -1;
+
         return window.DarulIftaBrowserWhisperASR.transcribeBlob(
           uploadedAudioEntry.file,
           body.language || 'ur-IN',
@@ -525,8 +537,28 @@
             if (stText && prog && prog.message) {
               stText.textContent = '🎙 ' + prog.message;
             }
+            if (progBar && prog && typeof prog.percent === 'number') {
+              progBar.value = Math.max(4, Math.min(99, prog.percent));
+            }
+            if (stepsEl && prog) {
+              var isTxPhase = prog.phase === 'transcribing' || (prog.percent && prog.percent >= 90);
+              stepsEl.innerHTML =
+                '<span class="tx-step-pill active">● آڈیو سننا</span>' +
+                '<span class="tx-step-pill ' + (isTxPhase ? 'active' : '') + '">● براہِ راست تحریر</span>' +
+                '<span class="tx-step-pill">● سوال کی تکمیل</span>';
+            }
+          },
+          function (partialWordsSoFar) {
+            if (!partialWordsSoFar || !qBox || !canLiveFillBox) return;
+            qBox.value = partialWordsSoFar;
+            qBox.removeAttribute('aria-invalid');
+            qBox.scrollTop = qBox.scrollHeight;
+            if (typeof window.updatePoliteAssistantMetrics === 'function') {
+              window.updatePoliteAssistantMetrics(true);
+            }
           }
         ).then(function (wOut) {
+          if (progBar) progBar.value = 100;
           if (!wOut || !wOut.text || !wOut.text.trim()) {
             return jsonResponse({
               success: false,
@@ -539,7 +571,7 @@
           return jsonResponse({
             success: false,
             error: 'WHISPER_ASR_FALLBACK_NOTE',
-            message: 'آڈیو فائل محفوظ کر لی گئی ہے (' + ((err && err.message) || 'ایڈمن کو اصل آڈیو موصول ہوگی') + ')۔ براہِ راست تحریر کے لیے صوتی بٹن دبا کر بولیں۔'
+            message: 'آڈیو تحریر میں رکاوٹ پیش آئی (' + ((err && err.message) || 'نیٹ ورک چیک کریں') + ')۔ براہِ کرم دوبارہ کوشش کریں یا صوتی بٹن دبا کر براہِ راست بولیں۔'
           }, 400);
         });
       }

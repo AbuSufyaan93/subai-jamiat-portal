@@ -616,7 +616,9 @@
       if ('caches' in window) {
         caches.keys().then(function (keys) {
           keys.forEach(function (k) {
-            if (k !== 'sjahm-static-v10') caches.delete(k);
+            if (k !== 'sjahm-static-v10' && k.indexOf('transformers') === -1 && k.indexOf('onnx') === -1) {
+              caches.delete(k);
+            }
           });
         }).catch(function () {});
       }
