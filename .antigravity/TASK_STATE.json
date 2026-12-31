@@ -5,18 +5,19 @@
   "official_youtube_channel_id": "UCa1cAEfNGnpPnaIqNa_-BJw",
   "official_youtube_handle": "@SubaiJamiatAhleHadeesMumbai",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v25-jamiat-tube-complete",
+  "version": "v27-fatawa-and-jamiat-tube-unified",
   "status": "COMPLETED",
-  "updated_at": "2026-12-31T09:18:00Z",
+  "updated_at": "2026-12-31T09:22:00Z",
   "backup_tag": "backup-pre-jamiat-tube-v25",
   "completed_milestones": [
-    "Step 1: Audited Jamiat Tube, Salafi Tube, and Faqih Tube and created restorable backup tag backup-pre-jamiat-tube-v25",
-    "Step 2: Hydrated 3,954 unique authentic @SubaiJamiatAhleHadeesMumbai videos/shorts/streams + 96 real playlists + 843 official time-synced Urdu/Arabic transcripts (10,468 segments), strictly excluding EXCLUDED_SPEAKERS_RE",
-    "Step 3: Upgraded Rust Axum + SQLite WAL + FTS5 backend v2.5 (scholar_onboarding.rs, study_social.rs, db.rs, main.rs) and compiled release binary cleanly (2/2 tests pass, 0 warnings)",
-    "Step 4: Built native Rust HTTPS live tunnel worker (tunnel.rs) + binary Base64 chunk support in live-remote-tunnel.js",
-    "Steps 5 & 6: Unified UI, 3-Tab Scholar Onboarding, Unique Scholar ID (SJ-ULAMA-2026-XXXX), FTS5 Cross-Catalog Spoken Search, 32-Bar HTML5 Waveform Audio Player, and Salafi/Faqih study & social tools across video-gallery and all 7 mirror routes",
-    "Step 7: Verified all 46 multi-role Playwright + Rust E2E and backend checks with 0 failures and 0 console/page errors",
-    "Step 8: Launched persistent Rust v2.5 production daemon with live HTTPS tunnel and deployed to GitHub Pages"
+    "Fatawa v25: Handwritten Paper OCR to Urdu, universal Any-Language -> Urdu Mufti routing with preserved original text, Stage-2 multimodal acoustic verification (220+ Salafi/Jamiat terms), and clean UI branding",
+    "Jamiat Tube v2.5 Step 1: Audited Jamiat Tube, Salafi Tube, and Faqih Tube and created restorable backup tag backup-pre-jamiat-tube-v25",
+    "Jamiat Tube v2.5 Step 2: Hydrated authentic @SubaiJamiatAhleHadeesMumbai videos/shorts/streams + 96 real playlists + 843 official time-synced Urdu/Arabic transcripts (10,468 segments), strictly excluding EXCLUDED_SPEAKERS_RE",
+    "Jamiat Tube v2.5 Step 3: Upgraded Rust Axum + SQLite WAL + FTS5 backend v2.5 (scholar_onboarding.rs, study_social.rs, db.rs, main.rs) and compiled release binary cleanly (2/2 tests pass, 0 warnings)",
+    "Jamiat Tube v2.5 Step 4: Built native Rust HTTPS live tunnel worker (tunnel.rs) + binary Base64 chunk support in live-remote-tunnel.js",
+    "Jamiat Tube v2.5 Steps 5 & 6: Unified UI, 3-Tab Scholar Onboarding, Unique Scholar ID (SJ-ULAMA-2026-XXXX), FTS5 Cross-Catalog Spoken Search, 32-Bar HTML5 Waveform Audio Player, and Salafi/Faqih study & social tools across video-gallery and all 7 mirror routes",
+    "Jamiat Tube v2.5 Step 7: Verified all 46 multi-role Playwright + Rust E2E and backend checks with 0 failures and 0 console/page errors",
+    "Jamiat Tube v2.5 Step 8: Launched persistent Rust v2.5 production daemon with live HTTPS tunnel, bumped Service Worker cache to v27, and deployed to GitHub Pages"
   ],
-  "next_action": "Monitor live production tunnel and serve Jamiat Tube v2.5"
+  "next_action": "None — Fatawa v25 and Jamiat Tube v2.5 deployed live to GitHub Pages with active Rust HTTPS tunnel."
 }

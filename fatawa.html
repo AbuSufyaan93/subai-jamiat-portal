@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
   <script>window.__SJAHM_REL_PREFIX__ = ".";</script>
-  <script src="./javascript/fatawa-voice-engine.js?v=v23"></script>
-  <script src="./javascript/live-remote-tunnel.js?v=v23"></script>
+  <script src="./javascript/fatawa-voice-engine.js?v=v25"></script>
+  <script src="./javascript/live-remote-tunnel.js?v=v25"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -58,7 +58,7 @@
 <!-- view tracker script -->
 <script defer src="./javascript/view-tracker.js?v=v18"></script>
 <!-- performance & instant prefetch enhancer -->
-<script defer src="./javascript/perf-enhancer.js?v=v23"></script>
+<script defer src="./javascript/perf-enhancer.js?v=v24"></script>
 <!-- autonomous YouTube videos & reels live sync -->
 <script defer src="./javascript/youtube-live-autosync.js?v=v18"></script>
 <!-- swiper js cdn link  -->
@@ -2550,7 +2550,7 @@
       color: #0f172a;
     }
   </style>
-  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v23">
+  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v25">
   <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
@@ -3771,7 +3771,7 @@ body *::-webkit-scrollbar-thumb:hover {
         var html = '';
         list.forEach(function(item) {
           var isAns = item.status === 'answered';
-          var ansUrl = item.answer_url || ('./fatawa/' + encodeURIComponent(item.slug || item.id) + '/');
+          var ansUrl = item.answer_url || ('../fatawa/' + encodeURIComponent(item.slug || item.id) + '/');
           html += '<div style="background:#f8fafc; border:1.5px solid ' + (isAns ? '#99f6e4' : '#fde68a') + '; border-radius:12px; padding:14px 16px; margin-bottom:10px;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
               '<span style="font-family:monospace; font-weight:800; color:#0f766e;">' + esc(item.fatwa_number || item.question_number || ('#' + item.id)) + '</span>' +
@@ -3940,16 +3940,18 @@ body *::-webkit-scrollbar-thumb:hover {
         <input type="hidden" id="authUserId" name="user_id" value="" />
         <input type="hidden" id="authUserPicture" name="user_picture" value="" />
 
-        <!-- ─── ① سوال کی تفصیل اور فوری صوتی اسٹوڈیو (یکجا و منظم کمپوزر) ─── -->
+        <!-- ─── ① سوال کی تفصیل اور فوری صوتی و تحریری اسٹوڈیو (یکجا و منظم کمپوزر) ─── -->
         <div class="q-full-width unified-question-wrapper">
           <div class="field-label-row">
             <label for="questionBody" class="q-label">سوال کی تفصیل (لازمی)</label>
-            <span class="input-methods-hint">بولیں تو خودکار لکھتا جائے گا، یا خود تحریر فرمائیں</span>
+            <span class="input-methods-hint">بولیں، ہاتھ سے لکھا ورق اپلوڈ کریں یا کسی بھی زبان میں لکھیں — سوال خودکار اردو میں تیار ہوگا</span>
           </div>
 
-          <!-- Hidden fields syncing Polite & Raw layers -->
+          <!-- Hidden fields syncing Polite, Raw & Original Language layers -->
           <input type="hidden" id="politeFormattedHidden" name="polite_formatted_question" value="" />
           <input type="hidden" id="rawTranscriptHidden" name="raw_transcript" value="" />
+          <input type="hidden" id="originalLanguageTextHidden" name="original_question_text" value="" />
+          <input type="hidden" id="sourceLanguageNameHidden" name="source_language_name" value="اردو" />
 
           <!-- Screen-reader live region outside toolbar (Modern Web Guidance) -->
           <p id="composerSrStatus" class="sr-status-live" role="status" aria-live="polite"></p>
@@ -3971,8 +3973,8 @@ body *::-webkit-scrollbar-thumb:hover {
                   <span class="ag-viz-bar"></span><span class="ag-viz-bar"></span>
                 </div>
                 <div class="ag-studio-controls">
-                  <button type="button" id="agSwitchNeuralBtn" class="ag-btn-neural-mode" aria-pressed="false" onclick="switchVoiceToNeuralMode()" title="اگر براؤزر کی اسپیچ سروس نہ لکھے تو لوکل اے آئی اردو صوتی انجن چلائیں">
-                    <i class="fa-solid fa-bolt" aria-hidden="true"></i> <span>اے آئی موڈ</span>
+                  <button type="button" id="agSwitchNeuralBtn" class="ag-btn-neural-mode" aria-pressed="false" onclick="switchVoiceToNeuralMode()" title="صوتی تحریر موڈ تبدیل کریں">
+                    <i class="fa-solid fa-bolt" aria-hidden="true"></i> <span>لائیو فعال</span>
                   </button>
                   <button type="button" id="agCtrlPauseBtn" class="ag-ctrl-circle" aria-pressed="false" onclick="pauseResumeRecording()" title="عارضی وقفہ / دوبارہ شروع کریں" aria-label="عارضی وقفہ یا دوبارہ شروع کریں">
                     <i class="fa-solid fa-pause" id="agCtrlPauseIcon" aria-hidden="true"></i>
@@ -3984,9 +3986,9 @@ body *::-webkit-scrollbar-thumb:hover {
               </div>
             </div>
 
-            <!-- Question Textarea + Antigravity Circular Waveform+Sparkle Toggle Button -->
+            <!-- Question Textarea + Circular Waveform Toggle Button -->
             <div class="question-input-shell">
-              <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا شرعی سوال تفصیل سے لکھیں، یا کونے کا صوتی بٹن دبا کر بولتے جائیں — آپ کی آواز فوراً تحریر بنتی جائے گی..." required minlength="10" oninput="onQuestionInput(this)"></textarea>
+              <textarea id="questionBody" name="question" class="q-textarea-primary unified-textarea" placeholder="اپنا شرعی سوال تفصیل سے لکھیں، ہاتھ سے لکھا ورق اپلوڈ کریں، یا کونے کا صوتی بٹن دبا کر بولتے جائیں — سوال خودکار اردو میں تیار ہوتا جائے گا..." required minlength="10" oninput="onQuestionInput(this)"></textarea>
               <button type="button" id="agVoiceFabBtn" class="ag-voice-fab" aria-pressed="false" onclick="toggleAudioRecording(false)" title="بول کر فوری سوال تحریر کریں (دوبارہ دبانے پر رکے گا)" aria-label="بول کر فوری سوال تحریر کریں">
                 <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
                   <rect x="6" y="12" width="2.6" height="8" rx="1.3" fill="currentColor"/>
@@ -3998,23 +4000,23 @@ body *::-webkit-scrollbar-thumb:hover {
             </div>
 
             <!-- ONE Unified Attached Footer Toolbar (Modern Web Guidance: role="toolbar" focusgroup="toolbar wrap") -->
-            <div id="composerUnifiedToolbar" class="composer-unified-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="سوال کی صوتی اور تحریری اصلاح کے اوزار" aria-controls="questionBody">
-              <div class="composer-toolbar-group" role="group" aria-label="تحریری اصلاح اور آڈیو اپلوڈ">
-                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()" title="لائیو صوتی یا تحریری سوال کی املا، فقہی اصطلاحات اور اسلوب درست کریں">
+            <div id="composerUnifiedToolbar" class="composer-unified-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="سوال کی صوتی، تحریری ورق اور لسانی اصلاح کے اوزار" aria-controls="questionBody">
+              <div class="composer-toolbar-group" role="group" aria-label="آڈیو اپلوڈ، تحریری ورق اپلوڈ اور اردو اصلاح">
+                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو یا ویڈیو صوتی فائل اپلوڈ کر کے اردو تحریر میں بدلیں">
+                  <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
+                  <span>آڈیو فائل اپلوڈ کریں</span>
+                </button>
+                <button type="button" id="btnUploadPaperFile" class="btn-polite-action btn-polite-paper" onclick="document.getElementById('paperFileInput').click()" title="ہاتھ سے لکھے ورق کی تصویر یا پی ڈی ایف اپلوڈ کر کے خودکار طور پر اردو میں منتقل کریں">
+                  <i class="fa-solid fa-file-signature" aria-hidden="true"></i>
+                  <span>تحریری ورق اپلوڈ کریں</span>
+                </button>
+                <button type="button" id="btnPolishQuestionNow" class="btn-polite-action btn-polite-primary" onclick="polishQuestionNow()" title="کسی بھی زبان کے سوال کو معیاری اردو میں منتقل کریں اور املا و فقہی اسلوب ۱۰۰ فیصد درست کریں">
                   <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                   <span>عبارت مہذب و درست کریں</span>
                 </button>
                 <button type="button" id="btnUndoPolish" class="btn-polite-action btn-polite-undo" onclick="undoQuestionPolish()" style="display: none;">
                   <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                   <span>اصل تحریر بحال کریں</span>
-                </button>
-                <button type="button" id="btnUploadAudioFile" class="btn-polite-action btn-polite-upload" onclick="document.getElementById('audioFileInput').click()" title="پہلے سے ریکارڈ شدہ آڈیو یا ویڈیو صوتی فائل اپلوڈ کر کے تحریر میں بدلیں">
-                  <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
-                  <span>آڈیو فائل اپلوڈ کریں</span>
-                </button>
-                <button type="button" id="btnThinkingModeToggle" class="btn-polite-action btn-thinking-toggle is-active" aria-pressed="true" onclick="toggleThinkingMode()" title="گوگل Gemini تھنکنگ موڈ: آڈیو اور سوال کی گہری فقہی، قرآنی اور املائی درستی">
-                  <i class="fa-solid fa-brain" aria-hidden="true"></i>
-                  <span>تھنکنگ موڈ: فعال</span>
                 </button>
               </div>
 
@@ -4039,15 +4041,66 @@ body *::-webkit-scrollbar-thumb:hover {
           </div>
 
           <input type="file" id="audioFileInput" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm,.mp4" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
+          <input type="file" id="paperFileInput" accept="image/*,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" style="display: none;" onchange="handlePaperQuestionUpload(event)" aria-label="ہاتھ سے لکھا ہوا سوال یا تحریری ورق اپلوڈ کریں" />
 
-          <!-- Gemini Thinking Mode Live Reasoning & Refinement Summary Strip -->
-          <div id="thinkingInsightBanner" class="thinking-insight-banner" style="display: none;" role="status" aria-live="polite"></div>
+          <!-- Handwritten Paper / Scanned Sheet Preview Strip -->
+          <div id="paperPreviewContainer" class="paper-preview-card" aria-live="polite">
+            <div class="paper-preview-info">
+              <button type="button" class="paper-thumb-btn" onclick="openPaperZoomModal()" aria-label="اپلوڈ کردہ تحریری ورق بڑا کر کے دیکھیں" title="ورق بڑا کر کے دیکھیں">
+                <img id="paperPreviewThumb" alt="اپلوڈ کردہ تحریری ورق کا عکس" />
+                <span id="paperPreviewPdfIcon" class="paper-pdf-badge" aria-hidden="true"><i class="fa-solid fa-file-pdf"></i></span>
+              </button>
+              <div class="paper-meta-col">
+                <div class="paper-filename"><span id="paperFileNameBase">handwritten-question</span><span id="paperFileNameExt">.jpg</span></div>
+                <span id="paperLangBadge" class="paper-lang-pill">اردو میں منتقل شدہ ✓</span>
+                <span id="paperFileMeta" class="paper-submeta">تحریری ورق منسلک ہے</span>
+              </div>
+            </div>
+            <div class="paper-actions-row">
+              <button type="button" class="btn-polite-action btn-polite-secondary" style="min-block-size: 32px; padding: 3px 10px; font-size: 12px;" onclick="openPaperZoomModal()">
+                <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> ورق دیکھیں
+              </button>
+              <button type="button" class="btn-polite-action btn-polite-upload" style="min-block-size: 32px; padding: 3px 10px; font-size: 12px;" onclick="retryPaperOcr()">
+                <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> دوبارہ پڑھیں
+              </button>
+              <button type="button" class="btn-delete-audio-clean" onclick="deleteUploadedPaper()" title="تحریری ورق حذف کریں">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف کریں
+              </button>
+            </div>
+          </div>
+
+          <!-- Preserved Original Language Card (Shown automatically when question is from non-Urdu language or handwritten paper) -->
+          <div id="originalLanguageCard" class="original-lang-card" aria-live="polite">
+            <div class="original-lang-head">
+              <span class="original-lang-title">
+                <i class="fa-solid fa-language" aria-hidden="true"></i> اصل زبان کا محفوظ متن (مفتی صاحب کو سوال اردو میں ارسال ہوگا):
+              </span>
+              <span id="originalLanguageBadge" class="original-lang-badge">اصل زبان محفوظ</span>
+            </div>
+            <div id="originalLanguageTextBody" class="original-lang-body" dir="auto"></div>
+          </div>
+
+          <!-- Native Modal Dialog for Inspecting Uploaded Handwritten Paper (Modern Web Guidance) -->
+          <dialog id="paperZoomDialog" class="paper-zoom-dialog" closedby="any" aria-labelledby="paperZoomTitle">
+            <div class="paper-zoom-head">
+              <h1 id="paperZoomTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: #065f46;">
+                <i class="fa-solid fa-file-signature" aria-hidden="true"></i> اپلوڈ کردہ تحریری ورق کا مشاہدہ
+              </h1>
+              <form method="dialog" style="margin: 0;">
+                <button value="close" autofocus class="btn-polite-action btn-polite-upload" style="min-block-size: 32px; padding: 3px 12px;" aria-label="ورق کا پیش نظارہ بند کریں">بند کریں &times;</button>
+              </form>
+            </div>
+            <div class="paper-zoom-img-wrap">
+              <img id="paperZoomImage" alt="اپلوڈ کردہ تحریری ورق" />
+            </div>
+            <div id="paperZoomCaption" style="font-size: 12.5px; color: #475569; text-align: center;"></div>
+          </dialog>
 
           <!-- Dignified Darul Ifta Polite Preview Card (Shown when user clicks "عبارت مہذب و درست کریں") -->
           <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
             <div class="polite-preview-head">
               <span class="polite-preview-badge">
-                <i class="fa-solid fa-sparkles" aria-hidden="true"></i> ایڈمن کو ارسال ہونے والی نہایت مہذب و حتمی عبارت (مفہوم میں کوئی تبدیلی نہیں):
+                <i class="fa-solid fa-sparkles" aria-hidden="true"></i> ایڈمن مفتی صاحب کو ارسال ہونے والی نہایت مہذب و حتمی اردو عبارت:
               </span>
               <button type="button" class="btn-polite-action btn-polite-secondary" style="min-block-size: 32px; padding: 3px 10px; font-size: 12px;" onclick="applyPolitePreviewToBox()">
                 <i class="fa-solid fa-check-double" aria-hidden="true"></i> سوال باکس میں منتقل کریں
@@ -4057,11 +4110,11 @@ body *::-webkit-scrollbar-thumb:hover {
             <div id="politeCorrectionsChips" class="polite-corrections-chips" style="display: none;"></div>
           </div>
 
-          <!-- Audio-to-Text Progress Feedback (for uploaded audio files / neural Whisper Web Worker) -->
+          <!-- Audio/Paper-to-Text Progress Feedback -->
           <div id="transcriptionStatusBox" class="transcription-feedback-box" style="display: none; flex-direction: column; align-items: stretch;">
             <div class="status-spinner-row" id="transcriptionStatusInner" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span class="status-pulse-icon" aria-hidden="true">🎙</span>
-              <span id="transcriptionStatusText" role="status" aria-live="polite">آڈیو موصول ہوگئی۔ آپ کے سوال کو تحریری شکل دی جارہی ہے...</span>
+              <span id="transcriptionStatusText" role="status" aria-live="polite">آپ کے سوال کو اردو تحریر میں مرتب کیا جا رہا ہے...</span>
               <button type="button" id="btnRetryTranscription" class="tx-retry-btn" style="display: none;" onclick="retryLastAudioTranscription()">↻ دوبارہ کوشش کریں</button>
             </div>
             <progress id="transcriptionProgressBar" class="tx-native-progress" max="100" aria-labelledby="transcriptionStatusText"></progress>
@@ -4743,14 +4796,24 @@ body *::-webkit-scrollbar-thumb:hover {
           </div>
 
           <div class="review-section" id="reviewPoliteSection">
-            <div class="review-label" style="color: #0f766e;"><i class="fa-solid fa-sparkles"></i> دار الافتاء (ایڈمن) کو ارسال ہونے والا نہایت مہذب و حتمی سوال:</div>
+            <div class="review-label" style="color: #0f766e;"><i class="fa-solid fa-sparkles"></i> دار الافتاء (ایڈمن مفتی صاحب) کو ارسال ہونے والا مہذب و حتمی اردو سوال:</div>
             <div class="review-polite-box" id="reviewValPoliteQuestion"></div>
             <div id="reviewCorrectionsRow" class="polite-corrections-chips" style="display: none;"></div>
           </div>
 
           <div class="review-section">
-            <div class="review-label">سائل کی اصل / ترمیم شدہ عبارت:</div>
+            <div class="review-label">سائل کا اردو سوال:</div>
             <div class="review-val" id="reviewValQuestion" style="white-space: pre-line;"></div>
+          </div>
+
+          <div class="review-section" id="reviewOriginalLangSection" style="display: none; background: #f0f9ff; border-color: #bae6fd;">
+            <div class="review-label" id="reviewOriginalLangLabel" style="color: #0369a1;"><i class="fa-solid fa-language"></i> اصل زبان کا محفوظ متن:</div>
+            <div class="review-val" id="reviewValOriginalLang" dir="auto" style="white-space: pre-line;"></div>
+          </div>
+
+          <div class="review-section" id="reviewPaperSection" style="display: none; background: #fffbeb; border-color: #fcd34d;">
+            <div class="review-label" style="color: #92400e;"><i class="fa-solid fa-file-signature"></i> منسلک تحریری ورق:</div>
+            <div class="review-val" id="reviewValPaper" style="font-size: 13.5px;"></div>
           </div>
 
           <div class="review-section">
@@ -7012,6 +7075,8 @@ body *::-webkit-scrollbar-thumb:hover {
       state.uploadedAudioFile = null;
       state.audioTranscriptData = null;
       state.pendingTranscribedText = null;
+      window.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ = null;
+      window.__DARUL_IFTA_RECORDED_AUDIO__ = null;
 
       const player = document.getElementById('audioPreviewPlayer');
       if (player) {
@@ -7054,7 +7119,7 @@ body *::-webkit-scrollbar-thumb:hover {
       renderAttachmentChips();
     }
 
-      // Expose clean sync hook for Antigravity Live Voice Studio UI controller
+      // Expose clean sync hooks for Live Voice & Handwritten Paper Studio UI controller
       window.__syncStudioAudioToPageState = function(studioAudio) {
         if (!studioAudio) return;
         state.recordedAudioBlob = studioAudio.blob || null;
@@ -7076,6 +7141,21 @@ body *::-webkit-scrollbar-thumb:hover {
         }
       };
 
+      window.__syncStudioPaperToPageState = function(paperData) {
+        state.uploadedPaperData = paperData || null;
+      };
+
+      window.__syncOriginalLangToPageState = function(langMeta) {
+        state.originalLanguageMeta = langMeta || null;
+      };
+
+      window.extractAttachmentAsPaper = function(idx) {
+        const file = state.selectedAttachments[idx];
+        if (file && typeof window.processPaperQuestionFile === 'function') {
+          window.processPaperQuestionFile(file);
+        }
+      };
+
     function renderAttachmentChips() {
       const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
       elements.attachmentFilesList.innerHTML = '';
@@ -7083,9 +7163,11 @@ body *::-webkit-scrollbar-thumb:hover {
         const chip = document.createElement('div');
         chip.className = 'file-chip';
         const sizeKb = Math.round(f.size / 1024);
+        const canOcr = /^(image\/|application\/pdf)/i.test(f.type || '') || /\.(jpg|jpeg|png|webp|pdf)$/i.test(f.name || '');
         chip.innerHTML = `
           <i class="fa-solid fa-file" style="color: var(--q-primary);"></i>
           <span>${esc(f.name)} (${sizeKb} KB)</span>
+          ${canOcr ? `<button type="button" onclick="extractAttachmentAsPaper(${idx})" style="border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">✨ ورق سے اردو پڑھیں</button>` : ''}
           <span class="remove-file" onclick="removeAttachment(${idx})">×</span>
         `;
         elements.attachmentFilesList.appendChild(chip);
@@ -7093,14 +7175,14 @@ body *::-webkit-scrollbar-thumb:hover {
     }
 
     // ─── Preview Modal ("سوال کا جائزہ") Before Submit ───
-    function openReviewModal() {
+    async function openReviewModal() {
       elements.formErrorMessage.style.display = 'none';
       const esc = window.DarulIftaEscapeHtml || (s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]));
 
       // Validation
       if (!elements.questionBody || elements.questionBody.value.trim().length < 10) {
         if (elements.questionBody) elements.questionBody.setAttribute('aria-invalid', 'true');
-        showError('براہ کرم اپنا سوال مکمل تفصیل کے ساتھ کم از کم 10 حروف میں درج کریں۔');
+        showError('براہ کرم اپنا سوال مکمل تفصیل کے ساتھ کم از کم 10 حروف میں درج کریں، یا تحریری ورق / صوتی سوال اپلوڈ کریں۔');
         elements.questionBody.focus();
         return;
       }
@@ -7126,17 +7208,35 @@ body *::-webkit-scrollbar-thumb:hover {
         return;
       }
 
+      // Automatic Universal Any-Language -> Responsible Urdu Conversion so Admin Mufti ALWAYS receives clean Urdu!
+      const btnSubmitPre = document.getElementById('btnReviewAndSubmit');
+      const preBodyCheck = elements.questionBody ? elements.questionBody.value.trim() : '';
+      const needsAutoUrdu = window.DarulIftaProofreader && window.DarulIftaProofreader.isNonUrduText(preBodyCheck);
+      if (needsAutoUrdu && typeof window.ensureQuestionIsUrduForMufti === 'function') {
+        if (btnSubmitPre) btnSubmitPre.disabled = true;
+        const origBtnLabel = elements.btnSubmitText ? elements.btnSubmitText.innerHTML : '';
+        if (elements.btnSubmitText) {
+          elements.btnSubmitText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> سوال اردو میں منتقل کیا جا رہا ہے...';
+        }
+        try {
+          await window.ensureQuestionIsUrduForMufti();
+        } finally {
+          if (btnSubmitPre) btnSubmitPre.disabled = false;
+          if (elements.btnSubmitText && origBtnLabel) elements.btnSubmitText.innerHTML = origBtnLabel;
+        }
+      }
+
       const bodyTextRaw = elements.questionBody ? elements.questionBody.value.trim() : '';
 
-      // Compute fresh Dignified Darul Ifta Polite Formatted Question from user's exact final text
+      // Compute fresh Dignified Darul Ifta Polite Formatted Question from user's exact final Urdu text
       let politeObj = null;
       if (window.DarulIftaProofreader) {
         politeObj = window.DarulIftaProofreader.refine(bodyTextRaw);
       }
       window.__DARUL_IFTA_POLITE_RESULT__ = politeObj || window.__DARUL_IFTA_POLITE_RESULT__;
 
-      // If title is empty, generate concise scholarly title from question text
-      if (!elements.questionTitle.value.trim()) {
+      // If title is empty or non-Urdu, generate concise scholarly Urdu title from Urdu question text
+      if (!elements.questionTitle.value.trim() || (window.DarulIftaProofreader && window.DarulIftaProofreader.isNonUrduText(elements.questionTitle.value.trim()))) {
         var synthTitle = window.DarulIftaTitleEngine
           ? window.DarulIftaTitleEngine.synthesize(bodyTextRaw)
           : clientSynthesizeTitle(bodyTextRaw);
@@ -7171,6 +7271,39 @@ body *::-webkit-scrollbar-thumb:hover {
         } else {
           corrRow.style.display = 'none';
           corrRow.innerHTML = '';
+        }
+      }
+
+      // Original Language Preservation Section in Review Modal
+      const origSec = document.getElementById('reviewOriginalLangSection');
+      const origLbl = document.getElementById('reviewOriginalLangLabel');
+      const origVal = document.getElementById('reviewValOriginalLang');
+      const preservedOrig = String(window.__DARUL_IFTA_ORIGINAL_TEXT__ || '').trim();
+      const preservedLang = String(window.__DARUL_IFTA_SOURCE_LANG__ || 'اردو').trim();
+      const showOrigInReview = Boolean(preservedOrig) && (Boolean(window.__DARUL_IFTA_IS_NON_URDU__) || Boolean(window.__DARUL_IFTA_PAPER_DATA__) || preservedOrig !== bodyTextRaw);
+      if (origSec && origVal) {
+        if (showOrigInReview) {
+          if (origLbl) {
+            origLbl.innerHTML = `<i class="fa-solid fa-language"></i> اصل زبان کا محفوظ متن (${esc(preservedLang)}):`;
+          }
+          origVal.innerText = preservedOrig;
+          origSec.style.display = 'block';
+        } else {
+          origSec.style.display = 'none';
+        }
+      }
+
+      // Handwritten Paper Attachment Section in Review Modal
+      const paperSec = document.getElementById('reviewPaperSection');
+      const paperVal = document.getElementById('reviewValPaper');
+      const activePaper = state.uploadedPaperData || window.__DARUL_IFTA_PAPER_DATA__;
+      if (paperSec && paperVal) {
+        if (activePaper && activePaper.file) {
+          const pKb = Math.max(1, Math.round(activePaper.file.size / 1024));
+          paperVal.innerHTML = `<span class="file-chip"><i class="fa-solid fa-file-signature" style="color:#d97706;"></i> ${esc(activePaper.fileName || 'تحریری ورق')} (${pKb} KB • اصل زبان: ${esc(activePaper.detectedLanguage || preservedLang)})</span>`;
+          paperSec.style.display = 'block';
+        } else {
+          paperSec.style.display = 'none';
         }
       }
 
@@ -7257,6 +7390,7 @@ body *::-webkit-scrollbar-thumb:hover {
       elements.btnSubmitText.style.display = 'none';
       elements.btnSubmitSpinner.style.display = 'inline-flex';
 
+      const finalUrduQuestion = elements.questionBody.value.trim();
       const formData = new FormData();
       formData.append('name', elements.userName.value.trim());
       formData.append('city', elements.userCity.value.trim());
@@ -7266,16 +7400,24 @@ body *::-webkit-scrollbar-thumb:hover {
       formData.append('title', elements.questionTitle.value.trim());
       formData.append('generated_title', state.generatedTitle || elements.questionTitle.value.trim());
       formData.append('final_title', elements.questionTitle.value.trim());
-      formData.append('question', elements.questionBody.value.trim());
+      formData.append('question', finalUrduQuestion);
+      formData.append('urdu_translation', finalUrduQuestion);
       formData.append('category_id', elements.selectedCategoryId.value || state.autoRecommendedCatId || 91);
       formData.append('category_source', elements.categorySource.value || 'auto');
       formData.append('category_confidence', elements.categoryConfidence.value || '99');
 
-      // Always attach Dignified Darul Ifta Polite Formatted Question + Corrections alongside original text
-      const latestPolite = window.__DARUL_IFTA_POLITE_RESULT__ || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(elements.questionBody.value.trim()) : null);
+      // Always attach Dignified Darul Ifta Polite Formatted Urdu Question + Corrections alongside preserved original language
+      const latestPolite = window.__DARUL_IFTA_POLITE_RESULT__ || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(finalUrduQuestion) : null);
       if (latestPolite && latestPolite.polite_formatted_question) {
         formData.append('polite_formatted_question', latestPolite.polite_formatted_question);
       }
+
+      const origTextToPersist = String(window.__DARUL_IFTA_ORIGINAL_TEXT__ || window.__DARUL_IFTA_RAW_BEFORE_POLISH__ || finalUrduQuestion).trim();
+      const origLangToPersist = String(window.__DARUL_IFTA_SOURCE_LANG__ || 'اردو').trim();
+      const isNonUrduFlag = Boolean(window.__DARUL_IFTA_IS_NON_URDU__) || (origLangToPersist !== 'اردو');
+      formData.append('original_question_text', origTextToPersist);
+      formData.append('source_language_name', origLangToPersist);
+      formData.append('is_non_urdu', String(isNonUrduFlag));
 
       // Link User Profile
       if (state.currentUser) {
@@ -7284,6 +7426,12 @@ body *::-webkit-scrollbar-thumb:hover {
       } else if (elements.authUserId && elements.authUserId.value) {
         formData.append('user_id', elements.authUserId.value);
         formData.append('user_picture', elements.authUserPicture ? elements.authUserPicture.value : '');
+      }
+
+      // Handwritten Paper File (so Admin Mufti Sahib can also inspect the original handwritten sheet!)
+      const activePaperSub = state.uploadedPaperData || window.__DARUL_IFTA_PAPER_DATA__;
+      if (activePaperSub && activePaperSub.file) {
+        formData.append('paper_question_file', activePaperSub.file, activePaperSub.fileName || 'handwritten-question.jpg');
       }
 
       // File Attachments
@@ -7318,20 +7466,17 @@ body *::-webkit-scrollbar-thumb:hover {
         }
       }
 
-      // Semantic Correction & Dual/Quad Transcripts (Preserves true raw input + polite formatted version + corrections)
+      // Semantic Correction & Dual/Quad Transcripts
       const rawTx = (state.audioTranscriptData && (state.audioTranscriptData.raw_transcript || state.audioTranscriptData.original_transcript))
         || state.recordedLiveTranscript
-        || window.__DARUL_IFTA_RAW_BEFORE_POLISH__
+        || origTextToPersist
         || '';
-      const refinedTx = (state.audioTranscriptData && state.audioTranscriptData.refined_question) || (latestPolite && latestPolite.refined_question) || '';
+      const refinedTx = (state.audioTranscriptData && state.audioTranscriptData.refined_question) || (latestPolite && latestPolite.refined_question) || finalUrduQuestion;
       const corrList = (state.audioTranscriptData && state.audioTranscriptData.corrections && state.audioTranscriptData.corrections.length > 0)
         ? state.audioTranscriptData.corrections
         : ((Array.isArray(window.__DARUL_IFTA_CORRECTIONS_LOG__) && window.__DARUL_IFTA_CORRECTIONS_LOG__.length > 0)
             ? window.__DARUL_IFTA_CORRECTIONS_LOG__
             : ((latestPolite && latestPolite.corrections) || []));
-      if (window.__DARUL_IFTA_RAW_BEFORE_POLISH__) {
-        formData.append('original_question_text', window.__DARUL_IFTA_RAW_BEFORE_POLISH__);
-      }
       if (rawTx) formData.append('raw_transcript', rawTx);
       if (refinedTx) formData.append('refined_question', refinedTx);
       if (corrList.length > 0) formData.append('correction_log', JSON.stringify(corrList));
@@ -7473,8 +7618,14 @@ body *::-webkit-scrollbar-thumb:hover {
       state.recordedAudioBlob = null;
       state.uploadedAudioFile = null;
       state.audioTranscriptData = null;
+      state.uploadedPaperData = null;
+      state.originalLanguageMeta = null;
+      window.__DARUL_IFTA_RAW_BEFORE_POLISH__ = '';
+      window.__DARUL_IFTA_CORRECTIONS_LOG__ = [];
       renderAttachmentChips();
       deleteRecordedAudio();
+      if (typeof window.deleteUploadedPaper === 'function') window.deleteUploadedPaper();
+      if (typeof window.clearOriginalLanguageCard === 'function') window.clearOriginalLanguageCard();
       if (typeof window.updatePoliteAssistantMetrics === 'function') window.updatePoliteAssistantMetrics();
       elements.form.style.display = 'block';
       elements.successCard.style.display = 'none';
@@ -7660,6 +7811,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
-  <script src="./javascript/fatawa-studio-ui.js?v=v23"></script>
+  <script src="./javascript/fatawa-studio-ui.js?v=v25"></script>
 </body>
 </html>

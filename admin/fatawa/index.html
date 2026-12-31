@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
   <script>window.__SJAHM_REL_PREFIX__ = "../..";</script>
-  <script src="../../javascript/fatawa-voice-engine.js?v=v23"></script>
-  <script src="../../javascript/live-remote-tunnel.js?v=v23"></script>
+  <script src="../../javascript/fatawa-voice-engine.js?v=v25"></script>
+  <script src="../../javascript/live-remote-tunnel.js?v=v25"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -715,11 +715,33 @@
           <div id="dossierSegmentsBox" style="margin-top:10px; display:none; max-height:130px; overflow-y:auto; background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.25); border-radius:10px; padding:8px 10px;"></div>
         </div>
 
-        <!-- Dual Question Transparency Layers: Dignified Polite vs True Verbatim -->
+        <!-- Handwritten Paper Sheet Viewer Card (visible when questioner uploaded a handwritten paper/PDF) -->
+        <div id="dossierPaperBox" class="di-layer-box" style="display: none; background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border-color: #fcd34d;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <b style="font-size:14.5px; color:#92400e;"><i class="fa-solid fa-file-signature"></i> سائل کا اپلوڈ کردہ تحریری ورق</b>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="dossierPaperLangBadge" class="di-badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;"></span>
+              <a id="dossierPaperOpenTab" href="#" target="_blank" rel="noopener" class="di-btn di-btn-outline" style="min-height:30px; padding:3px 10px; font-size:12px;">
+                <i class="fa-solid fa-up-right-from-square"></i> بڑا کر کے دیکھیں
+              </a>
+              <a id="dossierPaperDownload" href="#" download="handwritten-question.jpg" class="di-btn di-btn-primary" style="min-height:30px; padding:3px 10px; font-size:12px;">
+                <i class="fa-solid fa-download"></i> ورق ڈاؤن لوڈ
+              </a>
+            </div>
+          </div>
+          <div id="dossierPaperPreviewWrap" style="max-height:280px; overflow:auto; border-radius:10px; border:1px solid #fde68a; background:#ffffff; text-align:center; padding:8px;">
+            <img id="dossierPaperImg" alt="سائل کا تحریری ورق" style="max-width:100%; max-height:260px; height:auto; border-radius:6px; cursor:zoom-in;" onclick="var u=document.getElementById('dossierPaperOpenTab').href; if(u && u!=='#') window.open(u,'_blank','noopener');" />
+            <div id="dossierPaperPdfNote" style="display:none; padding:16px; color:#92400e; font-weight:700;">
+              <i class="fa-solid fa-file-pdf" style="color:#dc2626; font-size:22px;"></i> پی ڈی ایف تحریری ورق منسلک ہے — اوپر «بڑا کر کے دیکھیں» پر کلک فرمائیں۔
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Question Transparency Layers: Dignified Urdu for Mufti vs Preserved Original Language -->
         <div id="dossierLayersGrid" class="di-layer-grid">
           <div class="di-layer-box polite">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <b style="color:#065f46; font-size:14px;"><i class="fa-solid fa-sparkles"></i> نہایت مہذب و حتمی سوال (Dignified Darul Ifta Text)</b>
+              <b style="color:#065f46; font-size:14px;"><i class="fa-solid fa-sparkles"></i> مفتی صاحب کے لیے مہذب و حتمی اردو سوال</b>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="di-btn di-btn-primary" style="min-height:30px; padding:3px 10px; font-size:12px;" onclick="copyPoliteToEditor()">
                   <i class="fa-solid fa-check-double"></i> سوال باکس میں منتقل کریں
@@ -734,11 +756,11 @@
           </div>
 
           <div class="di-layer-box">
-            <b style="color:#334155; font-size:14px; display:block; margin-bottom:8px;"><i class="fa-solid fa-file-lines"></i> سائل کا اصل / ترمیم شدہ متن (Original Verbatim)</b>
-            <div id="dossierOriginalText" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.95; white-space:pre-line; color:#334155;"></div>
+            <b id="dossierOriginalHeading" style="color:#334155; font-size:14px; display:block; margin-bottom:8px;"><i class="fa-solid fa-language"></i> سائل کی اصل زبان کا محفوظ متن (Original Verbatim)</b>
+            <div id="dossierOriginalText" dir="auto" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.95; white-space:pre-line; color:#334155;"></div>
             <div id="dossierRawTranscriptBlock" style="display:none; margin-top:8px; font-size:12.5px; color:#64748b; background:#fff; border:1px dashed #cbd5e1; border-radius:8px; padding:8px 10px;">
               <b>خام صوتی نقل (Raw Speech):</b>
-              <div id="dossierRawTranscriptText" style="margin-top:4px; white-space:pre-line;"></div>
+              <div id="dossierRawTranscriptText" dir="auto" style="margin-top:4px; white-space:pre-line;"></div>
             </div>
           </div>
         </div>
@@ -1031,8 +1053,12 @@
         container.innerHTML = list.map(function (item) {
           var isAns = item.status === 'answered';
           var hasAudio = Boolean(item.audio && (item.audio.url || item.audio.idb_key));
+          var hasPaper = Boolean(item.has_paper_sheet || (item.paper_attachment && (item.paper_attachment.idb_key || item.paper_attachment.url || item.paper_attachment.filename)));
+          var srcLang = item.source_language_name || item.detected_language || 'اردو';
+          var isTranslatedToUrdu = Boolean(item.is_non_urdu) || (srcLang && srcLang !== 'اردو');
           var catName = (item.category && (item.category.nameUrdu || item.category.name)) || 'متفرقات';
-          var politeText = item.polite_formatted_question || item.refined_question || item.question || '';
+          var urduPrimaryQuestion = item.urdu_translation || item.refined_question || item.final_question || item.question || '';
+          var politeText = item.polite_formatted_question || urduPrimaryQuestion;
           var waClean = String(item.whatsapp || item.phone_no || '').replace(/\D/g, '');
           var corrCount = Array.isArray(item.corrections) ? item.corrections.length : 0;
 
@@ -1045,6 +1071,8 @@
                   '<i class="fa-solid ' + (isAns ? 'fa-circle-check' : 'fa-clock') + '"></i> ' + esc(item.status_label || (isAns ? 'منظور و شائع' : 'زیرِ جائزہ')) +
                 '</span>' +
                 '<span class="di-badge di-badge-cat">' + esc(catName) + '</span>' +
+                (hasPaper ? '<span class="di-badge" style="background:#fffbeb; color:#92400e; border:1px solid #fcd34d;"><i class="fa-solid fa-file-signature"></i> تحریری ورق</span>' : '') +
+                (isTranslatedToUrdu ? '<span class="di-badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;"><i class="fa-solid fa-language"></i> اصل زبان: ' + esc(srcLang) + ' ← اردو</span>' : '') +
                 (hasAudio ? '<span class="di-badge di-badge-audio"><i class="fa-solid fa-microphone"></i> اصل آڈیو ' + esc(item.audio.duration || '') + '</span>' : '') +
                 (corrCount > 0 ? '<span class="di-badge" style="background:#e0f2fe; color:#0369a1;">✨ ' + corrCount + ' لسانی اصلاحات</span>' : '') +
               '</div>' +
@@ -1055,7 +1083,7 @@
               '</div>' +
             '</div>' +
             '<h3 class="di-q-title">' + esc(item.final_title || item.title || 'شرعی استفسار') + '</h3>' +
-            '<div class="di-polite-snippet"><b style="color:#0f766e; font-size:12px; display:block; margin-bottom:2px;">✨ نہایت مہذب و حتمی سوال:</b>' + esc(politeText.slice(0, 320)) + (politeText.length > 320 ? '...' : '') + '</div>' +
+            '<div class="di-polite-snippet"><b style="color:#0f766e; font-size:12px; display:block; margin-bottom:2px;">✨ مفتی صاحب کے لیے مہذب و حتمی اردو سوال:</b>' + esc(politeText.slice(0, 320)) + (politeText.length > 320 ? '...' : '') + '</div>' +
             '<div class="di-q-meta">' +
               '<div style="display:flex; gap:14px; flex-wrap:wrap;">' +
                 '<span><i class="fa-solid fa-user"></i> <b>' + esc(item.asked_by_name || 'سائل') + '</b>' + (item.city ? ' (' + esc(item.city) + ')' : '') + '</span>' +
@@ -1075,6 +1103,8 @@
         document.getElementById('dossierModalTitle').innerHTML = '<i class="fa-solid fa-plus"></i> نیا فتویٰ براہِ راست درج کریں';
         document.getElementById('dossierModalSub').textContent = 'دار الافتاء ریکارڈ میں نیا سوال و فتویٰ شامل کریں';
         document.getElementById('dossierAudioBox').style.display = 'none';
+        var pBox = document.getElementById('dossierPaperBox');
+        if (pBox) pBox.style.display = 'none';
         document.getElementById('dossierLayersGrid').style.display = 'none';
         document.getElementById('btnDeleteDossier').style.display = 'none';
         document.getElementById('compId').value = '';
@@ -1108,6 +1138,10 @@
         if (adminState.audioObjectUrl) {
           URL.revokeObjectURL(adminState.audioObjectUrl);
           adminState.audioObjectUrl = null;
+        }
+        if (adminState.paperObjectUrl) {
+          URL.revokeObjectURL(adminState.paperObjectUrl);
+          adminState.paperObjectUrl = null;
         }
 
         if (rec.audio && (rec.audio.idb_key || rec.audio.url)) {
@@ -1150,13 +1184,74 @@
           audioPlayer.removeAttribute('src');
         }
 
-        // Dual text layers (Polite vs Original Verbatim + Raw Speech + Corrections)
-        var politeText = rec.polite_formatted_question || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(rec.question || '').polite_formatted_question : rec.question) || '';
+        // Handwritten paper sheet loading (IndexedDB Blob or server URL)
+        var paperBox = document.getElementById('dossierPaperBox');
+        var paperImg = document.getElementById('dossierPaperImg');
+        var paperPdfNote = document.getElementById('dossierPaperPdfNote');
+        var paperOpenTab = document.getElementById('dossierPaperOpenTab');
+        var paperDl = document.getElementById('dossierPaperDownload');
+        var paperLangBadge = document.getElementById('dossierPaperLangBadge');
+        if (paperBox) {
+          var pAtt = rec.paper_attachment || null;
+          if (pAtt && (pAtt.idb_key || pAtt.url)) {
+            var pUrl = '';
+            if (pAtt.idb_key && window.DarulIftaLocalDB && window.DarulIftaLocalDB.getPaperBlob) {
+              var pBlob = await window.DarulIftaLocalDB.getPaperBlob(pAtt.idb_key);
+              if (pBlob) {
+                pUrl = URL.createObjectURL(pBlob);
+                adminState.paperObjectUrl = pUrl;
+              }
+            }
+            if (!pUrl && pAtt.url && !pAtt.url.startsWith('idb://')) {
+              pUrl = pAtt.url;
+            }
+            if (pUrl) {
+              var isPdfDoc = String(pAtt.mimetype || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(pAtt.filename || '');
+              paperBox.style.display = 'block';
+              if (paperLangBadge) {
+                var pLang = rec.source_language_name || pAtt.detected_language || 'اردو';
+                paperLangBadge.textContent = (pLang !== 'اردو') ? ('اصل زبان: ' + pLang + ' ← اردو میں منتقل شدہ') : 'اصل زبان: اردو';
+              }
+              if (paperOpenTab) paperOpenTab.href = pUrl;
+              if (paperDl) {
+                paperDl.href = pUrl;
+                paperDl.download = pAtt.filename || (isPdfDoc ? 'handwritten-question.pdf' : 'handwritten-question.jpg');
+              }
+              if (isPdfDoc) {
+                if (paperImg) paperImg.style.display = 'none';
+                if (paperPdfNote) paperPdfNote.style.display = 'block';
+              } else {
+                if (paperPdfNote) paperPdfNote.style.display = 'none';
+                if (paperImg) {
+                  paperImg.src = pUrl;
+                  paperImg.style.display = 'inline-block';
+                }
+              }
+            } else {
+              paperBox.style.display = 'none';
+            }
+          } else {
+            paperBox.style.display = 'none';
+          }
+        }
+
+        // Dual text layers: Mufti ALWAYS gets clean Urdu primary text; Original Verbatim preserves original language!
+        var primaryUrduText = rec.urdu_translation || rec.refined_question || rec.final_question || rec.question || '';
+        var politeText = rec.polite_formatted_question || (window.DarulIftaProofreader ? window.DarulIftaProofreader.refine(primaryUrduText).polite_formatted_question : primaryUrduText) || '';
         document.getElementById('dossierPoliteText').textContent = politeText;
-        document.getElementById('dossierOriginalText').textContent = rec.original_question_text || rec.question || '';
+
+        var srcLangRec = rec.source_language_name || rec.detected_language || 'اردو';
+        var isNonUrRec = Boolean(rec.is_non_urdu) || (srcLangRec && srcLangRec !== 'اردو');
+        var origHeading = document.getElementById('dossierOriginalHeading');
+        if (origHeading) {
+          origHeading.innerHTML = isNonUrRec
+            ? ('<i class="fa-solid fa-language" style="color:#0284c7;"></i> سائل کی اصل زبان کا محفوظ متن (' + esc(srcLangRec) + '):')
+            : '<i class="fa-solid fa-file-lines"></i> سائل کا اصل / ترمیم شدہ متن (Original Verbatim):';
+        }
+        document.getElementById('dossierOriginalText').textContent = rec.original_question_text || primaryUrduText;
 
         var rawBlock = document.getElementById('dossierRawTranscriptBlock');
-        if (rec.raw_transcript && rec.raw_transcript !== rec.original_question_text) {
+        if (rec.raw_transcript && rec.raw_transcript !== rec.original_question_text && rec.raw_transcript !== primaryUrduText) {
           rawBlock.style.display = 'block';
           document.getElementById('dossierRawTranscriptText').textContent = rec.raw_transcript;
         } else {
@@ -1173,14 +1268,14 @@
           corrWrap.style.display = 'none';
         }
 
-        // Fill composer fields
+        // Fill composer fields — strictly Urdu for Mufti Sahib!
         document.getElementById('compId').value = rec.id;
         document.getElementById('compStatus').value = rec.status || 'submitted';
         document.getElementById('compCategory').value = String(rec.category_id || 91);
         document.getElementById('compAskName').value = rec.asked_by_name || 'سائل';
         document.getElementById('compCity').value = rec.city || '';
         document.getElementById('compTitle').value = rec.final_title || rec.title || '';
-        document.getElementById('compQuestion').value = rec.final_question || rec.question || '';
+        document.getElementById('compQuestion').value = primaryUrduText;
         document.getElementById('compAnswer').value = (rec.answer || '').replace(/<[^>]+>/g, '');
         document.getElementById('compMufti').value = rec.mufti_name || 'جمعیت فتویٰ کمیٹی';
         document.getElementById('compRef').value = rec.reference_link || '';

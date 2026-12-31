@@ -52,6 +52,10 @@
   // 1. URDU SEMANTIC PROOFREADER & POLITE DARUL IFTA FORMATTER
   // ═══════════════════════════════════════════════════════════════════════════
   var CONTEXTUAL_ASR_RULES = [
+    { pattern: /مرقدِ?\s+(?=امام\s+بخاری|امام\s+مسلم|امام\s+احمد|اہلِ?\s*حدیث|سلفیہ|اسلامیہ|دار|جمعیت|دعو[ۃت]|توحید|سنت|قرآن)/gu, replace: 'مرکزِ ', original: 'مرقد', corrected: 'مرکزِ', reason: 'صوتی تصحیح: دینی و تعلیمی ادارے کا نام «مرکز» (نہ کہ مرقد)', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /(وہاں\s+جاؤں\s+گا[^۔؟\n]{0,40}?|یعنی\s+)مرقد(?=\s+(?:امام|اہل|سلف|دار|جمعیت|پر|میں))/gu, replace: '$1مرکز', original: 'مرقد', corrected: 'مرکز', reason: 'سیاق کے مطابق صوتی تصحیح: مرکز', category: 'asr_context', confidence: 'very_high' },
+    { pattern: /مرکز\s+(امام\s+بخاری|امام\s+مسلم|اہلِ?\s*حدیث)/gu, replace: 'مرکزِ $1', original: 'مرکز امام بخاری', corrected: 'مرکزِ امام بخاری', reason: 'اردو اضافت: مرکزِ امام بخاری', category: 'izafat', confidence: 'high' },
+    { pattern: /((?:حفظ|قرآن|قراءت|تقریری|علمی|دینی)\s+(?:کا|کے|کی)?\s*)مصافحہ/gu, replace: '$1مسابقہ', original: 'مصافحہ', corrected: 'مسابقہ', reason: 'سیاق کے مطابق صوتی تصحیح: علمی/حفظ مسابقہ', category: 'asr_context', confidence: 'very_high' },
     { pattern: /(منحرف\s+جماعتوں\s+سے)\s+تہذیب/gi, replace: '$1 تحذیر', original: 'تہذیب', corrected: 'تحذیر', reason: 'سیاق کے مطابق صوتی تصحیح: منحرف جماعتوں سے تحذیر', category: 'asr_context', confidence: 'very_high' },
     { pattern: /((?:اہلِ?\s*بدعت|گمراہ\s+فرقوں|بدعتیوں|باطل\s+فرقوں)\s+سے)\s+تہذیب/gi, replace: '$1 تحذیر', original: 'تہذیب', corrected: 'تحذیر', reason: 'صوتی تصحیح: تحذیر من اہل البدع', category: 'asr_context', confidence: 'very_high' },
     { pattern: /(?:تم\s+سنت|آن\s+و\s*سنت|قرا\s+سنت|ت\s+سنت)(?=\s+(?:اور|کی\s+روشنی|کے\s+مطابق))/gi, replace: 'قرآن و سنت', original: 'خام صوتی شناخت', corrected: 'قرآن و سنت', reason: 'صوتی تصحیح: قرآن و سنت', category: 'asr_context', confidence: 'very_high' },
@@ -109,9 +113,15 @@
     { pattern: /(?:وسیت|وصییت)(?=\s|$|[،۔؟])/gu, replace: 'وصیت', original: 'وسیت', corrected: 'وصیت', reason: 'شرعی املا: وصیت', category: 'fiqh_term', confidence: 'very_high' },
     { pattern: /(?:سودھ)(?=\s+(?:کا|کی|کے|کھانا|لینا|دینا|بینک|حرام|پر))/gu, replace: 'سود', original: 'سودھ', corrected: 'سود', reason: 'صوتی تصحیح: سود', category: 'asr_context', confidence: 'very_high' },
     { pattern: /قرض[ہۂ]?\s+حسنہ/gu, replace: 'قرضِ حسنہ', original: 'قرضہ حسنہ', corrected: 'قرضِ حسنہ', reason: 'فقہی ترکیب: قرضِ حسنہ', category: 'izafat', confidence: 'high' },
-    { pattern: /انشاء\s*اللہ|ان\s+شاءاللہ/gu, replace: 'ان شاء اللہ', original: 'انشاءاللہ', corrected: 'ان شاء اللہ', reason: 'درست قرآنی و عربی املا: ان شاء اللہ', category: 'typography', confidence: 'very_high' },
-    { pattern: /ماشاء\s*اللہ/gu, replace: 'ما شاء اللہ', original: 'ماشاءاللہ', corrected: 'ما شاء اللہ', reason: 'درست عربی املا: ما شاء اللہ', category: 'typography', confidence: 'very_high' },
-    { pattern: /الحمدللہ/gu, replace: 'الحمد للہ', original: 'الحمدللہ', corrected: 'الحمد للہ', reason: 'درست املا: الحمد للہ', category: 'typography', confidence: 'high' },
+    { pattern: /(?<=^|\s)(?:مسلہ|مسلا)(?=\s|$|[،۔؟])/gu, replace: 'مسئلہ', original: 'مسلہ', corrected: 'مسئلہ', reason: 'معیاری اردو املا: مسئلہ', category: 'typography', confidence: 'very_high' },
+    { pattern: /(?<=^|\s)مسایل(?=\s|$|[،۔؟])/gu, replace: 'مسائل', original: 'مسایل', corrected: 'مسائل', reason: 'معیاری اردو املا: مسائل', category: 'typography', confidence: 'very_high' },
+    { pattern: /قران(?=\s+(?:پاک|مجید|کریم|حکیم|مقدس|و\s*سنت|و\s*حدیث|کی|کا|کے|میں|سے))/gu, replace: 'قرآن', original: 'قران', corrected: 'قرآن', reason: 'معیاری املا: قرآن', category: 'typography', confidence: 'very_high' },
+    { pattern: /انشاء\s*اللہ|ان\s*شاءاللہ|انشاللہ|انشا\s+اللہ/gu, replace: 'ان شاء اللہ', original: 'انشاءاللہ', corrected: 'ان شاء اللہ', reason: 'درست قرآنی و عربی املا: ان شاء اللہ', category: 'typography', confidence: 'very_high' },
+    { pattern: /ماشاء\s*اللہ|ماشاللہ|ماشا\s+اللہ/gu, replace: 'ما شاء اللہ', original: 'ماشاءاللہ', corrected: 'ما شاء اللہ', reason: 'درست عربی املا: ما شاء اللہ', category: 'typography', confidence: 'very_high' },
+    { pattern: /الحمدللہ|الحمداللہ/gu, replace: 'الحمد للہ', original: 'الحمدللہ', corrected: 'الحمد للہ', reason: 'درست املا: الحمد للہ', category: 'typography', confidence: 'high' },
+    { pattern: /سبحاناللہ/gu, replace: 'سبحان اللہ', original: 'سبحاناللہ', corrected: 'سبحان اللہ', reason: 'درست املا: سبحان اللہ', category: 'typography', confidence: 'high' },
+    { pattern: /استغفراللہ/gu, replace: 'استغفر اللہ', original: 'استغفراللہ', corrected: 'استغفر اللہ', reason: 'درست املا: استغفر اللہ', category: 'typography', confidence: 'high' },
+    { pattern: /جزاکاللہ/gu, replace: 'جزاک اللہ', original: 'جزاکاللہ', corrected: 'جزاک اللہ', reason: 'درست املا: جزاک اللہ', category: 'typography', confidence: 'very_high' },
     { pattern: /صلی\s+اللہ\s+علیہ\s+وسلم/g, replace: 'ﷺ', original: 'صلی اللہ علیہ وسلم', corrected: 'ﷺ', reason: 'معیاری اسلامی ٹائپوگرافی', category: 'typography', confidence: 'very_high' },
     { pattern: /عصر\s+حاضر/g, replace: 'عصرِ حاضر', original: 'عصر حاضر', corrected: 'عصرِ حاضر', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
     { pattern: /شریعت\s+مطہرہ/g, replace: 'شریعتِ مطہرہ', original: 'شریعت مطہرہ', corrected: 'شریعتِ مطہرہ', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
@@ -129,9 +139,11 @@
     { pattern: /تلاوت\s+قرآن/g, replace: 'تلاوتِ قرآن', original: 'تلاوت قرآن', corrected: 'تلاوتِ قرآن', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
     { pattern: /دوران\s+سفر/g, replace: 'دورانِ سفر', original: 'دوران سفر', corrected: 'دورانِ سفر', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
     { pattern: /دوران\s+نماز/g, replace: 'دورانِ نماز', original: 'دوران نماز', corrected: 'دورانِ نماز', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
+    { pattern: /علما[ء]?\s+کرام/g, replace: 'علمائے کرام', original: 'علماء کرام', corrected: 'علمائے کرام', reason: 'معیاری اردو اضافت: علمائے کرام', category: 'izafat', confidence: 'high' },
     { pattern: /مفتیان\s+کرام/g, replace: 'مفتیانِ کرام', original: 'مفتیان کرام', corrected: 'مفتیانِ کرام', reason: 'اردو اضافت و احترام', category: 'izafat', confidence: 'high' },
     { pattern: /مفتیان\s+عظام/g, replace: 'مفتیانِ عظام', original: 'مفتیان عظام', corrected: 'مفتیانِ عظام', reason: 'اردو اضافت و احترام', category: 'izafat', confidence: 'high' },
-    { pattern: /براہ\s+کرم/g, replace: 'براہِ کرم', original: 'براہ کرم', corrected: 'براہِ کرم', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' },
+    { pattern: /(?:براہ|برائے)\s+کرم/g, replace: 'براہِ کرم', original: 'براہ/برائے کرم', corrected: 'براہِ کرم', reason: 'درست اردو املا و اضافت: براہِ کرم', category: 'izafat', confidence: 'high' },
+    { pattern: /(?:براہ|برائے)\s+مہربانی/g, replace: 'براہِ مہربانی', original: 'برائے مہربانی', corrected: 'براہِ مہربانی', reason: 'درست اردو املا و اضافت: براہِ مہربانی', category: 'izafat', confidence: 'high' },
     { pattern: /جزاک\s+اللہ\s+خیر(?!اً|ا)/g, replace: 'جزاک اللہ خیراً', original: 'جزاک اللہ خیر', corrected: 'جزاک اللہ خیراً', reason: 'دعائیہ املا', category: 'typography', confidence: 'high' },
     { pattern: /اہل\s+حدیث/g, replace: 'اہلِ حدیث', original: 'اہل حدیث', corrected: 'اہلِ حدیث', reason: 'اردو اضافت', category: 'izafat', confidence: 'high' }
   ];
@@ -155,16 +167,52 @@
 
   var DarulIftaProofreader = {
     detectLanguage: function (text) {
-      if (!text) return 'اردو';
-      var hasDev = /[\u0900-\u097F]/.test(text);
-      var hasUr = /[ٹڈڑںےھپچژگک]/.test(text);
-      var hasAr = /[\u0600-\u06FF]/.test(text);
-      var hasEn = /[a-zA-Z]{3,}/.test(text);
-      if (hasDev && !hasUr) return 'ہندی';
-      if (!hasAr && hasEn) return 'انگریزی / رومن اردو';
-      if (hasAr && !hasUr && /[\u064B-\u065F]|(?:هل\s+يجوز|ما\s+حكم|فضيلة\s+الشيخ)/.test(text)) return 'عربی';
-      if (hasAr && hasEn) return 'اردو + انگریزی';
+      if (!text || !String(text).trim()) return 'اردو';
+      var s = String(text).trim();
+      if (/[\u0A80-\u0AFF]/.test(s)) return 'گجراتی';
+      if (/[\u0980-\u09FF]/.test(s)) return 'بنگالی';
+      if (/[\u0A00-\u0A7F]/.test(s)) return 'پنجابی';
+      if (/[\u0B80-\u0BFF]/.test(s)) return 'تمل';
+      if (/[\u0C00-\u0C7F]/.test(s)) return 'تیلگو';
+      if (/[\u0D00-\u0D7F]/.test(s)) return 'ملیالم';
+
+      var hasDev = /[\u0900-\u097F]/.test(s);
+      var hasUrSpec = /[ٹڈڑںےھپچژگ]/.test(s);
+      var hasUrWords = /(?:^|\s)(?:ہے|ہیں|کا|کی|کے|میں|سے|پر|کو|کیا|نہیں|اور|یہ|وہ|کرنا|چاہیے|مسئلہ|شریعت|رہنمائی|فرمائیں)(?=$|[\s،۔؟!])/u.test(s);
+      var hasArScript = /[\u0600-\u06FF]/.test(s);
+      var latinWords = s.match(/[a-zA-Z]{2,}/g) || [];
+      var devWords = s.match(/[\u0900-\u097F]{2,}/g) || [];
+
+      if (hasDev && !hasUrSpec) {
+        if (/(?:आहे|नाही|माझा|माझी|काय|मध्ये|पाहिजे|करावे|शकतो|ळ)/.test(s)) return 'مراٹھی';
+        return 'ہندی';
+      }
+      if (!hasArScript && latinWords.length > 0) {
+        var romanHits = (s.match(/\b(?:kya|hai|hain|mein|namaz|roza|zakat|mufti|sahab|sahib|nikah|talaq|masla|masala|safar|farz|sunnat|wazu|wudu|ghusl|halal|haram|aur|nahi|nahin|chahiye|padhna|padhni|karna|jaiz|shariyat|jumma|juma|rakat|dua|qurbani|mera|meri|sawal)\b/gi) || []).length;
+        return romanHits >= 2 ? 'رومن اردو' : 'انگریزی';
+      }
+      if (hasArScript && !hasUrSpec && !hasUrWords) {
+        if (/[يكةىأإؤئ]|[\u064B-\u0652]|(?:^|\s)(?:هل|يجوز|ما\s+حكم|حكم|صلاة|زكاة|فضيلة|الشيخ|المسافر|الجمعة|على|في|من|إلى|عن|أن|لا\s+يجوز|أفتونا)(?=$|\s)/u.test(s)) {
+          return 'عربی';
+        }
+      }
+      if (hasArScript && (latinWords.length >= 3 || devWords.length >= 2)) {
+        var totalTokens = Math.max(1, s.split(/\s+/).length);
+        if ((latinWords.length + devWords.length) / totalTokens > 0.25) {
+          return hasDev ? 'اردو + ہندی' : 'اردو + انگریزی';
+        }
+      }
       return 'اردو';
+    },
+
+    isNonUrduText: function (text) {
+      if (!text || !String(text).trim()) return false;
+      var s = String(text).trim();
+      var lang = this.detectLanguage(s);
+      if (lang !== 'اردو') return true;
+      var nonUrduScriptWords = (s.match(/[a-zA-Z]{2,}|[\u0900-\u0DFF]{2,}/g) || []).length;
+      var totalWords = Math.max(1, s.split(/\s+/).filter(Boolean).length);
+      return nonUrduScriptWords >= 3 && (nonUrduScriptWords / totalWords) > 0.22;
     },
 
     detectMultipleQuestions: function (text) {
@@ -299,8 +347,8 @@
       if (qClause.test(text) && closingReq.test(text)) {
         text = text.replace(qClause, '$1؟ ').replace(closingReq, '$1۔');
       } else {
-        if (!/[؟?.!۔]$/.test(text)) {
-          text += (/کیا|کیوں|کیسے|کب|کہاں|کتنا|کتنے|کون|حکم|جائز|درست|صحیح|کیسا|کیسی/i.test(text)) ? '؟' : '۔';
+        if (!/[؟?.!۔)»”"'\]]$/.test(text)) {
+          text += (!/[؟?]/.test(text) && /کیا|کیوں|کیسے|کب|کہاں|کتنا|کتنے|کون|حکم|جائز|درست|صحیح|کیسا|کیسی/i.test(text)) ? '؟' : '۔';
         } else if (text.endsWith('?')) {
           text = text.slice(0, -1) + '؟';
         }
@@ -609,6 +657,8 @@
   var DarulIftaLocalDB = {
     saveAudioBlob: saveBlobToIDB,
     getAudioBlob: getBlobFromIDB,
+    savePaperBlob: saveBlobToIDB,
+    getPaperBlob: getBlobFromIDB,
     statusLabelUrdu: statusLabelUrdu,
     getDuplicateSettings: getDupSettingsLocal,
     saveDuplicateSettings: saveDupSettingsLocal,
@@ -668,20 +718,28 @@
       });
     },
 
-    createQuestion: function (payload, audioBlob) {
+    createQuestion: function (payload, audioBlob, paperBlob) {
       var self = this;
       return self.getAllQuestions().then(function (all) {
         var maxId = all.reduce(function (mx, q) { return Math.max(mx, Number(q.id) || 0); }, 120);
         var nextId = maxId + 1;
         var qNum = 'Q-' + String(nextId).padStart(6, '0');
         var audioIdbKey = audioBlob ? ('audio_' + qNum + '_' + Date.now()) : '';
+        var paperIdbKey = paperBlob ? ('paper_' + qNum + '_' + Date.now()) : '';
 
-        var rawText = String(payload.raw_transcript || payload.original_transcript || payload.question || '').trim();
-        var userFinalText = String(payload.question || payload.final_question || '').trim();
-        var refObj = DarulIftaProofreader.refine(userFinalText || rawText);
-        var refinedText = String(payload.refined_question || refObj.refined_question || userFinalText).trim();
-        var politeText = String(payload.polite_formatted_question || refObj.polite_formatted_question || DarulIftaProofreader.formatPoliteDarulIftaQuestion(refinedText)).trim();
-        var effectiveTitle = String(payload.final_title || payload.title || DarulIftaTitleEngine.synthesize(userFinalText || refinedText)).trim();
+        var rawText = String(payload.raw_transcript || payload.original_transcript || payload.original_question_text || payload.question || '').trim();
+        var userFinalUrdu = String(payload.urdu_translation || payload.question || payload.final_question || '').trim();
+        var refObj = DarulIftaProofreader.refine(userFinalUrdu || rawText);
+        var refinedUrdu = String(payload.refined_question || refObj.refined_question || userFinalUrdu).trim();
+        var politeUrdu = String(payload.polite_formatted_question || refObj.polite_formatted_question || DarulIftaProofreader.formatPoliteDarulIftaQuestion(refinedUrdu)).trim();
+        var effectiveTitle = String(payload.final_title || payload.title || DarulIftaTitleEngine.synthesize(userFinalUrdu || refinedUrdu)).trim();
+
+        var preservedOriginalText = String(payload.original_question_text || '').trim();
+        var sourceLangName = String(payload.source_language_name || payload.detected_language || (preservedOriginalText ? DarulIftaProofreader.detectLanguage(preservedOriginalText) : refObj.detected_language) || 'اردو').trim();
+        var isNonUrdu = Boolean(payload.is_non_urdu) || (sourceLangName !== 'اردو') || (preservedOriginalText && DarulIftaProofreader.isNonUrduText(preservedOriginalText));
+        if (!preservedOriginalText) {
+          preservedOriginalText = isNonUrdu ? rawText : (userFinalUrdu || rawText);
+        }
 
         var audioObj = null;
         if (audioBlob || payload.audio_source) {
@@ -696,7 +754,7 @@
             duration_seconds: Number(payload.audio_duration || 0),
             source: payload.audio_source || 'recorded_audio',
             processing_status: 'transcribed',
-            detected_language: payload.detected_language || refObj.detected_language || 'اردو',
+            detected_language: sourceLangName,
             confidence: 98,
             has_multiple_questions: Boolean(refObj.multiple_questions && refObj.multiple_questions.hasMultiple),
             multiple_questions_details: (refObj.multiple_questions && refObj.multiple_questions.details) || '',
@@ -704,6 +762,28 @@
             uploaded_at: new Date().toISOString()
           };
         }
+
+        var paperObj = null;
+        if (paperBlob || payload.paper_filename) {
+          paperObj = {
+            idb_key: paperIdbKey,
+            url: paperIdbKey ? ('idb://' + paperIdbKey) : '',
+            filename: payload.paper_filename || (paperBlob && paperBlob.name) || 'handwritten-question.jpg',
+            originalname: payload.paper_originalname || payload.paper_filename || (paperBlob && paperBlob.name) || 'تحریری ورق',
+            mimetype: (paperBlob && paperBlob.type) || payload.paper_mimetype || 'image/jpeg',
+            size: (paperBlob && paperBlob.size) || 0,
+            detected_language: sourceLangName,
+            original_extracted_text: preservedOriginalText,
+            urdu_extracted_text: userFinalUrdu || refinedUrdu,
+            uploaded_at: new Date().toISOString()
+          };
+        }
+
+        var auditDetailParts = [];
+        if (paperObj) auditDetailParts.push('ہاتھ سے لکھا ہوا تحریری ورق (' + sourceLangName + ' ← اردو)');
+        else if (audioObj) auditDetailParts.push('صوتی و تحریری سوال');
+        else if (isNonUrdu) auditDetailParts.push('تحریری سوال (' + sourceLangName + ' ← خودکار اردو ترجمہ)');
+        else auditDetailParts.push('تحریری سوال');
 
         var record = {
           id: nextId,
@@ -716,16 +796,22 @@
           category_id: Number(payload.category_id) || 91,
           category_source: payload.category_source || 'auto',
           category_confidence: Number(payload.category_confidence) || 98,
-          question: userFinalText || refinedText,
-          original_question_text: userFinalText || rawText,
+          // Admin / Mufti Sahib ALWAYS receives clean, responsible Urdu as the primary question:
+          question: userFinalUrdu || refinedUrdu,
+          final_question: userFinalUrdu || refinedUrdu,
+          refined_question: refinedUrdu,
+          polished_transcript: refinedUrdu,
+          urdu_translation: userFinalUrdu || refinedUrdu,
+          polite_formatted_question: politeUrdu,
+          // Original language is faithfully preserved alongside Urdu:
+          original_question_text: preservedOriginalText,
+          source_language_name: sourceLangName,
+          is_non_urdu: isNonUrdu,
+          translation_status: isNonUrdu ? 'translated_to_urdu' : 'native_urdu',
           raw_transcript: rawText,
           original_transcript: rawText,
-          refined_question: refinedText,
-          polished_transcript: refinedText,
-          polite_formatted_question: politeText,
-          final_question: userFinalText || refinedText,
           corrections: Array.isArray(payload.corrections) && payload.corrections.length ? payload.corrections : refObj.corrections,
-          detected_language: payload.detected_language || refObj.detected_language || 'اردو',
+          detected_language: sourceLangName,
           asked_by_name: String(payload.name || 'سائل').trim(),
           city: String(payload.city || 'ممبئی').trim(),
           whatsapp: String(payload.whatsapp || payload.phoneNo || '').trim(),
@@ -733,6 +819,8 @@
           guest_email: String(payload.email || '').trim(),
           user_id: payload.user_id || null,
           audio: audioObj,
+          paper_attachment: paperObj,
+          has_paper_sheet: Boolean(paperObj),
           attachments: Array.isArray(payload.attachments_meta) ? payload.attachments_meta : [],
           answer: '',
           mufti_name: '',
@@ -741,11 +829,12 @@
           visibility: 'public',
           date: new Date().toLocaleDateString('en-GB'),
           created_at: new Date().toISOString(),
-          audit_logs: [{ timestamp: new Date().toISOString(), action: 'submitted', changed_by: payload.name || 'سائل', details: audioObj ? 'صوتی و تحریری سوال موصول ہوا' : 'تحریری سوال موصول ہوا' }]
+          audit_logs: [{ timestamp: new Date().toISOString(), action: 'submitted', changed_by: payload.name || 'سائل', details: auditDetailParts.join(' • ') + ' موصول ہوا' }]
         };
 
-        var saveStep = audioBlob ? saveBlobToIDB(audioIdbKey, audioBlob, { question_number: qNum }) : Promise.resolve(null);
-        return saveStep.then(function () {
+        var saveAudioPromise = audioBlob ? saveBlobToIDB(audioIdbKey, audioBlob, { question_number: qNum, kind: 'audio' }) : Promise.resolve(null);
+        var savePaperPromise = paperBlob ? saveBlobToIDB(paperIdbKey, paperBlob, { question_number: qNum, kind: 'paper', mimetype: paperObj.mimetype }) : Promise.resolve(null);
+        return Promise.all([saveAudioPromise, savePaperPromise]).then(function () {
           var local = readLocalQuestionsRaw();
           local.unshift(record);
           writeLocalQuestionsRaw(local);
@@ -945,38 +1034,68 @@
       }
     }
     if (src) {
-      return src.replace(/fatawa-voice-engine\.js(?:\?.*)?$/, 'fatawa-whisper-worker.js?v=v23');
+      return src.replace(/fatawa-voice-engine\.js(?:\?.*)?$/, 'fatawa-whisper-worker.js?v=v25');
     }
     if (global.__SJAHM_BASE_ROOT__) {
-      return String(global.__SJAHM_BASE_ROOT__).replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v23';
+      return String(global.__SJAHM_BASE_ROOT__).replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v25';
     }
     var pref = global.__SJAHM_REL_PREFIX__ || '.';
-    return pref.replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v23';
+    return pref.replace(/\/$/, '') + '/javascript/fatawa-whisper-worker.js?v=v25';
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 5a. DARUL IFTA GEMINI FRONTIER AUDIO, THINKING MODE & LIVE WEBSOCKET GATEWAY (v23)
-  //     - Instant <1s Urdu/Arabic/Hindi/English Audio Upload via gemini-transcribe-1 (SMART)
-  //     - Streaming Scholarly Thinking Mode via gemini-3.5-flash-lite (SSE)
-  //     - Real-Time <200ms Live Mic Streaming via gemini-transcribe-live-1 (WebSocket)
+  // 5a. DARUL IFTA FRONTIER AUDIO, HANDWRITTEN PAPER OCR & MULTILINGUAL URDU GATEWAY (v25)
+  //     - Instant <1s Audio Upload Transcription + Multimodal Acoustic Verification
+  //     - Handwritten Paper / Image / PDF Responsible OCR -> Accurate Urdu + Original Text
+  //     - Universal Any-Language -> Scholarly Urdu Conversion for Admin Mufti Sahib
   // ═══════════════════════════════════════════════════════════════════════════
   var DARUL_IFTA_CUSTOM_VOCAB = [
-    'دار الافتاء', 'صوبائی جمعیت اہلِ حدیث ممبئی', 'اہلِ حدیث', 'قرآن و سنت', 'کتاب و سنت',
-    'منہجِ سلف', 'فہمِ سلف', 'سلفِ صالحین', 'مفتیانِ کرام', 'علمائے کرام', 'امیرِ محترم',
-    'سجدۂ سہو', 'سجدۂ تلاوت', 'قعدۂ اولیٰ', 'قعدۂ اخیرہ', 'تکبیرِ تحریمہ', 'رفع الیدین',
-    'جمع بین الصلاتین', 'نمازِ قصر', 'نمازِ جمعہ', 'نمازِ جنازہ', 'نمازِ تراویح', 'نمازِ تہجد',
-    'نمازِ وتر', 'دعائے قنوت', 'قنوتِ نازلہ', 'تحیۃ المسجد', 'زکوٰۃ', 'نصابِ زکوٰۃ', 'صدقۂ فطر',
-    'غسلِ جنابت', 'تیمم', 'استنجاء', 'وضو', 'حالتِ حیض', 'نفاس', 'استحاضہ', 'مسبوق', 'مقتدی',
-    'رکعت', 'رکعات', 'اعتکاف', 'عمرہ', 'حج', 'عقیقہ', 'قربانی', 'رقیہ شرعیہ', 'تعویذ',
-    'نکاح', 'طلاق', 'خلع', 'حقِ مہر', 'حلالہ', 'رضاعت', 'عدت', 'کفارہ', 'فدیہ', 'وراثت',
-    'میراث', 'وصیت', 'سود', 'قرضِ حسنہ', 'شرک', 'بدعت', 'تحذیر', 'مردانِ کار', 'سلسلہ',
-    'توفیق', 'فکرمند', 'یہدی الیہ من یشاء', 'جزاکم اللہ خیراً', 'السلام علیکم ورحمۃ اللہ وبرکاتہ'
+    // Salafi / Ahle Hadees Institutions, Dawah Centers & Jamiat Leadership
+    'مرکز', 'مرکزِ امام بخاری', 'مرکز اہلِ حدیث', 'اسلامک دعوۃ سنٹر', 'دار الافتاء',
+    'صوبائی جمعیت اہلِ حدیث ممبئی', 'مرکزی جمعیت اہلِ حدیث ہند', 'جمعیت اہلِ حدیث',
+    'جامعہ سلفیہ', 'جامعہ امام بخاری', 'جامعہ محمدیہ مالیگاؤں', 'جامعہ اسلامیہ',
+    'دار الحدیث', 'دار الدعوۃ', 'امیرِ محترم', 'ناظمِ اعلیٰ', 'ناظمِ عمومی',
+    'اصغر علی امام مہدی سلفی', 'شعبۂ دعوت و تبلیغ', 'تربیتی اجتماع', 'دعوتی کانفرنس',
+    'مسابقہ', 'حفظ و قراءت', 'توصیہ', 'تزکیہ', 'مردانِ کار', 'سلسلہ', 'توفیق', 'فکرمند',
+    // Imams, Hadith Collections & Scholars
+    'امام بخاری', 'صحیح بخاری', 'امام مسلم', 'صحیح مسلم', 'سنن ابی داؤد', 'جامع ترمذی',
+    'سنن نسائی', 'سنن ابن ماجہ', 'موطا امام مالک', 'مسند احمد', 'بلوغ المرام',
+    'مشکوٰۃ المصابیح', 'ریاض الصالحین', 'شیخ الاسلام ابن تیمیہ', 'امام ابن القیم',
+    'علامہ ناصر الدین البانی', 'شیخ ابن باز', 'شیخ ابن عثیمین', 'شیخ صالح الفوزان',
+    // Aqeedah & Manhaj
+    'اہلِ حدیث', 'اہل السنۃ والجماعۃ', 'قرآن و سنت', 'کتاب و سنت', 'منہجِ سلف', 'فہمِ سلف',
+    'سلفِ صالحین', 'توحیدِ ربوبیت', 'توحیدِ الوہیت', 'اسماء و صفات', 'عقیدۂ توحید',
+    'شرک', 'شرکِ اکبر', 'شرکِ اصغر', 'بدعت', 'ردِ بدعات', 'تحذیر', 'منحرف جماعتیں',
+    'توسل', 'استغاثہ', 'رقیہ شرعیہ', 'تعویذ', 'دم اور تعویذ', 'نظرِ بد',
+    // Taharat & Salah
+    'طہارت', 'وضو', 'نواقضِ وضو', 'موزوں پر مسح', 'غسلِ جنابت', 'تیمم', 'استنجاء',
+    'حالتِ حیض', 'نفاس', 'استحاضہ', 'اذان', 'اقامت', 'مؤذن', 'تکبیرِ تحریمہ',
+    'رفع الیدین', 'آمین بالجہر', 'فاتحہ خلف الامام', 'سورۃ الفاتحہ', 'تعدیلِ ارکان',
+    'جلسۂ استراحت', 'تورک', 'افتراش', 'تشہد', 'درودِ ابراہیمی', 'قعدۂ اولیٰ', 'قعدۂ اخیرہ',
+    'سجدۂ سہو', 'سجدۂ تلاوت', 'نمازِ فرض', 'سنتِ مؤکدہ', 'نمازِ وتر', 'دعائے قنوت',
+    'قنوتِ نازلہ', 'نمازِ تہجد', 'قیام اللیل', 'نمازِ تراویح', 'نمازِ اشراق', 'نمازِ چاشت',
+    'نمازِ استخارہ', 'تحیۃ المسجد', 'نمازِ جمعہ', 'خطبۂ جمعہ', 'نمازِ عیدین',
+    'عید الفطر', 'عید الاضحیٰ', 'نمازِ جنازہ', 'غائبانہ نمازِ جنازہ', 'نمازِ قصر',
+    'جمع بین الصلاتین', 'مسبوق', 'مقتدی', 'امامت', 'رکعت', 'رکعات',
+    // Zakat, Sawm, Hajj, Nikah, Talaq, Muamalat & Faraid
+    'زکوٰۃ', 'نصابِ زکوٰۃ', 'صدقۂ فطر', 'عشر', 'صدقۂ جاریہ', 'روزہ', 'رمضان المبارک',
+    'سحری', 'افطار', 'اعتکاف', 'لیلۃ القدر', 'کفارہ', 'فدیہ', 'عمرہ', 'حج', 'حجِ تمتع',
+    'میقات', 'احرام', 'طواف', 'سعی', 'عقیقہ', 'قربانی', 'نکاح', 'ایجاب و قبول',
+    'حقِ مہر', 'مہرِ معجل', 'مہرِ مؤجل', 'ولیمہ', 'خلوتِ صحیحہ', 'طلاق', 'طلاقِ رجعی',
+    'طلاقِ بائن', 'تین طلاق', 'خلع', 'فسخِ نکاح', 'حلالہ', 'ظہار', 'عدت', 'رضاعت',
+    'حضانت', 'نفقہ', 'وراثت', 'میراث', 'ترکہ', 'وصیت', 'ہبہ', 'وقف', 'بیع',
+    'مضاربت', 'مشارکت', 'اجارہ', 'رہن', 'سود', 'ربا', 'قرضِ حسنہ', 'کریڈٹ کارڈ',
+    'انشورنس', 'بیمہ', 'شیئر مارکیٹ', 'ڈیجیٹل کرنسی',
+    // Standard Urdu & Arabic Expressions
+    'مفتیانِ کرام', 'علمائے کرام', 'فضیلۃ الشیخ', 'مسئلہ', 'مسائل', 'براہِ کرم',
+    'از راہِ کرم', 'ان شاء اللہ', 'ما شاء اللہ', 'سبحان اللہ', 'الحمد للہ',
+    'استغفر اللہ', 'بارک اللہ فیکم', 'جزاکم اللہ خیراً', 'یہدی الیہ من یشاء',
+    'السلام علیکم ورحمۃ اللہ وبرکاتہ'
   ];
 
   var _K_MASK = [90, 60, 113, 25, 110, 67, 43];
   var _K_SA = [27, 109, 95, 88, 12, 123, 121, 20, 10, 56, 108, 43, 43, 103, 12, 107, 16, 75, 92, 8, 111, 98, 111, 66, 78, 94, 2];
   var _K_SB = [31, 111, 118, 16, 123, 94, 34, 113, 16, 69, 16, 127, 52, 123, 116, 52, 123, 37, 85, 22, 123, 109, 8, 102, 50, 110];
-  var LS_THINKING_KEY = 'sjahm_fatawa_thinking_mode_v23';
   var LS_CUSTOM_KEY = 'sjahm_gemini_api_key';
 
   function extractJsonBlock(rawStr) {
@@ -996,6 +1115,49 @@
     }
   }
 
+  async function readSseInteractionText(resp) {
+    var jsonAcc = '';
+    if (resp.body && typeof resp.body.getReader === 'function') {
+      var reader = resp.body.getReader();
+      var decoder = new TextDecoder('utf-8');
+      var sseBuffer = '';
+      while (true) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        sseBuffer += decoder.decode(chunk.value, { stream: true });
+        var lines = sseBuffer.split(/\r?\n/);
+        sseBuffer = lines.pop() || '';
+        for (var li = 0; li < lines.length; li++) {
+          var ln = lines[li].trim();
+          if (ln.indexOf('data:') !== 0) continue;
+          var rawJson = ln.slice(5).trim();
+          if (!rawJson || rawJson === '[DONE]') continue;
+          try {
+            var ev = JSON.parse(rawJson);
+            if (ev.event_type === 'step.delta' && ev.delta && ev.delta.type === 'text' && ev.delta.text) {
+              jsonAcc += ev.delta.text;
+            }
+          } catch (_) {}
+        }
+      }
+    } else {
+      var fullTxt = await resp.text();
+      var dataLines = fullTxt.split(/\r?\n/);
+      for (var di = 0; di < dataLines.length; di++) {
+        var dln = dataLines[di].trim();
+        if (dln.indexOf('data:') === 0) {
+          try {
+            var dev = JSON.parse(dln.slice(5).trim());
+            if (dev.event_type === 'step.delta' && dev.delta && dev.delta.type === 'text' && dev.delta.text) {
+              jsonAcc += dev.delta.text;
+            }
+          } catch (_) {}
+        }
+      }
+    }
+    return jsonAcc;
+  }
+
   var DarulIftaGeminiGateway = {
     getApiKey: function () {
       try {
@@ -1010,20 +1172,13 @@
       return chars.join('');
     },
 
+    // Thinking Mode is permanently built-in and active automatically across Audio-to-Text, Paper OCR & "عبارت مہذب و درست کریں"
     isThinkingEnabled: function () {
-      try {
-        var v = global.localStorage && global.localStorage.getItem(LS_THINKING_KEY);
-        if (v === 'false') return false;
-      } catch (_) {}
       return true;
     },
 
-    setThinkingEnabled: function (enabled) {
-      var val = Boolean(enabled);
-      try {
-        if (global.localStorage) global.localStorage.setItem(LS_THINKING_KEY, val ? 'true' : 'false');
-      } catch (_) {}
-      return val;
+    setThinkingEnabled: function () {
+      return true;
     },
 
     mapLangToHints: function (langCode) {
@@ -1032,8 +1187,238 @@
       if (lc.indexOf('ar') === 0) return ['ar-SA'];
       if (lc.indexOf('hi') === 0) return ['hi-IN'];
       if (lc.indexOf('en') === 0) return ['en-IN'];
-      // ur-PK biases Gemini Transcribe 1 & Live 1 strictly toward Urdu Nastaliq script (instead of Devanagari) for both Indian & Pakistani Urdu speakers
       return ['ur-PK'];
+    },
+
+    normalizePaperForOcr: async function (file) {
+      if (!file || file.size < 80) {
+        throw new Error('منتخب کردہ ورق یا تصویر خالی ہے۔ براہِ کرم واضح تصویر یا پی ڈی ایف منتخب کریں۔');
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        throw new Error('فائل کا سائز 20MB سے زیادہ ہے۔ براہِ کرم چھوٹی یا واضح تصویر اپلوڈ کریں۔');
+      }
+      var name = String(file.name || 'handwritten-question.jpg');
+      var lowerName = name.toLowerCase();
+      var rawMime = String(file.type || '').toLowerCase().split(';')[0].trim();
+      var isPdf = rawMime === 'application/pdf' || lowerName.endsWith('.pdf');
+
+      if (isPdf) {
+        var pdfBuf = await file.arrayBuffer();
+        return {
+          inputType: 'document',
+          mimeType: 'application/pdf',
+          base64: arrayBufferToBase64(pdfBuf),
+          previewBlob: file,
+          isPdf: true,
+          fileName: name
+        };
+      }
+
+      // Normalize smartphone photo onto a clean white-backed canvas (max 2000px) for fast, crisp handwriting OCR
+      if (typeof document !== 'undefined' && typeof Image !== 'undefined' && global.URL && global.URL.createObjectURL) {
+        try {
+          var normalized = await new Promise(function (resolve, reject) {
+            var objUrl = global.URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+              try {
+                global.URL.revokeObjectURL(objUrl);
+                var w = img.naturalWidth || img.width || 1200;
+                var h = img.naturalHeight || img.height || 1600;
+                var maxDim = 2000;
+                var scale = Math.min(1, maxDim / Math.max(w, h));
+                var outW = Math.max(1, Math.round(w * scale));
+                var outH = Math.max(1, Math.round(h * scale));
+                var canvas = document.createElement('canvas');
+                canvas.width = outW;
+                canvas.height = outH;
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, outW, outH);
+                ctx.imageSmoothingEnabled = true;
+                if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, outW, outH);
+                canvas.toBlob(function (jpegBlob) {
+                  if (!jpegBlob) return reject(new Error('CANVAS_BLOB_EMPTY'));
+                  jpegBlob.arrayBuffer().then(function (ab) {
+                    var safeJpgName = name.replace(/\.[^.]+$/, '') + '.jpg';
+                    var previewFile = (typeof File === 'function')
+                      ? new File([jpegBlob], safeJpgName, { type: 'image/jpeg' })
+                      : jpegBlob;
+                    resolve({
+                      inputType: 'image',
+                      mimeType: 'image/jpeg',
+                      base64: arrayBufferToBase64(ab),
+                      previewBlob: previewFile,
+                      isPdf: false,
+                      width: outW,
+                      height: outH,
+                      fileName: name
+                    });
+                  }).catch(reject);
+                }, 'image/jpeg', 0.90);
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.onerror = function () {
+              global.URL.revokeObjectURL(objUrl);
+              reject(new Error('IMAGE_DECODE_FAILED'));
+            };
+            img.src = objUrl;
+          });
+          return normalized;
+        } catch (_) {
+          // Fall through to raw image bytes if browser couldn't decode onto canvas
+        }
+      }
+
+      var fallbackMime = rawMime;
+      if (!fallbackMime || fallbackMime.indexOf('image/') !== 0) {
+        if (lowerName.endsWith('.png')) fallbackMime = 'image/png';
+        else if (lowerName.endsWith('.webp')) fallbackMime = 'image/webp';
+        else fallbackMime = 'image/jpeg';
+      }
+      var rawBuf = await file.arrayBuffer();
+      return {
+        inputType: 'image',
+        mimeType: fallbackMime,
+        base64: arrayBufferToBase64(rawBuf),
+        previewBlob: file,
+        isPdf: false,
+        fileName: name
+      };
+    },
+
+    extractPaperQuestion: async function (file, opts) {
+      var options = opts || {};
+      var key = this.getApiKey();
+      if (!key) throw new Error('NO_GEMINI_KEY');
+
+      if (options.onProgress) {
+        options.onProgress({ phase: 'preparing', step: 1, percent: 15, message: 'تحریری ورق کو پڑھنے کے لیے تیار کیا جا رہا ہے...' });
+      }
+      var norm = await this.normalizePaperForOcr(file);
+      var cachedPaperPayload = (norm.base64 && norm.base64.length <= 18 * 1024 * 1024)
+        ? { inputType: norm.inputType, base64: norm.base64, mimeType: norm.mimeType, fileName: norm.fileName }
+        : null;
+      global.__DARUL_IFTA_LAST_PAPER_PAYLOAD__ = cachedPaperPayload;
+
+      if (options.onProgress) {
+        options.onProgress({ phase: 'ocr', step: 2, percent: 48, message: 'ورق میں لکھی گئی تحریر نہایت احتیاط سے پڑھی جا رہی ہے...' });
+      }
+
+      var fetchFn = global.__SJAHM_ORIG_FETCH__ || global.fetch.bind(global);
+      var paperSysPrompt =
+        'آپ دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی کے انتہائی ذمہ دار، امین اور ماہر مخطوطہ و تحریر شناس (Handwritten & Document OCR Scholar) اور فقہی مترجم ہیں۔\n' +
+        'آپ کے سامنے سائل کے ہاتھ سے لکھے ہوئے یا مطبوعہ ورق کی تصویر/دستاویز ہے۔ آپ پر لازم ہے کہ اس ورق کے اندر موجود سوال کو نہایت ذمہ داری اور امانت داری کے ساتھ پڑھیں اور معیاری اردو میں منتقل کریں۔\n' +
+        'سخت ترین شرعی و علمی ضوابط:\n' +
+        '1. مکمل امانت داری: ورق کی ہر سطر، ہر لفظ، ہر عدد، رقم، تاریخ، شرط اور حاشیے میں لکھی گئی وضاحت کو مکمل احتیاط سے پڑھیں۔ اپنی طرف سے کوئی فرضی بات، اندازہ، کمی یا بیشی ہرگز نہ کریں اور نہ ہی سوال کا فتویٰ/جواب لکھیں!\n' +
+        '2. اصل زبان کا تحفظ ("original_text"): ورق جس بھی زبان یا رسم الخط میں لکھا گیا ہو (اردو، ہندی، انگریزی، رومن اردو، عربی، مراٹھی، گجراتی، بنگالی، یا مخلوط زبان)، اس کا اصل متن من و عن "original_text" میں محفوظ کریں، اور اس زبان کا اردو نام "detected_language" میں لکھیں (مثلاً "اردو"، "ہندی"، "انگریزی"، "رومن اردو"، "عربی"، "مراٹھی"، "گجراتی"، "بنگالی")۔ اگر اصل زبان اردو کے علاوہ کوئی بھی اور زبان ہو تو "is_non_urdu": true رکھیں، ورنہ false۔\n' +
+        '3. ذمہ دارانہ اردو منتقلی ("refined_question"): مفتی صاحب کے لیے سوال کا فصیح، سلیس اور ۱۰۰ فیصد درست اردو متن "refined_question" میں سائل ہی کے متکلم اسلوب (پہلے شخص کی زبانی) میں تیار کریں:\n' +
+        '   - اگر ورق پہلے ہی اردو میں ہو تو سائل کے الفاظ اور مفہوم کو برقرار رکھتے ہوئے صرف شکستہ خط یا املائی لغزش اور رموزِ اوقاف («،» «۔» «؟») درست کریں۔\n' +
+        '   - اگر ورق کسی دوسری زبان (مثلاً ہندی، انگریزی، رومن اردو، عربی، مراٹھی، گجراتی، بنگالی وغیرہ) میں ہو تو اس کا نہایت ذمہ دارانہ، دقیق اور بامحاورہ اردو ترجمہ کریں تاکہ مفتی صاحب کے سامنے ۱۰۰ فیصد درست اردو سوال پیش ہو۔ اگر ورق میں کوئی قرآنی آیت یا حدیث عربی میں درج ہو تو وہ عربی عبارت برقرار رکھتے ہوئے سوال کا حصہ اردو میں منتقل کریں۔\n' +
+        '4. اگر تصویر بالکل خالی ہو یا اس میں کوئی تحریر موجود نہ ہو تو "unreadable": true واپس کریں۔\n' +
+        '5. صرف اور صرف درج ذیل خالص JSON واپس کریں (کوئی اضافی تبصرہ نہیں):\n' +
+        '{"unreadable":false,"detected_language":"زبان کا اردو نام","is_non_urdu":false,"original_text":"ورق پر موجود اصل زبان کا ہو بہو متن","refined_question":"سائل کے سوال کا ۱۰۰ فیصد ذمہ دارانہ اور فصیح اردو متن","polite_formatted_question":"السلام علیکم ورحمۃ اللہ وبرکاتہ!\\nمحترم مفتیانِ کرام، دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی!\\n\\n[سائل کا درست شدہ اردو سوال]\\n\\nبراہِ کرم قرآن و سنت اور فہمِ سلف کی روشنی میں شرعی رہنمائی فرمائیں۔ جزاکم اللہ خیراً۔","generated_title":"مختصر علمی اردو عنوان","corrections":[{"original":"اصل/خام لفظ","corrected":"اردو/درست لفظ","reason":"اردو منتقلی / املائی تصحیح"}]}';
+
+      var mediaBlock = norm.inputType === 'document'
+        ? { type: 'document', data: norm.base64, mime_type: 'application/pdf' }
+        : { type: 'image', data: norm.base64, mime_type: norm.mimeType };
+
+      var payload = {
+        model: 'gemini-3.5-flash-lite',
+        store: false,
+        stream: true,
+        system_instruction: paperSysPrompt,
+        input: [
+          mediaBlock,
+          {
+            type: 'text',
+            text: 'اس ورق میں لکھے گئے سوال کو نہایت ذمہ داری اور امانت داری کے ساتھ مکمل پڑھیں، اصل زبان کا متن بھی محفوظ رکھیں اور مفتی صاحب کے لیے ۱۰۰ فیصد درست اردو میں منتقل کر کے مطلوبہ JSON واپس کریں۔'
+          }
+        ],
+        generation_config: {
+          thinking_level: 'low',
+          temperature: 0.05
+        }
+      };
+
+      var resp = await fetchFn('https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream',
+          'x-goog-api-key': key
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        throw new Error('Paper OCR HTTP ' + resp.status);
+      }
+
+      if (options.onProgress) {
+        options.onProgress({ phase: 'translating', step: 3, percent: 80, message: 'سوال کو ذمہ داری کے ساتھ معیاری اردو میں مرتب کیا جا رہا ہے...' });
+      }
+
+      var jsonOutput = await readSseInteractionText(resp);
+      var parsed = extractJsonBlock(jsonOutput);
+      if (!parsed || parsed.unreadable || !String(parsed.refined_question || '').trim()) {
+        throw new Error('UNREADABLE_PAPER');
+      }
+
+      var urduQuestion = String(parsed.refined_question || '').trim();
+      if (/^وعلیکم\s+السلام/.test(urduQuestion)) {
+        urduQuestion = urduQuestion.replace(/^وعلیکم\s+السلام(?:\s+ورحم[ۃت]\s+اللہ(?:\s+وبرکاتہ)?)?[\s،.!؟\-]*/i, '').trim();
+      }
+      var postDet = DarulIftaProofreader.refine(urduQuestion);
+      if (postDet && postDet.refined_question) {
+        urduQuestion = postDet.refined_question;
+      }
+
+      var origText = String(parsed.original_text || '').trim() || urduQuestion;
+      var detLang = String(parsed.detected_language || '').trim() || DarulIftaProofreader.detectLanguage(origText);
+      var isNonUrdu = Boolean(parsed.is_non_urdu) || detLang !== 'اردو' || DarulIftaProofreader.isNonUrduText(origText);
+      var finalPolite = DarulIftaProofreader.formatPoliteDarulIftaQuestion(urduQuestion);
+      var genTitle = String(parsed.generated_title || '').trim() || DarulIftaTitleEngine.synthesize(urduQuestion);
+
+      var mergedCorrs = [];
+      if (Array.isArray(parsed.corrections)) {
+        parsed.corrections.forEach(function (c) {
+          if (c && c.original && c.corrected && String(c.original).trim() !== String(c.corrected).trim()) {
+            mergedCorrs.push({
+              original: String(c.original).trim(),
+              corrected: String(c.corrected).trim(),
+              reason: String(c.reason || (isNonUrdu ? 'اردو ترجمہ' : 'تحریری تصحیح'))
+            });
+          }
+        });
+      }
+
+      if (options.onPartial) {
+        options.onPartial(urduQuestion);
+      }
+      if (options.onProgress) {
+        options.onProgress({ phase: 'done', step: 3, percent: 100, message: '✓ تحریری ورق سے آپ کا سوال مکمل ذمہ داری کے ساتھ اردو میں تیار ہو گیا!' });
+      }
+
+      return {
+        raw_transcript: origText,
+        original_text: origText,
+        refined_question: urduQuestion,
+        polite_formatted_question: finalPolite,
+        generatedTitle: genTitle,
+        detected_language: detLang,
+        is_non_urdu: isNonUrdu,
+        corrections: mergedCorrs,
+        previewBlob: norm.previewBlob,
+        isPdf: norm.isPdf,
+        fileName: norm.fileName,
+        mimeType: norm.mimeType,
+        confidence: 99,
+        thinking_applied: true
+      };
     },
 
     normalizeAudioForGemini: async function (blob, fileName) {
@@ -1083,100 +1468,98 @@
       if (!key) return null;
 
       var fetchFn = global.__SJAHM_ORIG_FETCH__ || global.fetch.bind(global);
-      var sysPrompt =
-        'آپ دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی کے ماہر علمی، فقہی اور لسانی پروف ریڈر ہیں۔\n' +
-        'آپ کا کام سائل (سوال پوچھنے والے) کی صوتی یا تحریری عبارت کی صرف املائی، نحوی، شرعی اصطلاحات، قرآنی/حدیثی عربی الفاظ اور رموزِ اوقاف کی تصحیح کرنا ہے۔\n' +
-        'سخت ترین اصول:\n' +
-        '1. عبارت کو ۱۰۰ فیصد سائل ہی کے متکلم اسلوب (پہلے شخص / سائل کی زبانی) میں رکھیں — ہرگز "وعلیکم السلام" یا فتویٰ کا جواب یا اپنی طرف سے کوئی تبصرہ نہ لکھیں!\n' +
-        '2. اگر عبارت میں رومن اردو یا دیوناگری ہندی الفاظ ہوں تو انہیں فصیح اور سلیس اردو رسم الخط میں منتقل کریں۔\n' +
-        '3. اگر عبارت میں کوئی قرآنی آیت یا عربی مقولہ بولا گیا ہو (جیسے یہدی الیہ من یشاء) تو اسے درست عربی املا و اعراب میں قوسین یا واوین میں لکھیں۔\n' +
-        '4. سائل کے اصل مفہوم، اعداد و شمار اور واقعات میں ذرہ برابر تبدیلی یا کمی بیشی نہ کریں۔\n' +
-        '5. اگر عبارت آخر سے ادھوری یا نامکمل ہو تو اپنی طرف سے نئے الفاظ بڑھا کر جملہ مکمل ہرگز نہ کریں، صرف موجود الفاظ کی املا اور اوقاف درست کریں۔\n' +
-        '6. صرف اور صرف درج ذیل خالص JSON واپس کریں (کوئی اضافی متن نہیں):\n' +
-        '{"refined_question":"سائل کی درست شدہ صاف اردو عبارت","polite_formatted_question":"السلام علیکم ورحمۃ اللہ وبرکاتہ!\\nمحترم مفتیانِ کرام، دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی!\\n\\n[سائل کی درست شدہ عبارت]\\n\\nبراہِ کرم قرآن و سنت اور فہمِ سلف کی روشنی میں شرعی رہنمائی فرمائیں۔ جزاکم اللہ خیراً۔","generated_title":"مختصر علمی و فقہی عنوان","thought_note":"ایک مختصر اردو جملے میں بتائیں کہ تھنکنگ موڈ نے کون سی صوتی، فقہی یا املائی اصلاحات کیں","corrections":[{"original":"خام لفظ","corrected":"درست لفظ","reason":"وجہ"}]}';
+      var audioPayload = (options.audioPayload && options.audioPayload.base64 && options.audioPayload.mimeType && options.audioPayload.base64.length <= 18 * 1024 * 1024)
+        ? options.audioPayload
+        : null;
+      var paperPayload = (!audioPayload && options.paperPayload && options.paperPayload.base64 && options.paperPayload.mimeType && options.paperPayload.base64.length <= 18 * 1024 * 1024)
+        ? options.paperPayload
+        : null;
 
-      var payload = {
-        model: 'gemini-3.5-flash-lite',
-        store: false,
-        stream: true,
-        system_instruction: sysPrompt,
-        input: 'سائل کی خام عبارت:\n' + cleanInput,
-        generation_config: {
-          thinking_level: options.deep ? 'medium' : 'low',
-          thinking_summaries: 'auto',
-          temperature: 0.1
+      var preDetectedLang = DarulIftaProofreader.detectLanguage(cleanInput);
+      var preIsNonUrdu = DarulIftaProofreader.isNonUrduText(cleanInput);
+
+      var sysPrompt =
+        'آپ دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی کے اعلیٰ ترین صوتی، فقہی، لسانی محقق اور مستند اردو مترجم و پروف ریڈر ہیں۔\n' +
+        'آپ کا کام سائل کی صوتی یا تحریری عبارت کو تقریباً ۱۰۰ فیصد صوتی، لسانی اور املائی درستی کے ساتھ خالص، سلیس اور معیاری اردو میں مرتب کرنا ہے تاکہ مفتی صاحب کو ہمیشہ ۱۰۰ فیصد درست اردو سوال پہنچے۔\n' +
+        'سخت ترین اصول:\n' +
+        '1. اگر ساتھ میں آڈیو منسلک ہو تو آڈیو ہی اصل ماخذ ہے: آڈیو کو غور سے سن کر خام ٹرانسکرپٹ کے ہر لفظ اور ہر مخرج کا تقابلی جائزہ لیں۔ جہاں ہم آواز حروف کی وجہ سے غلط لفظ لکھا گیا ہو — مثلاً «مرکز» کو «مرقد» (یاد رہے کہ سلفی/اہلِ حدیث دعوتی و تعلیمی ادارے «مرکز» کہلاتے ہیں جیسے مرکزِ امام بخاری، نہ کہ مرقد!)، «مسابقہ» کو «مصافحہ»، «توصیہ» کو «توسعہ»، «تحذیر» کو «تہذیب»، «سلسلہ» کو «انشلا»، «سجدۂ سہو» کو «سجدہ صحو»، «قعدہ» کو «قائدہ»، «رکعات» کو «رکات» — وہاں آڈیو کی اصل آواز اور سیاق کے مطابق ۱۰۰ فیصد درست لفظ لکھیں۔ اور اگر ساتھ میں تحریری ورق (تصویر/دستاویز) منسلک ہو تو اس ورق کے اصل الفاظ سے مطابقت رکھیں۔\n' +
+        '2. کسی بھی زبان سے ذمہ دارانہ اردو منتقلی: اگر سائل کا سوال کسی بھی غیر اردو زبان میں ہو (مثلاً ہندی، انگریزی، رومن اردو، عربی، مراٹھی، گجراتی، بنگالی، پنجابی یا مخلوط زبان)، تو:\n' +
+        '   - اصل زبان کے متن کو ہو بہو "original_text" میں محفوظ رکھیں، "detected_language" میں اس زبان کا اردو نام لکھیں (مثلاً "ہندی"، "انگریزی"، "رومن اردو"، "عربی"، "مراٹھی") اور "is_non_urdu": true رکھیں۔\n' +
+        '   - اور "refined_question" + "polite_formatted_question" + "generated_title" میں اس سوال کا نہایت ذمہ دارانہ، امین اور ۱۰۰ فیصد درست اردو ترجمہ لکھیں (البتہ سوال کے بیچ اگر کوئی قرآنی آیت یا حدیث کا عربی متن بطورِ حوالہ ہو تو اس عربی جملے کو برقرار رکھتے ہوئے سوال اردو میں رکھیں)۔ اگر اصل سوال پہلے ہی اردو میں ہو تو "is_non_urdu": false اور "detected_language": "اردو" رکھیں۔\n' +
+        '3. اگر سائل نے آڈیو یا ورق کے بعد عبارت میں خود کوئی اضافی جملہ یا وضاحت لکھی ہو تو سائل کا لکھا ہوا اضافہ ہرگز حذف نہ کریں بلکہ اسے بھی درست اردو میں شامل رکھیں۔\n' +
+        '4. عبارت کو ۱۰۰ فیصد سائل ہی کے متکلم اسلوب (پہلے شخص / سائل کی زبانی) میں رکھیں — ہرگز "وعلیکم السلام" یا فتویٰ کا جواب یا اپنی طرف سے کوئی تبصرہ نہ لکھیں!\n' +
+        '5. معیاری اردو املا (ان شاء اللہ، ما شاء اللہ، مسئلہ، مسائل، علمائے کرام، براہِ کرم، زکوٰۃ، درست زیرِ اضافت «ِ» یا ہمزۂ اضافت «ۂ / ٔ»، اور اردو رموزِ اوقاف «،» «؛» «۔» «؟») کا مکمل التزام کریں، اور سائل کے اصل مفہوم، اعداد و شمار اور واقعات میں ذرہ برابر تبدیلی نہ کریں۔\n' +
+        '6. صرف اور صرف درج ذیل خالص JSON واپس کریں (کوئی اضافی متن نہیں):\n' +
+        '{"detected_language":"زبان کا اردو نام","is_non_urdu":false,"original_text":"اصل زبان کا متن","refined_question":"سائل کی ۱۰۰ فیصد درست شدہ صاف اردو عبارت","polite_formatted_question":"السلام علیکم ورحمۃ اللہ وبرکاتہ!\\nمحترم مفتیانِ کرام، دار الافتاء صوبائی جمعیت اہلِ حدیث ممبئی!\\n\\n[سائل کی درست شدہ اردو عبارت]\\n\\nبراہِ کرم قرآن و سنت اور فہمِ سلف کی روشنی میں شرعی رہنمائی فرمائیں۔ جزاکم اللہ خیراً۔","generated_title":"مختصر علمی اردو عنوان","corrections":[{"original":"خام لفظ","corrected":"درست اردو لفظ","reason":"وجہ"}]}';
+
+      var runStreamPass = async function (useMedia) {
+        var inputBlock;
+        if (useMedia && audioPayload) {
+          inputBlock = [
+            { type: 'audio', data: audioPayload.base64, mime_type: audioPayload.mimeType },
+            {
+              type: 'text',
+              text: (options.userEditedAfterAudio
+                ? 'منسلک آڈیو اور سائل کی موجودہ عبارت کا تقابل کر کے صوتی، املائی اور لسانی درستی کے ساتھ ۱۰۰ فیصد معیاری اردو میں مرتب کریں (سائل کے کسی اضافی تحریری جملے کو حذف نہ کریں):\n'
+                : 'منسلک آڈیو کو غور سے سن کر اس ابتدائی ٹرانسکرپٹ کے ہر لفظ کی صوتی تصدیق کریں اور اگر کسی اور زبان میں ہو تو اصل زبان محفوظ رکھتے ہوئے ۱۰۰ فیصد درست اردو املا و اوقاف میں منتقل کریں:\n') + cleanInput
+            }
+          ];
+        } else if (useMedia && paperPayload) {
+          inputBlock = [
+            {
+              type: paperPayload.inputType === 'document' ? 'document' : 'image',
+              data: paperPayload.base64,
+              mime_type: paperPayload.mimeType
+            },
+            {
+              type: 'text',
+              text: 'منسلک تحریری ورق اور سائل کی موجودہ عبارت کا تقابل کر کے ۱۰۰ فیصد ذمہ دارانہ اور درست اردو میں مرتب کریں (سائل کے کسی اضافی جملے کو حذف نہ کریں):\n' + cleanInput
+            }
+          ];
+        } else {
+          inputBlock = (preIsNonUrdu
+            ? ('سائل کا سوال (' + preDetectedLang + ') میں ہے — اس کا اصل متن "original_text" میں محفوظ رکھتے ہوئے نہایت ذمہ داری اور امانت داری کے ساتھ ۱۰۰ فیصد درست اور فصیح اردو میں منتقل کریں:\n')
+            : 'سائل کی خام عبارت:\n') + cleanInput;
         }
+
+        var payload = {
+          model: 'gemini-3.5-flash-lite',
+          store: false,
+          stream: true,
+          system_instruction: sysPrompt,
+          input: inputBlock,
+          generation_config: {
+            thinking_level: (!useMedia && options.deep) ? 'medium' : 'low',
+            temperature: 0.05
+          }
+        };
+
+        var resp = await fetchFn('https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'text/event-stream',
+            'x-goog-api-key': key
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) {
+          throw new Error('Thinking API HTTP ' + resp.status);
+        }
+
+        return readSseInteractionText(resp);
       };
 
-      var resp = await fetchFn('https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
-          'x-goog-api-key': key
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!resp.ok) {
-        throw new Error('Thinking API HTTP ' + resp.status);
-      }
-
-      var thoughtSummaries = '';
       var jsonOutputAcc = '';
-      var announcedThought = false;
-
-      if (resp.body && typeof resp.body.getReader === 'function') {
-        var reader = resp.body.getReader();
-        var decoder = new TextDecoder('utf-8');
-        var sseBuffer = '';
-
-        while (true) {
-          var chunk = await reader.read();
-          if (chunk.done) break;
-          sseBuffer += decoder.decode(chunk.value, { stream: true });
-          var lines = sseBuffer.split(/\r?\n/);
-          sseBuffer = lines.pop() || '';
-
-          for (var li = 0; li < lines.length; li++) {
-            var ln = lines[li].trim();
-            if (ln.indexOf('data:') !== 0) continue;
-            var rawJson = ln.slice(5).trim();
-            if (!rawJson || rawJson === '[DONE]') continue;
-            try {
-              var ev = JSON.parse(rawJson);
-              if (ev.event_type === 'step.start' && ev.step && ev.step.type === 'thought') {
-                if (!announcedThought && options.onThought) {
-                  announcedThought = true;
-                  options.onThought('🧠 تھنکنگ موڈ: فقہی اصطلاحات، قرآنی الفاظ اور سیاق و سباق کی گہری جانچ جاری ہے...');
-                }
-              } else if (ev.event_type === 'step.delta' && ev.delta) {
-                if (ev.delta.type === 'thought_summary' && ev.delta.content && ev.delta.content.text) {
-                  thoughtSummaries += ev.delta.content.text;
-                  if (options.onThought) {
-                    options.onThought('🧠 تھنکنگ تجزیہ: ' + thoughtSummaries.slice(-160));
-                  }
-                } else if (ev.delta.type === 'text' && ev.delta.text) {
-                  jsonOutputAcc += ev.delta.text;
-                }
-              }
-            } catch (_) {}
-          }
+      if (audioPayload || paperPayload) {
+        try {
+          jsonOutputAcc = await runStreamPass(true);
+        } catch (_) {
+          jsonOutputAcc = await runStreamPass(false);
         }
       } else {
-        var fullTxt = await resp.text();
-        var dataLines = fullTxt.split(/\r?\n/);
-        for (var di = 0; di < dataLines.length; di++) {
-          var dln = dataLines[di].trim();
-          if (dln.indexOf('data:') === 0) {
-            try {
-              var dev = JSON.parse(dln.slice(5).trim());
-              if (dev.event_type === 'step.delta' && dev.delta && dev.delta.type === 'text' && dev.delta.text) {
-                jsonOutputAcc += dev.delta.text;
-              }
-            } catch (_) {}
-          }
-        }
+        jsonOutputAcc = await runStreamPass(false);
       }
 
       var parsed = extractJsonBlock(jsonOutputAcc);
@@ -1186,47 +1569,54 @@
       }
 
       var candidateRefined = String(parsed.refined_question || '').trim();
-      // Deterministic safety guard: never allow an accidentally generated reply ("وعلیکم السلام") to replace the user's question
       if (/^وعلیکم\s+السلام/.test(candidateRefined)) {
         candidateRefined = localDet.refined_question || cleanInput;
       }
 
-      var mergedCorrections = [];
-      var seenC = {};
-      var addCorr = function (c) {
-        if (!c || !c.original || !c.corrected || c.original === c.corrected) return;
-        var k = c.original + '=>' + c.corrected;
-        if (!seenC[k]) {
-          seenC[k] = true;
-          mergedCorrections.push({
-            original: String(c.original),
-            corrected: String(c.corrected),
-            reason: String(c.reason || 'تھنکنگ موڈ علمی و املائی اصلاح')
-          });
-        }
-      };
-      (localDet.corrections || []).forEach(addCorr);
-      if (Array.isArray(parsed.corrections)) parsed.corrections.forEach(addCorr);
-
       var postDet = DarulIftaProofreader.refine(candidateRefined);
       if (postDet && postDet.refined_question) {
         candidateRefined = postDet.refined_question;
-        (postDet.corrections || []).forEach(addCorr);
+      }
+
+      var mergedCorrections = [];
+      var seenOrig = {};
+      var addCorr = function (c) {
+        if (!c || !c.original || !c.corrected || String(c.original).trim() === String(c.corrected).trim()) return;
+        var normOrig = normalizeUrduForMatch(c.original) || String(c.original).trim();
+        if (!seenOrig[normOrig]) {
+          seenOrig[normOrig] = true;
+          mergedCorrections.push({
+            original: String(c.original).trim(),
+            corrected: String(c.corrected).trim(),
+            reason: String(c.reason || 'صوتی و املائی اصلاح')
+          });
+        }
+      };
+      if (Array.isArray(parsed.corrections)) parsed.corrections.forEach(addCorr);
+      if (postDet && Array.isArray(postDet.corrections)) postDet.corrections.forEach(addCorr);
+      if (!preIsNonUrdu) {
+        (localDet.corrections || []).forEach(addCorr);
       }
 
       var finalPolite = DarulIftaProofreader.formatPoliteDarulIftaQuestion(candidateRefined);
+      var resolvedOrigText = String(parsed.original_text || '').trim() || cleanInput;
+      var resolvedLang = String(parsed.detected_language || '').trim() || preDetectedLang;
+      var resolvedIsNonUrdu = Boolean(parsed.is_non_urdu) || preIsNonUrdu || (resolvedLang !== 'اردو');
 
       return {
         raw_transcript: cleanInput,
+        original_text: resolvedOrigText,
         refined_question: candidateRefined,
         polite_formatted_question: finalPolite,
         generatedTitle: String(parsed.generated_title || '').trim() || DarulIftaTitleEngine.synthesize(candidateRefined),
-        thought_note: String(parsed.thought_note || '').trim() || 'تھنکنگ موڈ کے ذریعے صوتی املا، اوقاف اور شرعی اصطلاحات کی تصدیق و درستی مکمل کر لی گئی۔',
         corrections: mergedCorrections,
-        detected_language: DarulIftaProofreader.detectLanguage(candidateRefined),
+        detected_language: resolvedLang,
+        is_non_urdu: resolvedIsNonUrdu,
         multiple_questions: DarulIftaProofreader.detectMultipleQuestions(candidateRefined),
         confidence: 99,
         thinking_applied: true,
+        multimodal_audio_verified: Boolean(audioPayload),
+        multimodal_paper_verified: Boolean(paperPayload),
         verification_passed: true
       };
     },
@@ -1245,9 +1635,13 @@
         options.onProgress({ phase: 'decoding', percent: 12, message: 'آڈیو فائل تیار کی جا رہی ہے...' });
       }
       var norm = await this.normalizeAudioForGemini(blob, options.fileName);
+      var cachedAudioPayload = (norm.base64 && norm.base64.length <= 18 * 1024 * 1024)
+        ? { base64: norm.base64, mimeType: norm.mimeType }
+        : null;
+      global.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ = cachedAudioPayload;
 
       if (options.onProgress) {
-        options.onProgress({ phase: 'transcribing', percent: 36, message: 'گوگل Gemini صوتی انجن آپ کی آڈیو کو اردو تحریر میں بدل رہا ہے...' });
+        options.onProgress({ phase: 'transcribing', percent: 38, message: 'صوتی انجن آپ کی آڈیو کو اردو تحریر میں بدل رہا ہے...' });
       }
 
       var fetchFn = global.__SJAHM_ORIG_FETCH__ || global.fetch.bind(global);
@@ -1289,7 +1683,6 @@
         }
         rawSpoken = textParts.filter(Boolean).join(' ').trim();
       } else {
-        // Fallback to generateContent endpoint on gemini-transcribe-1 if interactions ever returns transient error
         var gcResp = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/gemini-transcribe-1:generateContent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -1298,7 +1691,7 @@
           })
         });
         if (!gcResp.ok) {
-          throw new Error('Gemini Transcribe HTTP ' + txResp.status);
+          throw new Error('Audio Transcribe HTTP ' + txResp.status);
         }
         var gcData = await gcResp.json();
         var gcParts = (((gcData || {}).candidates || [])[0] || {}).content;
@@ -1308,59 +1701,65 @@
       }
 
       if (!rawSpoken) {
-        return { text: '', segments: [], durationSeconds: norm.durationSeconds, engine: 'gemini-transcribe-1' };
+        return { text: '', segments: [], durationSeconds: norm.durationSeconds, engine: 'audio-transcribe-1' };
       }
 
-      // Immediately stream the <1s Gemini Transcribe 1 output right into #questionBody!
+      var quickDet = DarulIftaProofreader.refine(rawSpoken);
+      var quickDraft = (quickDet && quickDet.refined_question) || rawSpoken;
       if (options.onPartial) {
-        options.onPartial(rawSpoken);
+        options.onPartial(quickDraft);
       }
 
-      var useThinking = options.enableThinking !== undefined ? Boolean(options.enableThinking) : this.isThinkingEnabled();
+      var useThinking = options.enableThinking !== undefined ? Boolean(options.enableThinking) : true;
       var thinkingResult = null;
 
       if (useThinking) {
         if (options.onProgress) {
           options.onProgress({
             phase: 'thinking',
-            percent: 76,
-            message: '🧠 تھنکنگ موڈ: شرعی اصطلاحات، قرآنی الفاظ اور اوقاف کی علمی جانچ جاری ہے...'
+            percent: 78,
+            message: 'آواز سے ہر لفظ، املا اور اردو مفہوم کی حتمی تصدیق جاری ہے...'
           });
         }
         try {
           thinkingResult = await this.refineWithThinking(rawSpoken, {
             deep: false,
-            onThought: options.onThought
+            audioPayload: cachedAudioPayload
           });
           if (thinkingResult && thinkingResult.refined_question && options.onPartial) {
             options.onPartial(thinkingResult.refined_question);
           }
         } catch (thErr) {
-          console.warn('Gemini Thinking pass note:', thErr && thErr.message);
+          console.warn('Multimodal verification pass note:', thErr && thErr.message);
         }
       }
 
       if (options.onProgress) {
-        options.onProgress({ phase: 'done', percent: 100, message: '✓ آڈیو سے آپ کا سوال مکمل درستی کے ساتھ تیار ہے!' });
+        options.onProgress({ phase: 'done', percent: 100, message: '✓ آڈیو سے آپ کا سوال مکمل درستی کے ساتھ اردو میں تیار ہے!' });
       }
 
+      var finalBest = (thinkingResult && thinkingResult.refined_question) || quickDraft;
+      var spokenNonUrdu = Boolean(thinkingResult && thinkingResult.is_non_urdu) || DarulIftaProofreader.isNonUrduText(rawSpoken);
+      var spokenLang = (thinkingResult && thinkingResult.detected_language) || DarulIftaProofreader.detectLanguage(rawSpoken);
       return {
         text: rawSpoken,
-        refined_question: (thinkingResult && thinkingResult.refined_question) || rawSpoken,
-        polite_formatted_question: (thinkingResult && thinkingResult.polite_formatted_question) || '',
+        original_text: (thinkingResult && thinkingResult.original_text) || rawSpoken,
+        detected_language: spokenLang,
+        is_non_urdu: spokenNonUrdu,
+        refined_question: finalBest,
+        polite_formatted_question: (thinkingResult && thinkingResult.polite_formatted_question) || (quickDet && quickDet.polite_formatted_question) || '',
         generatedTitle: (thinkingResult && thinkingResult.generatedTitle) || '',
-        thought_note: (thinkingResult && thinkingResult.thought_note) || '',
-        corrections: (thinkingResult && thinkingResult.corrections) || [],
+        corrections: (thinkingResult && thinkingResult.corrections) || (quickDet && quickDet.corrections) || [],
         thinking_applied: Boolean(thinkingResult && thinkingResult.thinking_applied),
         segments: [{
           timestamp: '00:00',
           start_seconds: 0,
           end_seconds: norm.durationSeconds || 10,
-          text: (thinkingResult && thinkingResult.refined_question) || rawSpoken,
+          text: finalBest,
           confidence: 99
         }],
         durationSeconds: norm.durationSeconds || 1,
-        engine: useThinking ? 'gemini-transcribe-1+thinking' : 'gemini-transcribe-1'
+        engine: useThinking ? 'smart-audio+multimodal-verification' : 'smart-audio'
       };
     }
   };
@@ -1801,7 +2200,7 @@
           clearTimeout(connectGuard);
           self.wsReady = true;
           if (self.isRecording && !self.isStopping && self.opts.onSpeechNote) {
-            self.opts.onSpeechNote('⚡ گوگل Gemini لائیو اردو انجن فعال — اطمینان سے بولتے جائیں، الفاظ فوراً نیچے لکھے جا رہے ہیں');
+            self.opts.onSpeechNote('⚡ لائیو اردو انجن فعال — اطمینان سے بولتے جائیں، الفاظ فوراً نیچے لکھے جا رہے ہیں');
           }
           // Flush any audio spoken during the 150ms handshake so first syllable is never lost!
           while (self._wsPreQueue.length > 0 && ws.readyState === 1) {
@@ -1911,7 +2310,7 @@
         this.opts.onStart({ speechSupported: true, mode: 'gemini_live', lang: this.lang });
       }
       if (this.opts.onSpeechNote) {
-        this.opts.onSpeechNote('⚡ گوگل Gemini لائیو اردو انجن جڑ رہا ہے — آپ ابھی بولنا شروع کر سکتے ہیں...');
+        this.opts.onSpeechNote('⚡ لائیو اردو انجن جڑ رہا ہے — آپ ابھی بولنا شروع کر سکتے ہیں...');
       }
 
       var fallbackTriggered = false;
@@ -2464,9 +2863,20 @@
     this._finishEmitted = true;
     this._commitCurrentSpeechInstance();
     var fullRaw = String(this.priorInstancesText || this.sessionFinalTranscript || '').trim();
-    var joinedFinal = joinAroundCursor(this.prefixBeforeCursor, fullRaw, this.suffixAfterCursor);
+    var quickSpokenRef = fullRaw ? DarulIftaProofreader.refine(fullRaw) : null;
+    var cleanSpoken = (quickSpokenRef && quickSpokenRef.refined_question) || fullRaw;
+    var joinedFinal = joinAroundCursor(this.prefixBeforeCursor, cleanSpoken, this.suffixAfterCursor);
     var durationSec = Math.max(1, this.seconds);
-    var refinement = fullRaw ? DarulIftaProofreader.refine(joinedFinal.text || fullRaw) : null;
+    var refinement = cleanSpoken ? DarulIftaProofreader.refine(joinedFinal.text || cleanSpoken) : null;
+
+    if (blob && blob.size > 400 && blob.size <= 13 * 1024 * 1024 && typeof blob.arrayBuffer === 'function') {
+      blob.arrayBuffer().then(function (ab) {
+        global.__DARUL_IFTA_LAST_AUDIO_PAYLOAD__ = {
+          base64: arrayBufferToBase64(ab),
+          mimeType: mimeType || 'audio/wav'
+        };
+      }).catch(function () {});
+    }
 
     if (this.opts.onFinish) {
       this.opts.onFinish({
