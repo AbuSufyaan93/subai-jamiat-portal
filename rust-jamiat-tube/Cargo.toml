@@ -1,0 +1,21 @@
+[package]
+name = "jamiat-tube-server"
+version = "1.0.0"
+edition = "2021"
+description = "Jamiat Tube Authoritative Upload, Review, Revision & Governance Backend (Subai Jamiat Ahle Hadees Mumbai)"
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors", "fs"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+rand = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
+regex = "1"
+urlencoding = "2"

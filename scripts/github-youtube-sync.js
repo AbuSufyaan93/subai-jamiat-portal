@@ -69,11 +69,13 @@ async function runCloudPortalSync() {
       continue;
     }
 
+    if (raw.channelId && raw.channelId !== core.CHANNEL_ID) continue;
     const curated = await core.curateRawYoutubeEntry(raw, {});
     if (!curated) continue;
 
     const compact = {
       id: curated.id,
+      channelId: core.CHANNEL_ID,
       title: curated.title,
       romanTitle: curated.romanTitle || '',
       speaker: curated.speaker,
@@ -99,7 +101,52 @@ async function runCloudPortalSync() {
     existingByYtId.set(compact.youtubeId, compact);
   }
 
-  if (newCompactItems.length === 0 && updatedViewsCount === 0 && fs.existsSync(CATALOG_FILE)) {
+  // Sweep recent primary items via YouTube oEmbed to remove any video made Private or Deleted on YouTube
+  const removedAlerts = [];
+  const recentPrimary = items.filter(v => v && v.youtubeId && v.playlistIndex === undefined).slice(0, 25);
+  for (const cand of recentPrimary) {
+    try {
+      const oUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + cand.youtubeId)}&format=json`;
+      const oRes = await fetch(oUrl);
+      if (oRes.status === 401 || oRes.status === 403 || oRes.status === 404) {
+        removedAlerts.push({
+          youtubeId: cand.youtubeId,
+          id: cand.id,
+          title: cand.title,
+          reason: oRes.status === 404 ? 'یوٹیوب سے حذف شدہ (404)' : 'یوٹیوب پر نجی / غیر دستیاب (Private)',
+          detectedAt: new Date().toISOString()
+        });
+      } else if (oRes.ok) {
+        const oJson = await oRes.json().catch(() => null);
+        if (oJson && oJson.author_url && !/SubaiJamiatAhleHadeesMumbai|UCa1cAEfNGnpPnaIqNa_-BJw/i.test(oJson.author_url)) {
+          removedAlerts.push({
+            youtubeId: cand.youtubeId,
+            id: cand.id,
+            title: cand.title,
+            reason: 'غیر سرکاری یوٹیوب چینل کا مواد خارج کیا گیا',
+            detectedAt: new Date().toISOString()
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (removedAlerts.length > 0) {
+    const removedYtSet = new Set(removedAlerts.map(a => a.youtubeId));
+    items = items.filter(v => !v || !removedYtSet.has(v.youtubeId));
+    const alertsPath = path.join(ROOT, 'api', 'jamiat-tube', 'removed-videos-alerts.json');
+    fs.mkdirSync(path.dirname(alertsPath), { recursive: true });
+    let prevAlerts = [];
+    if (fs.existsSync(alertsPath)) {
+      try { prevAlerts = JSON.parse(fs.readFileSync(alertsPath, 'utf8')); } catch (_) {}
+    }
+    fs.writeFileSync(alertsPath, JSON.stringify([...removedAlerts, ...prevAlerts].slice(0, 200), null, 2), 'utf8');
+  }
+
+  // Enforce strict official channelId on all items
+  items = items.filter(v => v && (!v.channelId || v.channelId === core.CHANNEL_ID)).map(v => Object.assign({ channelId: core.CHANNEL_ID }, v));
+
+  if (newCompactItems.length === 0 && updatedViewsCount === 0 && removedAlerts.length === 0 && fs.existsSync(CATALOG_FILE)) {
     console.log('[GitHubSync] No new YouTube videos or shorts since last sync.');
     return;
   }
@@ -122,6 +169,7 @@ async function runCloudPortalSync() {
   // Update api/youtube-live-catalog.json
   const primaryValid = items.filter(v =>
     v &&
+    (!v.channelId || v.channelId === core.CHANNEL_ID) &&
     v.playlistIndex === undefined &&
     !core.EXCLUDED_SPEAKERS_RE.test(`${v.title || ''} ${v.speaker || ''}`)
   );
@@ -134,7 +182,9 @@ async function runCloudPortalSync() {
 
   const catalogPayload = {
     channelId: core.CHANNEL_ID,
+    channelHandle: '@SubaiJamiatAhleHadeesMumbai',
     syncedAt: new Date().toISOString(),
+    removedAlertsCount: removedAlerts.length,
     latestVideoEmbedUrl: stdSorted[0] ? `https://www.youtube.com/embed/${stdSorted[0].youtubeId}` : '',
     latestVideoTitle: stdSorted[0] ? stdSorted[0].title : '',
     latestVideos: stdSorted.slice(0, 50),
@@ -166,10 +216,10 @@ async function runCloudPortalSync() {
               id: item.id,
               title: item.title,
               subtitle: item.speaker,
-              snippet: `${item.category} • ${item.isReel ? 'اسلامک ریل / شارٹ' : 'علمی بیان'}`,
+              snippet: `${item.category} • ${item.isReel ? 'جمعیت ٹیوب ریل / شارٹ' : 'علمی بیان'}`,
               extra: item.romanTitle || '',
               categoryKey: 'media',
-              categoryLabel: item.isReel ? 'اسلامک ریلز' : 'ویڈیو بیانات',
+              categoryLabel: item.isReel ? 'جمعیت ٹیوب ریلز' : 'ویڈیو بیانات',
               url: `/video-gallery?q=${encodeURIComponent(item.title)}`
             });
           }

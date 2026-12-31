@@ -2,7 +2,7 @@
  * ============================================================================
  * SUBAI JAMIAT AHLE HADEES MUMBAI — REAL-TIME BROWSER AUTO-SYNC ENGINE
  * ============================================================================
- * Keeps Islamic Tube (/video-gallery, /videos, /media, /bayanat) AND the
+ * Keeps Jamiat Tube (/video-gallery, /videos, /media, /bayanat) AND the
  * website's "تازہ ترین بیان" sidebar widget 100% up-to-date automatically:
  *   1. Reads /api/public/youtube/live-delta (or static ./api/youtube-live-catalog.json)
  *   2. Checks live YouTube UULF (Long-Form Videos) & UUSH (Shorts/Reels) feeds
@@ -14,11 +14,15 @@
   if (window.__SJAHM_YT_LIVE_AUTOSYNC_INIT__) return;
   window.__SJAHM_YT_LIVE_AUTOSYNC_INIT__ = true;
 
-  var CHANNEL_SUFFIX = 'a1cAEfNGnpPnaIqNa_-BJw';
+  var OFFICIAL_CHANNEL_ID = 'UCa1cAEfNGnpPnaIqNa_-BJw';
+  var OFFICIAL_CHANNEL_HANDLE = '@SubaiJamiatAhleHadeesMumbai';
+  var CHANNEL_SUFFIX = OFFICIAL_CHANNEL_ID.slice(2); // a1cAEfNGnpPnaIqNa_-BJw
   var FEED_VIDEOS_URL = 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF' + CHANNEL_SUFFIX;
   var FEED_SHORTS_URL = 'https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH' + CHANNEL_SUFFIX;
-  var RSS_CACHE_KEY = 'sjahm_yt_live_rss_cache_v1';
+  var RSS_CACHE_KEY = 'sjahm_yt_live_rss_cache_v2';
   var RSS_TTL_MS = 4 * 60 * 1000; // 4 minutes cache
+  window.__SJAHM_OFFICIAL_CHANNEL_ID__ = OFFICIAL_CHANNEL_ID;
+  window.__SJAHM_OFFICIAL_CHANNEL_HANDLE__ = OFFICIAL_CHANNEL_HANDLE;
 
   var EXCLUDED_RE = /سرفراز\s*فیضی|sarf(?:a)?raz\s*faizi|کمال\s*الدین\s*سنابلی|kamal\s*ud\s*din\s*sanabili|kamaluddin\s*sanabili|کفایت\s*اللہ\s*سنابلی|kifayatullah\s*sanabili/i;
 
@@ -170,6 +174,8 @@
     var rawTitle = String(entry.title || '').trim();
     var rawDesc = String(entry.description || '').trim();
     if (!ytId || EXCLUDED_RE.test(rawTitle + ' ' + rawDesc)) return null;
+    if (entry.channelId && entry.channelId !== OFFICIAL_CHANNEL_ID) return null;
+    if (entry.author && !/subai\s*jamiat|صوبائی\s*جمعیت/i.test(String(entry.author))) return null;
 
     var clean = rawTitle.replace(/#[A-Za-z_\u0600-\u06FF][A-Za-z0-9_\u0600-\u06FF]*/g, '').trim();
     var segs = clean.split(/\s*\|\s*/).filter(Boolean);
@@ -218,6 +224,7 @@
 
     return {
       id: 'yt-auto-' + (isReel ? 'reel-' : 'vid-') + ytId,
+      channelId: OFFICIAL_CHANNEL_ID,
       youtubeId: ytId,
       title: urduTitle,
       romanTitle: rawTitle,
@@ -229,8 +236,8 @@
       duration: isReel ? '0:55' : '32:00',
       date: dateOnly,
       publishedAt: pubIso,
-      youtubeViews: 120,
-      viewsCount: 120,
+      youtubeViews: Number(entry.youtubeViews || entry.viewsCount || 0),
+      viewsCount: Number(entry.viewsCount || entry.youtubeViews || 0),
       episodeNumber: epNum,
       episodeLabel: epLbl
     };
@@ -255,12 +262,21 @@
     return prefix + '/api/youtube-live-catalog.json?t=' + bucket;
   }
 
+  function isOfficialFeedMeta(feedMeta) {
+    if (!feedMeta) return true;
+    var fLink = String(feedMeta.link || '') + ' ' + String(feedMeta.url || '');
+    if (fLink && fLink.indexOf(CHANNEL_SUFFIX) === -1 && !/SubaiJamiatAhleHadeesMumbai/i.test(fLink)) {
+      return false;
+    }
+    return true;
+  }
+
   async function fetchRssViaJsonBridge(forceFresh) {
     try {
       if (!forceFresh) {
         var cached = JSON.parse(localStorage.getItem(RSS_CACHE_KEY) || 'null');
         if (cached && (Date.now() - cached.ts) < RSS_TTL_MS && Array.isArray(cached.items)) {
-          return cached.items;
+          return cached.items.filter(function (it) { return !it.channelId || it.channelId === OFFICIAL_CHANNEL_ID; });
         }
       }
       var urls = [
@@ -272,16 +288,16 @@
       }));
       var curated = [];
       results.forEach(function (res, idx) {
-        if (res && res.status === 'ok' && Array.isArray(res.items)) {
+        if (res && res.status === 'ok' && isOfficialFeedMeta(res.feed) && Array.isArray(res.items)) {
           res.items.forEach(function (entry) {
             var item = curateClientEntry(entry, urls[idx].isReel);
-            if (item) curated.push(item);
+            if (item && item.channelId === OFFICIAL_CHANNEL_ID) curated.push(item);
           });
         }
       });
       if (curated.length > 0) {
         try {
-          localStorage.setItem(RSS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: curated }));
+          localStorage.setItem(RSS_CACHE_KEY, JSON.stringify({ ts: Date.now(), channelId: OFFICIAL_CHANNEL_ID, items: curated }));
         } catch (_) {}
       }
       return curated;
@@ -300,18 +316,20 @@
       var newestEmbed = '';
       var newestTitle = '';
 
-      // 1. If manual trigger on Express backend, call POST /api/public/youtube/sync-now
+      // 1. If manual trigger on Express/Rust backend, call POST /api/public/youtube/sync-now
       var isGithubPages = window.location.hostname.indexOf('github.io') !== -1;
       if (options.isManual && !isGithubPages) {
         try {
           var syncRes = await fetch('/api/public/youtube/sync-now', { method: 'POST' });
           if (syncRes.ok) {
             var syncJson = await syncRes.json();
-            if (syncJson && syncJson.catalog) {
+            if (syncJson && syncJson.catalog && (!syncJson.catalog.channelId || syncJson.catalog.channelId === OFFICIAL_CHANNEL_ID)) {
               var cat = syncJson.catalog;
               newestEmbed = cat.latestVideoEmbedUrl || '';
               newestTitle = cat.latestVideoTitle || '';
-              collected = collected.concat(cat.latestVideos || [], cat.latestReels || []);
+              collected = collected.concat(cat.latestVideos || [], cat.latestReels || []).filter(function (v) {
+                return v && (!v.channelId || v.channelId === OFFICIAL_CHANNEL_ID);
+              });
             }
           }
         } catch (_) {}
@@ -323,10 +341,12 @@
           var res = await fetch(resolveCatalogUrl());
           if (res.ok) {
             var data = await res.json();
-            if (data) {
+            if (data && (!data.channelId || data.channelId === OFFICIAL_CHANNEL_ID)) {
               newestEmbed = data.latestVideoEmbedUrl || '';
               newestTitle = data.latestVideoTitle || '';
-              collected = collected.concat(data.latestVideos || [], data.latestReels || []);
+              collected = collected.concat(data.latestVideos || [], data.latestReels || []).filter(function (v) {
+                return v && (!v.channelId || v.channelId === OFFICIAL_CHANNEL_ID);
+              });
             }
           }
         } catch (_) {}

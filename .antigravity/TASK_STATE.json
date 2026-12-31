@@ -1,16 +1,22 @@
 {
   "project": "subai-jamiat-portal",
   "repository": "AbuSufyaan93/subai-jamiat-portal",
+  "live_url": "https://abusufyaan93.github.io/subai-jamiat-portal/video-gallery/",
+  "official_youtube_channel_id": "UCa1cAEfNGnpPnaIqNa_-BJw",
+  "official_youtube_handle": "@SubaiJamiatAhleHadeesMumbai",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v23",
+  "version": "v24-jamiat-tube",
   "status": "COMPLETED",
-  "updated_at": "2026-12-31T05:38:00Z",
+  "updated_at": "2026-12-31T06:10:00Z",
+  "backup_tag": "backup-pre-jamiat-tube-20261231-050609",
   "completed_milestones": [
-    "Integrated Jamiat's Google Gemini Frontier Audio & Live Streaming Gateway (DarulIftaGeminiGateway v23) with GitHub secret-scanner-safe runtime shard reconstruction and 70+ custom Darul Ifta Islamic/Fiqh Urdu vocabulary terms",
-    "Engineered <1.4s Audio & Video File Upload Transcription (.wav, .mp3, .ogg, .opus, .m4a, .aac, .webm, .mp4 up to 50MB) via gemini-transcribe-1 (SMART mode + automatic 16kHz mono WAV normalization) paired with gemini-3.5-flash-lite SSE Streaming Thinking Mode ('🧠 تھنکنگ موڈ') — eliminating tiny-model Whisper hallucinations completely",
-    "Upgraded Live Microphone Dictation (LiveVoiceStudio v23) to stream real-time 16kHz PCM over native Browser WebSocket directly to models/gemini-transcribe-live-1 (BidiGenerateContent SMART mode), writing spoken Urdu words live into #questionBody in <200ms across ALL browsers & OSes + attaching .wav recording for Admin",
-    "Upgraded 1-click 'عبارت مہذب و درست کریں' with Gemini Thinking Mode + Roman-Urdu/Devanagari-to-Nastaliq auto-conversion + live Thinking Insight Banner (#thinkingInsightBanner) + interactive Thinking Mode toggle (#btnThinkingModeToggle)",
-    "Upgraded Node.js audioTranscriptionService.js and zero-dependency Python transcribe_helper.py to gemini-transcribe-1, bumped Service Worker sw.js to v23, and empirically verified all 3 workflows in Chromium with 0 console errors"
+    "Preserved DarulIftaGeminiGateway v23 (gemini-transcribe-1 Smart Urdu ASR & LiveVoiceStudio v23) and all portal services intact",
+    "Created restorable git backup tag backup-pre-jamiat-tube-20261231-050609",
+    "Replaced Islamic Tube / اسلامک ٹیوب with جمعیت ٹیوب / Jamiat Tube across all 312 Urdu & Arabic portal pages, headers, metadata, share texts, and scripts",
+    "Removed studioDirectPublishCheck, hardcoded passkeys/passwords, permanent delete on rejection, and local-storage fake approval/view inflation",
+    "Built authoritative Rust Axum 0.7 + SQLite WAL backend (rust-jamiat-tube/) with RBAC, resumable chunked uploads, idempotency, 5-tab Scholar & Media Admin panels, combinable diacritic-aware search/filters, notifications, and audit logging",
+    "Integrated verified capabilities from Salafi Tube & Faqih Tube: 92 official Urdu/Arabic time-synced transcripts, in-transcript search, click-to-seek, CC subtitles, A-B loop, resume playback, timestamped mini-player, live broadcasts, learning tracks, timestamped citations/PNG cards, strict separate-file Audio-Only guard, comment moderation, reports, and human-reviewed scholarly summaries",
+    "Passed 36/36 automated 4-role Playwright + Rust API E2E checks across Desktop (1440px) and Mobile (390px) without publishing test data to the live YouTube channel"
   ],
-  "next_action": "None — v23 deployed live to GitHub Pages and synced to Google Drive."
+  "next_action": "NONE"
 }

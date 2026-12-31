@@ -230,19 +230,19 @@
         <span>فوری کھاتہ منتخب کریں:</span>
       </div>
       <div class="role-badges" style="grid-template-columns: 1.4fr 1fr 1fr 1fr;">
-        <button type="button" class="role-btn" onclick="fillCredentials('ammar', 'ammar@123', '#087a62')" style="background: #ecfdf5; border-color: #059669; color: #065f46; font-weight: 800;">
+        <button type="button" class="role-btn" onclick="fillCredentials('ammar', '', '#087a62')" style="background: #ecfdf5; border-color: #059669; color: #065f46; font-weight: 800;">
           <i class="fa-solid fa-crown" style="color: #059669;"></i>
           <span>امارتِ عالیہ (امیرِ اعلیٰ)</span>
         </button>
-        <button type="button" class="role-btn" onclick="fillCredentials('nazim', 'nazim123', '#0284c7')">
+        <button type="button" class="role-btn" onclick="fillCredentials('nazim', '', '#0284c7')">
           <i class="fa-solid fa-sitemap" style="color: #0284c7;"></i>
           <span>ناظمِ عمومی</span>
         </button>
-        <button type="button" class="role-btn" onclick="fillCredentials('mufti', 'mufti123', '#7c3aed')">
+        <button type="button" class="role-btn" onclick="fillCredentials('mufti', '', '#7c3aed')">
           <i class="fa-solid fa-book-quran" style="color: #7c3aed;"></i>
           <span>مفتی و دار الافتاء</span>
         </button>
-        <button type="button" class="role-btn" onclick="fillCredentials('media', 'media123', '#d97706')">
+        <button type="button" class="role-btn" onclick="fillCredentials('media', '', '#d97706')">
           <i class="fa-solid fa-photo-film" style="color: #d97706;"></i>
           <span>شعبۂ میڈیا</span>
         </button>
@@ -256,7 +256,7 @@
       <div class="form-group">
         <label class="form-label" for="username">صارف کا نام یا برقی خط:</label>
         <div class="input-wrapper">
-          <input type="text" id="username" name="name" class="form-control" value="ammar" placeholder="ammar" required autocomplete="username">
+          <input type="text" id="username" name="name" class="form-control" value="" placeholder="صارف نام درج کریں" required autocomplete="username">
           <i class="fa-solid fa-user"></i>
         </div>
       </div>
@@ -264,7 +264,7 @@
       <div class="form-group">
         <label class="form-label" for="password">خفیہ کلمہ (پاس ورڈ):</label>
         <div class="input-wrapper">
-          <input type="password" id="password" name="password" class="form-control" value="ammar@123" placeholder="••••••••" required autocomplete="current-password">
+          <input type="password" id="password" name="password" class="form-control" value="" placeholder="••••••••" required autocomplete="current-password">
           <i class="fa-solid fa-lock"></i>
         </div>
       </div>
@@ -284,9 +284,11 @@
   </div>
 
   <script>
-    function fillCredentials(user, pass, color) {
+    function fillCredentials(user, _pass, color) {
       document.getElementById('username').value = user;
-      document.getElementById('password').value = pass;
+      const pw = document.getElementById('password');
+      pw.value = '';
+      pw.focus();
       const btn = document.getElementById('submitBtn');
       btn.style.boxShadow = '0 0 0 3px ' + color;
       setTimeout(() => { btn.style.boxShadow = ''; }, 600);

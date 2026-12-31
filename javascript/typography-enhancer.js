@@ -19,7 +19,7 @@
   if (window.__SJAHM_TYPOGRAPHY_ENHANCER__) return;
   window.__SJAHM_TYPOGRAPHY_ENHANCER__ = true;
 
-  // Never run on the Video Gallery / Islamic Tube page where all titles/chips/cards are pure Urdu UI
+  // Never run on the Video Gallery / Jamiat Tube page where all titles/chips/cards are pure Urdu UI
   var pathName = (window.location && window.location.pathname) || '';
   if (
     pathName.indexOf('/videos') !== -1 ||

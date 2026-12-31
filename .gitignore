@@ -1,0 +1,11 @@
+# Compiled artifacts, runtime databases, private uploads, and local secrets
+rust-jamiat-tube/target/
+rust-jamiat-tube/data/
+rust-jamiat-tube/private_vault/
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+/tmp/

@@ -556,10 +556,10 @@
       </div>
 
       <div class="di-role-row">
-        <button type="button" class="di-role-chip" onclick="quickFillLogin('mufti','mufti123')">
+        <button type="button" class="di-role-chip" onclick="quickFillLogin('mufti','')">
           <i class="fa-solid fa-book-quran" style="color:#7c3aed;"></i> مفتی و دار الافتاء
         </button>
-        <button type="button" class="di-role-chip" onclick="quickFillLogin('ammar','ammar@123')">
+        <button type="button" class="di-role-chip" onclick="quickFillLogin('ammar','')">
           <i class="fa-solid fa-crown" style="color:#059669;"></i> امیرِ جمعیت (ایڈمن)
         </button>
       </div>
@@ -569,11 +569,11 @@
       <form id="adminLoginForm" data-local-handled="true" onsubmit="handleInlineAdminLogin(event)">
         <div style="margin-bottom: 12px;">
           <label for="gateUser" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">صارف نام:</label>
-          <input id="gateUser" type="text" class="di-input" style="direction:ltr; text-align:left;" value="mufti" required autocomplete="username" />
+          <input id="gateUser" type="text" class="di-input" style="direction:ltr; text-align:left;" value="" placeholder="mufti" required autocomplete="username" />
         </div>
         <div style="margin-bottom: 16px;">
           <label for="gatePass" style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">پاس ورڈ:</label>
-          <input id="gatePass" type="password" class="di-input" style="direction:ltr; text-align:left;" value="mufti123" required autocomplete="current-password" />
+          <input id="gatePass" type="password" class="di-input" style="direction:ltr; text-align:left;" value="" placeholder="••••••••" required autocomplete="current-password" />
         </div>
         <button type="submit" class="di-btn di-btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px;">
           <i class="fa-solid fa-right-to-bracket"></i> دار الافتاء پینل میں داخل ہوں

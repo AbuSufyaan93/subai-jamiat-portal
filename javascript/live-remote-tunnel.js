@@ -42,8 +42,24 @@
 
   var origFetch = window.fetch.bind(window);
 
+  function resolveDirectBackendOrigin() {
+    if (window.__JAMIAT_TUBE_API_ORIGIN__) {
+      return String(window.__JAMIAT_TUBE_API_ORIGIN__).replace(/\/+$/, '');
+    }
+    try {
+      var savedOrigin = localStorage.getItem('sjahm_jt_api_origin');
+      if (savedOrigin && /^https?:\/\//i.test(savedOrigin)) {
+        return savedOrigin.replace(/\/+$/, '');
+      }
+    } catch (_) {}
+    if (window.location.hostname.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
+      return window.location.origin;
+    }
+    return '';
+  }
+
   // Send an on-demand HTTP request over the live HTTPS tunnel (never on passive page loads)
-  function requestViaLiveTunnel(method, urlPath, bodyStr, contentType, timeoutMs) {
+  function requestViaLiveTunnel(method, urlPath, bodyStr, contentType, timeoutMs, extraHeaders) {
     timeoutMs = timeoutMs || 4500;
     return new Promise(function (resolve, reject) {
       var reqId = 'r_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
@@ -101,11 +117,17 @@
           .catch(function () {});
       }, 1200);
 
+      var mergedHeaders = Object.assign(
+        {},
+        contentType ? { 'content-type': contentType } : {},
+        extraHeaders || {}
+      );
+
       var payload = JSON.stringify({
         reqId: reqId,
         method: method || 'GET',
         urlPath: urlPath || '/',
-        headers: contentType ? { 'content-type': contentType } : {},
+        headers: mergedHeaders,
         body: bodyStr || '',
         sessionToken: getSessionToken()
       });
@@ -837,46 +859,9 @@
       return Promise.resolve(jsonResponse({ success: true, accounts: signed ? [signed] : [] }, 200));
     }
 
-    // 10. Admin Login (supports both static GitHub Pages Darul Ifta Admin & live backend)
+    // 10. Admin Login — Never store plaintext passwords in public repo; delegate to authoritative server (/api/jamiat-tube/auth/login or tunnel)
     if (relPath === '/adminLogin' && method === 'POST') {
-      var uname = String(body.name || body.username || '').trim().toLowerCase();
-      var pass = String(body.password || '');
-      var validAccounts = {
-        'ammar': { pass: 'ammar@123', role: 'ameer', roleNameUrdu: 'امارتِ عالیہ (امیرِ اعلیٰ)' },
-        'mufti': { pass: 'mufti123', role: 'mufti', roleNameUrdu: 'مفتی و دار الافتاء' },
-        'nazim': { pass: 'nazim123', role: 'nazim', roleNameUrdu: 'ناظمِ عمومی' },
-        'media': { pass: 'media123', role: 'media', roleNameUrdu: 'شعبۂ میڈیا' },
-        'admin': { pass: 'admin@123', role: 'ameer', roleNameUrdu: 'دار الافتاء ایڈمن' }
-      };
-      var acc = validAccounts[uname];
-      if (acc && acc.pass === pass) {
-        var sessionObj = {
-          authenticated: true,
-          username: uname,
-          role: acc.role,
-          roleNameUrdu: acc.roleNameUrdu,
-          displayName: acc.roleNameUrdu,
-          loginAt: new Date().toISOString()
-        };
-        try {
-          sessionStorage.setItem('sjahm_admin_session_v1', JSON.stringify(sessionObj));
-          localStorage.setItem('sjahm_admin_session_v1', JSON.stringify(sessionObj));
-        } catch (_) {}
-        return Promise.resolve(jsonResponse({
-          status: 'valid',
-          success: true,
-          role: acc.role,
-          roleNameUrdu: acc.roleNameUrdu,
-          user: sessionObj,
-          redirectUrl: BASE_ROOT + (acc.role === 'mufti' ? '/admin/fatawa/' : '/admin/'),
-          redirect: BASE_ROOT + (acc.role === 'mufti' ? '/admin/fatawa/' : '/admin/')
-        }, 200));
-      }
-      return Promise.resolve(jsonResponse({
-        status: 'error',
-        success: false,
-        message: 'صارف نام یا پاس ورڈ درست نہیں ہے۔'
-      }, 401));
+      return null;
     }
 
     // 11. Admin Fatawa JSON APIs
@@ -1164,119 +1149,62 @@
       }
     }
 
-    // 6. Hybrid Live + Local Engine for Video Studio Upload & Admin Moderation
-    if (urlStr.indexOf('/api/public/media/videos/studio-upload') !== -1 && method === 'POST') {
-      var relUploadPath = '/api/public/media/videos/studio-upload';
-      var bText = (init && typeof init.body === 'string') ? init.body : '';
-      return requestViaLiveTunnel('POST', relUploadPath, bText, 'application/json', 3500)
+    // 6. Authoritative Server Routing for Jamiat Tube (/api/jamiat-tube/*, /api/public/media/videos/*, /api/admin/media/videos/*)
+    // STRICT INVARIANT: Never fake upload, approval, rejection, or publication using localStorage or failed requests!
+    var isJamiatTubeApi =
+      urlStr.indexOf('/api/jamiat-tube/') !== -1 ||
+      urlStr.indexOf('/api/public/media/videos/') !== -1 ||
+      urlStr.indexOf('/api/admin/media/videos/') !== -1 ||
+      urlStr.indexOf('/adminLogin') !== -1;
+
+    if (isJamiatTubeApi) {
+      var jtRelPath = urlStr.replace(/^https?:\/\/[^/]+/i, '');
+      if (jtRelPath.indexOf('/subai-jamiat-portal') === 0) {
+        jtRelPath = jtRelPath.replace('/subai-jamiat-portal', '') || '/';
+      }
+      var directOrigin = resolveDirectBackendOrigin();
+      if (directOrigin) {
+        var targetUrl = directOrigin === window.location.origin ? urlStr : (directOrigin + jtRelPath);
+        var fetchOpts = Object.assign({ credentials: 'include' }, init || {});
+        return origFetch(targetUrl, fetchOpts).catch(function () {
+          return jsonResponse({
+            ok: false,
+            status: 'error',
+            code: 'SERVER_UNREACHABLE',
+            message: 'مستند سرور سے رابطہ ممکن نہ ہو سکا۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت درج نہیں کی جاتی؛ براہِ کرم سرور کنکشن بحال کر کے دوبارہ کوشش کریں۔'
+          }, 503);
+        });
+      }
+
+      var jtHeaders = {};
+      if (init && init.headers) {
+        if (typeof init.headers.forEach === 'function') {
+          init.headers.forEach(function (v, k) { jtHeaders[k.toLowerCase()] = v; });
+        } else {
+          Object.keys(init.headers).forEach(function (k) { jtHeaders[k.toLowerCase()] = init.headers[k]; });
+        }
+      }
+      var jtBodyText = (init && typeof init.body === 'string') ? init.body : '';
+      var jtCType = jtHeaders['content-type'] || 'application/json';
+      return requestViaLiveTunnel(method, jtRelPath, jtBodyText, jtCType, 6500, jtHeaders)
         .then(function (tunRes) {
           return new Response(tunRes.body || '{}', {
             status: tunRes.status || 200,
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': tunRes.contentType || 'application/json' }
           });
         })
         .catch(function () {
-          var parsedBody = {};
-          try { parsedBody = JSON.parse(bText || '{}'); } catch (_) {}
-          var trackingCode = 'SJ-MOD-' + Math.floor(100000 + Math.random() * 900000);
-          var subObj = {
-            id: 'sub_' + Date.now(),
-            trackingCode: trackingCode,
-            title: parsedBody.title || 'نیا بیان / کلپ',
-            speaker: parsedBody.speaker || 'فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ',
-            category: parsedBody.category || 'عقیدہ و منہجِ سلف',
-            videoFormat: parsedBody.videoFormat || 'reel',
-            isReel: parsedBody.videoFormat === 'reel' || Boolean(parsedBody.isReel),
-            duration: parsedBody.duration || '0:55',
-            videoUrl: parsedBody.videoUrl || '',
-            uploaderName: parsedBody.uploaderName || 'عام صارف',
-            uploaderContact: parsedBody.uploaderContact || '',
-            targetPlaylistId: parsedBody.targetPlaylistId || '',
-            status: 'pending_admin_verification',
-            moderationState: 'pending',
-            adminApproved: false,
-            isHidden: true,
-            submittedAt: new Date().toISOString()
-          };
-          var pending = getLocalPendingSubs();
-          pending.unshift(subObj);
-          saveLocalPendingSubs(pending);
           return jsonResponse({
-            status: 'pending_admin_approval',
-            requiresAdminApproval: true,
-            message: 'الحمد للہ! آپ کی ویڈیو ایڈمن کی جانچ کے لیے محفوظ کر لی گئی ہے۔ ایڈمن کی منظوری کے بغیر یہ شائع نہیں ہو گی۔',
-            submissionReceipt: {
-              id: subObj.id,
-              trackingCode: trackingCode,
-              title: subObj.title,
-              speaker: subObj.speaker,
-              videoFormat: subObj.videoFormat,
-              status: 'pending_admin_verification',
-              submittedAt: subObj.submittedAt
-            }
-          }, 202);
+            ok: false,
+            status: 'error',
+            code: 'SERVER_UNREACHABLE',
+            message: 'مستند سرور سے اس وقت رابطہ ممکن نہیں ہے۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت ظاہر نہیں کی جا سکتی۔'
+          }, 503);
         });
     }
 
-    if (urlStr.indexOf('/api/admin/media/videos/submissions/pending') !== -1) {
-      var pendingRelUrl = urlStr.replace(/^https?:\/\/[^/]+/i, '');
-      return requestViaLiveTunnel('GET', pendingRelUrl, '', 'application/json', 3000)
-        .then(function (tunRes) {
-          var data = {};
-          try { data = JSON.parse(tunRes.body || '{}'); } catch (_) {}
-          var merged = (data.submissions || []).concat(getLocalPendingSubs());
-          return jsonResponse({ status: 'ok', submissions: merged }, 200);
-        })
-        .catch(function () {
-          return jsonResponse({ status: 'ok', submissions: getLocalPendingSubs() }, 200);
-        });
-    }
-
-    if (urlStr.indexOf('/api/public/media/videos/admin-moderate') !== -1 && method === 'POST') {
-      var modBodyStr = (init && typeof init.body === 'string') ? init.body : '';
-      return requestViaLiveTunnel('POST', '/api/public/media/videos/admin-moderate', modBodyStr, 'application/json', 3500)
-        .then(function (tunRes) {
-          return new Response(tunRes.body || '{}', {
-            status: tunRes.status || 200,
-            headers: { 'Content-Type': 'application/json' }
-          });
-        })
-        .catch(function () {
-          var modReq = {};
-          try { modReq = JSON.parse(modBodyStr || '{}'); } catch (_) {}
-          if (!modReq.adminPasskey || String(modReq.adminPasskey).trim().length < 8) {
-            return jsonResponse({ status: 'error', message: 'لائیو سرور سے تصدیق درکار ہے؛ براہِ کرم ایڈمن لاگ ان سے دوبارہ کوشش کریں۔' }, 403);
-          }
-          var pending = getLocalPendingSubs();
-          var target = pending.find(function (s) { return s.id === modReq.id; });
-          pending = pending.filter(function (s) { return s.id !== modReq.id; });
-          saveLocalPendingSubs(pending);
-          if (modReq.action === 'reject') {
-            return jsonResponse({ status: 'deleted', message: 'ویڈیو مسترد کر کے مستقل طور پر ڈلیٹ کر دی گئی۔' }, 200);
-          }
-          var pubVideo = Object.assign({}, target || {}, {
-            id: (target && target.id) || ('vid_' + Date.now()),
-            title: modReq.title || (target && target.title) || 'نیا بیان',
-            speaker: modReq.speaker || (target && target.speaker) || 'فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ',
-            videoFormat: modReq.videoFormat || (target && target.videoFormat) || 'video',
-            isReel: modReq.isReel !== undefined ? Boolean(modReq.isReel) : Boolean(target && target.isReel),
-            seriesPlaylistId: modReq.targetPlaylistId || '',
-            status: 'published',
-            moderationState: 'approved',
-            adminApproved: true,
-            isHidden: false,
-            publishedAt: new Date().toISOString()
-          });
-          return jsonResponse({
-            status: 'published',
-            message: 'الحمد للہ! ویڈیو منظور ہو کر کامیابی کے ساتھ شائع کر دی گئی!',
-            video: pubVideo
-          }, 200);
-        });
-    }
-
-    // 7. Tunnel other dynamic API/Admin requests to live VM server
-    if (isLocalApi && (method !== 'GET' || urlStr.indexOf('/api/') !== -1 || urlStr.indexOf('/admin') !== -1)) {
+    // 7. Tunnel other dynamic API/Admin requests when hosted on static GitHub Pages
+    if (isLocalApi && window.location.hostname.indexOf('github.io') !== -1 && (method !== 'GET' || urlStr.indexOf('/api/') !== -1 || urlStr.indexOf('/admin') !== -1)) {
       var relPath = urlStr.replace(/^https?:\/\/[^/]+/i, '');
       if (relPath.indexOf('/subai-jamiat-portal') === 0) {
         relPath = relPath.replace('/subai-jamiat-portal', '') || '/';
@@ -1291,7 +1219,7 @@
           });
         })
         .catch(function () {
-          return jsonResponse({ status: 'ok', offlineFallback: true }, 200);
+          return jsonResponse({ ok: false, status: 'error', code: 'SERVER_UNREACHABLE', message: 'لائیو سرور سے رابطہ ممکن نہ ہو سکا۔' }, 503);
         });
     }
 

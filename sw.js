@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sjahm-ilmi-pwa-v23';
+const CACHE_NAME = 'sjahm-ilmi-pwa-v24';
 const PRECACHE_ASSETS = [
   './',
   './search/',
@@ -25,12 +25,13 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  const isPrivateApi = url.pathname.includes('/api/jamiat-tube/') && !url.pathname.includes('/api/jamiat-tube/transcripts');
 
   // Network-first with seamless offline scholarly fallback cache
   event.respondWith(
     fetch(event.request)
       .then(networkRes => {
-        if (networkRes && networkRes.status === 200 && (url.pathname.includes('/search') || url.pathname.includes('/ilmi-muawin') || url.pathname.endsWith('.json') || url.pathname.endsWith('.ttf') || url.pathname.endsWith('.woff2') || url.pathname.endsWith('.css'))) {
+        if (!isPrivateApi && networkRes && networkRes.status === 200 && (url.pathname.includes('/search') || url.pathname.includes('/ilmi-muawin') || url.pathname.endsWith('.json') || url.pathname.endsWith('.ttf') || url.pathname.endsWith('.woff2') || url.pathname.endsWith('.css'))) {
           const clone = networkRes.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
         }
