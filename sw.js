@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sjahm-ilmi-pwa-v24';
+const CACHE_NAME = 'sjahm-ilmi-pwa-v25';
 const PRECACHE_ASSETS = [
   './',
   './search/',
@@ -25,7 +25,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  const isPrivateApi = url.pathname.includes('/api/jamiat-tube/') && !url.pathname.includes('/api/jamiat-tube/transcripts');
+  const isStaticTranscriptJson = url.pathname.includes('/api/jamiat-tube/transcripts') && url.pathname.endsWith('.json');
+  const isPrivateApi = url.pathname.includes('/api/jamiat-tube/') && !isStaticTranscriptJson;
 
   // Network-first with seamless offline scholarly fallback cache
   event.respondWith(

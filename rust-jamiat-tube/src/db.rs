@@ -13,9 +13,18 @@ type HmacSha256 = Hmac<Sha256>;
 pub struct AuthUser {
     pub id: i64,
     pub username: String,
+    pub unique_scholar_id: String,
     pub display_name_ur: String,
     pub scholar_canonical_name: String,
     pub role: String, // "scholar" | "media_admin"
+    pub verification_status: String, // "pending_verification" | "verified" | "revision_requested" | "rejected" | "suspended"
+    pub can_upload_video: bool,
+    pub can_upload_reel: bool,
+    pub can_attach_audio: bool,
+    pub email: String,
+    pub phone_whatsapp: String,
+    pub institution_name: String,
+    pub designation: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -359,11 +368,369 @@ pub fn init_schema_and_bootstrap(conn: &Connection) -> rusqlite::Result<()> {
             reviewed_by_name TEXT NOT NULL DEFAULT '',
             reviewed_at TEXT
         );
+
+        CREATE TABLE IF NOT EXISTS scholar_profiles (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            application_code TEXT UNIQUE NOT NULL,
+            full_name_ur TEXT NOT NULL,
+            full_name_en TEXT NOT NULL DEFAULT '',
+            father_or_kunyah TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL,
+            phone_whatsapp TEXT NOT NULL,
+            city_state TEXT NOT NULL DEFAULT '',
+            country TEXT NOT NULL DEFAULT 'ہندوستان',
+            jamiah_alma_mater TEXT NOT NULL,
+            graduation_year TEXT NOT NULL DEFAULT '',
+            degrees_sanad TEXT NOT NULL,
+            mashayikh_tazkiyah TEXT NOT NULL,
+            specialization TEXT NOT NULL,
+            institution_name TEXT NOT NULL,
+            designation TEXT NOT NULL,
+            channel_or_portfolio_links TEXT NOT NULL DEFAULT '',
+            bio_ur TEXT NOT NULL DEFAULT '',
+            manhaj_pledge_accepted INTEGER NOT NULL DEFAULT 1,
+            verification_status TEXT NOT NULL DEFAULT 'pending_verification',
+            verification_notes TEXT NOT NULL DEFAULT '',
+            verified_by_user_id INTEGER,
+            verified_by_name TEXT NOT NULL DEFAULT '',
+            verified_at TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS password_reset_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            request_code TEXT UNIQUE NOT NULL,
+            contact_identifier TEXT NOT NULL,
+            verification_detail TEXT NOT NULL DEFAULT '',
+            reset_token_hash TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'issued',
+            expires_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS catalog_authorized_audio (
+            video_id TEXT PRIMARY KEY,
+            youtube_id TEXT NOT NULL DEFAULT '',
+            title TEXT NOT NULL,
+            speaker TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL DEFAULT '',
+            duration TEXT NOT NULL DEFAULT '',
+            audio_file_path TEXT NOT NULL,
+            audio_mime_type TEXT NOT NULL DEFAULT 'audio/mpeg',
+            audio_size_bytes INTEGER NOT NULL DEFAULT 0,
+            attached_by_user_id INTEGER NOT NULL,
+            attached_by_name TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE VIRTUAL TABLE IF NOT EXISTS transcript_segments_fts USING fts5(
+            youtube_id UNINDEXED,
+            segment_index UNINDEXED,
+            start_sec UNINDEXED,
+            timestamp_str UNINDEXED,
+            video_title,
+            speaker,
+            category,
+            content_ur,
+            content_norm,
+            tokenize='unicode61'
+        );
+
+        CREATE TABLE IF NOT EXISTS transcript_fts_meta (
+            meta_key TEXT PRIMARY KEY,
+            meta_val TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS lesson_clips (
+            clip_id TEXT PRIMARY KEY,
+            video_id TEXT NOT NULL,
+            youtube_id TEXT NOT NULL,
+            video_title TEXT NOT NULL,
+            speaker TEXT NOT NULL,
+            clip_title TEXT NOT NULL,
+            start_sec INTEGER NOT NULL,
+            end_sec INTEGER NOT NULL,
+            created_by_name TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS fawaid_wall (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            video_id TEXT NOT NULL,
+            youtube_id TEXT NOT NULL,
+            video_title TEXT NOT NULL,
+            speaker TEXT NOT NULL,
+            timestamp_sec INTEGER NOT NULL DEFAULT 0,
+            author_name TEXT NOT NULL,
+            author_role TEXT NOT NULL DEFAULT 'viewer',
+            tag TEXT NOT NULL DEFAULT 'علمی فائدہ',
+            body TEXT NOT NULL,
+            likes_count INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'pending',
+            moderated_by TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS timestamped_istifta (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            video_id TEXT NOT NULL,
+            youtube_id TEXT NOT NULL,
+            video_title TEXT NOT NULL,
+            speaker TEXT NOT NULL,
+            timestamp_sec INTEGER NOT NULL DEFAULT 0,
+            asker_name TEXT NOT NULL,
+            question_ur TEXT NOT NULL,
+            answer_ur TEXT NOT NULL DEFAULT '',
+            answered_by_name TEXT NOT NULL DEFAULT '',
+            answered_by_role TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open',
+            created_at TEXT NOT NULL,
+            answered_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS community_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_type TEXT NOT NULL DEFAULT 'announcement',
+            title TEXT NOT NULL,
+            body TEXT NOT NULL,
+            poll_options_json TEXT NOT NULL DEFAULT '[]',
+            author_name TEXT NOT NULL,
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS community_poll_votes (
+            post_id INTEGER NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
+            voter_fingerprint TEXT NOT NULL,
+            option_index INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY(post_id, voter_fingerprint)
+        );
+
+        CREATE TABLE IF NOT EXISTS course_quiz_attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            course_id TEXT NOT NULL,
+            learner_name TEXT NOT NULL,
+            score INTEGER NOT NULL,
+            total_questions INTEGER NOT NULL,
+            passed INTEGER NOT NULL,
+            certificate_code TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS submission_manhaj_audits (
+            submission_id TEXT PRIMARY KEY REFERENCES submissions(id) ON DELETE CASCADE,
+            aqeedah_verified INTEGER NOT NULL,
+            takhrij_verified INTEGER NOT NULL,
+            no_music_verified INTEGER NOT NULL,
+            rights_verified INTEGER NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            audited_by_user_id INTEGER NOT NULL,
+            audited_by_name TEXT NOT NULL,
+            audited_at TEXT NOT NULL
+        );
         ",
     )?;
 
+    // Idempotent column migrations on `users` for existing SQLite databases
+    for alter_sql in [
+        "ALTER TABLE users ADD COLUMN unique_scholar_id TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'verified'",
+        "ALTER TABLE users ADD COLUMN can_upload_video INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE users ADD COLUMN can_upload_reel INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE users ADD COLUMN can_attach_audio INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN phone_whatsapp TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN institution_name TEXT NOT NULL DEFAULT 'صوبائی جمعیت اہل حدیث ممبئی'",
+        "ALTER TABLE users ADD COLUMN designation TEXT NOT NULL DEFAULT ''",
+    ] {
+        let _ = conn.execute(alter_sql, []);
+    }
+
     bootstrap_users_from_env(conn)?;
+    seed_initial_institutional_records(conn)?;
     Ok(())
+}
+
+fn seed_initial_institutional_records(conn: &Connection) -> rusqlite::Result<()> {
+    let post_count: i64 = conn
+        .query_row("SELECT COUNT(*) FROM community_posts", [], |r| r.get(0))
+        .unwrap_or(0);
+    if post_count == 0 {
+        let now = Utc::now().to_rfc3339();
+        let _ = conn.execute(
+            "INSERT INTO community_posts (post_type, title, body, poll_options_json, author_name, is_pinned, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6)",
+            params![
+                "announcement",
+                "جمعیت ٹیوب پر ۸۴۳ مستند تفریغات اور علماء رجسٹریشن پورٹل کا آغاز",
+                "الحمد للہ! صوبائی جمعیت اہل حدیث ممبئی کے سرکاری یوٹیوب چینل (@SubaiJamiatAhleHadeesMumbai) کے ۳٬۹۵۰ سے زائد دروس، ۹۶ علمی سلسلوں اور ۸۴۳ وقت کے ساتھ ہم آہنگ تفریغات کو یکجا کر دیا گیا ہے۔ معزز علمائے کرام «+ اپلوڈ کریں» سے اپنی علمی و ادارتی تفصیلات کے ساتھ رجسٹریشن مکمل کر کے تصدیق شدہ منفرد آئی ڈی حاصل کر سکتے ہیں۔",
+                "[]",
+                "شعبۂ میڈیا ایڈمن — صوبائی جمعیت اہل حدیث ممبئی",
+                now
+            ],
+        );
+        let _ = conn.execute(
+            "INSERT INTO community_posts (post_type, title, body, poll_options_json, author_name, is_pinned, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6)",
+            params![
+                "poll",
+                "آئندہ ہفتہ وار علمی مسار اور تفریغی ترجیح کے لیے آپ کس موضوع کو مقدم رکھنا چاہتے ہیں؟",
+                "اپنی رائے منتخب کریں تاکہ شعبۂ تفریغ و تحقیق اسی سلسلے کے مزید دروس کی مکمل لفظ بہ لفظ مراجعہ شدہ تفریغ پہلے شائع کرے۔",
+                serde_json::to_string(&vec![
+                    "شرح کتاب التوحید و عقیدہ سلفیہ",
+                    "مسائل الجاہلیہ و اصلاحِ معاشرہ",
+                    "شرح السنۃ و علومِ حدیث",
+                    "فقہ العبادات و احکامِ اسرہ (نکاح و طلاق)"
+                ]).unwrap_or_else(|_| "[]".to_string()),
+                "مجلسِ علمی و دعوۃ — صوبائی جمعیت اہل حدیث ممبئی",
+                now
+            ],
+        );
+    }
+
+    let fawaid_count: i64 = conn
+        .query_row("SELECT COUNT(*) FROM fawaid_wall", [], |r| r.get(0))
+        .unwrap_or(0);
+    if fawaid_count == 0 {
+        let now = Utc::now().to_rfc3339();
+        let _ = conn.execute(
+            "INSERT INTO fawaid_wall (video_id, youtube_id, video_title, speaker, timestamp_sec, author_name, author_role, tag, body, likes_count, status, moderated_by, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'scholar', ?7, ?8, 18, 'approved', 'شعبۂ میڈیا ایڈمن', ?9)",
+            params![
+                "yt-auto-vid-YsTGuIo5Ar8",
+                "YsTGuIo5Ar8",
+                "توحید کی اہمیت کیا ہے؟",
+                "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+                120,
+                "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+                "عقیدہ و توحید",
+                "انبیائے کرام علیہم السلام کی دعوت کا سب سے پہلا اور بنیادی نقطہ توحیدِ باری تعالیٰ کا اثبات اور ہر قسم کے شرک سے براءت ہے؛ عقیدے کی درستی کے بغیر کوئی عمل بارگاہِ الٰہی میں مقبول نہیں ہوتا۔",
+                now
+            ],
+        );
+        let _ = conn.execute(
+            "INSERT INTO fawaid_wall (video_id, youtube_id, video_title, speaker, timestamp_sec, author_name, author_role, tag, body, likes_count, status, moderated_by, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'scholar', ?7, ?8, 14, 'approved', 'شعبۂ میڈیا ایڈمن', ?9)",
+            params![
+                "yt-auto-vid-gRgwm0yVb1I",
+                "gRgwm0yVb1I",
+                "اخلاص اور منہجِ سلف — صدارتی خطاب",
+                "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
+                95,
+                "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
+                "منہجِ سلف",
+                "دعوتی و جماعتی خدمات میں کامیابی کی دو شرائط ہیں: اللہ کے لیے خالص اخلاص، اور فہمِ سلف صالحین کے مطابق کتاب و سنت کی اتباع۔",
+                now
+            ],
+        );
+    }
+    Ok(())
+}
+
+pub fn index_transcripts_fts_if_needed(conn: &Connection, portal_root: &Path) -> usize {
+    let tr_dir = portal_root.join("api/jamiat-tube/transcripts");
+    let Ok(entries) = std::fs::read_dir(&tr_dir) else {
+        return 0;
+    };
+    let json_files: Vec<_> = entries
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("json"))
+        .collect();
+    let expected_files = json_files.len();
+    if expected_files == 0 {
+        return 0;
+    }
+
+    let prev_marker: Option<String> = conn
+        .query_row(
+            "SELECT meta_val FROM transcript_fts_meta WHERE meta_key = 'indexed_files_count'",
+            [],
+            |r| r.get(0),
+        )
+        .optional()
+        .unwrap_or(None);
+
+    let current_fts_rows: usize = conn
+        .query_row("SELECT COUNT(*) FROM transcript_segments_fts", [], |r| r.get::<_, i64>(0))
+        .unwrap_or(0) as usize;
+
+    if prev_marker.as_deref() == Some(&expected_files.to_string()) && current_fts_rows > 0 {
+        return current_fts_rows;
+    }
+
+    let _ = conn.execute_batch("BEGIN IMMEDIATE; DELETE FROM transcript_segments_fts;");
+    let mut total_indexed = 0usize;
+    if let Ok(mut stmt) = conn.prepare(
+        "INSERT INTO transcript_segments_fts
+         (youtube_id, segment_index, start_sec, timestamp_str, video_title, speaker, category, content_ur, content_norm)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+    ) {
+        for p in &json_files {
+            let Ok(raw) = std::fs::read_to_string(p) else { continue };
+            let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) else { continue };
+            let yid = val.get("youtubeId").and_then(|x| x.as_str()).unwrap_or("").trim();
+            if yid.is_empty() {
+                continue;
+            }
+            let title = val.get("title").and_then(|x| x.as_str()).unwrap_or("");
+            let speaker = val.get("speaker").and_then(|x| x.as_str()).unwrap_or("");
+            let category = val.get("category").and_then(|x| x.as_str()).unwrap_or("");
+            if let Some(segs) = val.get("segments").and_then(|x| x.as_array()) {
+                for seg in segs {
+                    let idx = seg.get("segment_index").and_then(|x| x.as_i64()).unwrap_or(0);
+                    let start_sec = seg.get("start_time").and_then(|x| x.as_f64()).unwrap_or(0.0) as i64;
+                    let ts = seg.get("formatted_timestamp").and_then(|x| x.as_str()).unwrap_or("0:00");
+                    let content_ur = seg
+                        .get("content_ur")
+                        .or_else(|| seg.get("content"))
+                        .and_then(|x| x.as_str())
+                        .unwrap_or("");
+                    let raw_src = seg.get("raw_source_text").and_then(|x| x.as_str()).unwrap_or("");
+                    if content_ur.trim().is_empty() {
+                        continue;
+                    }
+                    let norm = normalize_search_text(&format!("{content_ur} {raw_src} {title} {speaker}"));
+                    if stmt
+                        .execute(params![yid, idx, start_sec, ts, title, speaker, category, content_ur, norm])
+                        .is_ok()
+                    {
+                        total_indexed += 1;
+                    }
+                }
+            }
+        }
+    }
+    let _ = conn.execute(
+        "INSERT INTO transcript_fts_meta (meta_key, meta_val) VALUES ('indexed_files_count', ?1)
+         ON CONFLICT(meta_key) DO UPDATE SET meta_val = excluded.meta_val",
+        params![expected_files.to_string()],
+    );
+    let _ = conn.execute_batch("COMMIT;");
+    total_indexed
+}
+
+pub fn next_unique_scholar_id(conn: &Connection) -> String {
+    let max_id: i64 = conn
+        .query_row("SELECT COALESCE(MAX(id), 0) FROM users", [], |r| r.get(0))
+        .unwrap_or(0);
+    for step in 1..=9999 {
+        let candidate = format!("SJ-ULAMA-2026-{:04}", max_id + step);
+        let exists: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM users WHERE UPPER(unique_scholar_id) = UPPER(?1)",
+                params![candidate],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+        if exists == 0 {
+            return candidate;
+        }
+    }
+    format!("SJ-ULAMA-2026-{}", random_hex(3).to_uppercase())
 }
 
 #[derive(Debug, Deserialize)]
@@ -426,7 +793,7 @@ fn bootstrap_users_from_env(conn: &Connection) -> rusqlite::Result<()> {
     }
 
     let now = Utc::now().to_rfc3339();
-    for sp in specs {
+    for (idx, sp) in specs.into_iter().enumerate() {
         let uname = sp.username.trim().to_lowercase();
         if uname.is_empty() || sp.password.is_empty() {
             continue;
@@ -436,23 +803,41 @@ fn bootstrap_users_from_env(conn: &Connection) -> rusqlite::Result<()> {
         } else {
             "scholar"
         };
+        let uid_code = if role == "media_admin" {
+            "SJ-ADMIN-2026-0001".to_string()
+        } else {
+            format!("SJ-ULAMA-2026-{:04}", idx + 1)
+        };
+        let desig = if role == "media_admin" {
+            "ناظمِ شعبۂ میڈیا و نشریات"
+        } else {
+            "رکنِ مجلسِ علمی و دعوۃ"
+        };
         let salt = random_hex(16);
         let hash = derive_password_hash(&sp.password, &salt);
         conn.execute(
-            "INSERT INTO users (username, display_name_ur, scholar_canonical_name, role, password_salt, password_hash, is_active, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)
+            "INSERT INTO users (
+                username, unique_scholar_id, display_name_ur, scholar_canonical_name, role,
+                verification_status, can_upload_video, can_upload_reel, can_attach_audio,
+                institution_name, designation, password_salt, password_hash, is_active, created_at
+             )
+             VALUES (?1, ?2, ?3, ?4, ?5, 'verified', 1, 1, 1, 'صوبائی جمعیت اہل حدیث ممبئی', ?6, ?7, ?8, 1, ?9)
              ON CONFLICT(username) DO UPDATE SET
+               unique_scholar_id = CASE WHEN users.unique_scholar_id = '' THEN excluded.unique_scholar_id ELSE users.unique_scholar_id END,
                display_name_ur = excluded.display_name_ur,
                scholar_canonical_name = excluded.scholar_canonical_name,
                role = excluded.role,
+               verification_status = 'verified',
                password_salt = excluded.password_salt,
                password_hash = excluded.password_hash,
                is_active = 1",
             params![
                 uname,
+                uid_code,
                 sp.display_name_ur,
                 sp.scholar_canonical_name,
                 role,
+                desig,
                 salt,
                 hash,
                 now
@@ -463,36 +848,64 @@ fn bootstrap_users_from_env(conn: &Connection) -> rusqlite::Result<()> {
     Ok(())
 }
 
+pub fn map_auth_user_from_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<AuthUser> {
+    Ok(AuthUser {
+        id: r.get(0)?,
+        username: r.get(1)?,
+        unique_scholar_id: r.get(2)?,
+        display_name_ur: r.get(3)?,
+        scholar_canonical_name: r.get(4)?,
+        role: r.get(5)?,
+        verification_status: r.get(6)?,
+        can_upload_video: r.get::<_, i64>(7)? == 1,
+        can_upload_reel: r.get::<_, i64>(8)? == 1,
+        can_attach_audio: r.get::<_, i64>(9)? == 1,
+        email: r.get(10)?,
+        phone_whatsapp: r.get(11)?,
+        institution_name: r.get(12)?,
+        designation: r.get(13)?,
+    })
+}
+
 pub fn authenticate_user(
     conn: &Connection,
-    username: &str,
+    identifier: &str,
     password: &str,
 ) -> rusqlite::Result<Option<(AuthUser, String)>> {
-    let uname = username.trim().to_lowercase();
+    let ident_raw = identifier.trim();
+    if ident_raw.is_empty() {
+        return Ok(None);
+    }
+    let ident_low = ident_raw.to_lowercase();
+    let ident_phone: String = ident_raw.chars().filter(|c| c.is_ascii_digit() || *c == '+').collect();
+
     let row = conn
         .query_row(
-            "SELECT id, username, display_name_ur, scholar_canonical_name, role, password_salt, password_hash, is_active
-             FROM users WHERE username = ?1",
-            params![uname],
+            "SELECT id, username, unique_scholar_id, display_name_ur, scholar_canonical_name, role,
+                    verification_status, can_upload_video, can_upload_reel, can_attach_audio,
+                    email, phone_whatsapp, institution_name, designation,
+                    password_salt, password_hash, is_active
+             FROM users
+             WHERE LOWER(username) = ?1
+                OR (unique_scholar_id != '' AND LOWER(unique_scholar_id) = ?1)
+                OR (email != '' AND LOWER(email) = ?1)
+                OR (?2 != '' AND LENGTH(?2) >= 7 AND phone_whatsapp = ?2)
+             LIMIT 1",
+            params![ident_low, ident_phone],
             |r| {
-                Ok((
-                    r.get::<_, i64>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, String>(2)?,
-                    r.get::<_, String>(3)?,
-                    r.get::<_, String>(4)?,
-                    r.get::<_, String>(5)?,
-                    r.get::<_, String>(6)?,
-                    r.get::<_, i64>(7)?,
-                ))
+                let user = map_auth_user_from_row(r)?;
+                let salt: String = r.get(14)?;
+                let hash: String = r.get(15)?;
+                let active: i64 = r.get(16)?;
+                Ok((user, salt, hash, active))
             },
         )
         .optional()?;
 
-    let Some((id, u, disp, canon, role, salt, hash, active)) = row else {
+    let Some((user, salt, hash, active)) = row else {
         return Ok(None);
     };
-    if active != 1 || !verify_password_constant_time(password, &salt, &hash) {
+    if active != 1 || user.verification_status == "suspended" || !verify_password_constant_time(password, &salt, &hash) {
         return Ok(None);
     }
 
@@ -502,19 +915,22 @@ pub fn authenticate_user(
     let exp = (now + Duration::days(7)).to_rfc3339();
     conn.execute(
         "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?1, ?2, ?3, ?4)",
-        params![tok_hash, id, exp, now.to_rfc3339()],
+        params![tok_hash, user.id, exp, now.to_rfc3339()],
     )?;
 
-    Ok(Some((
-        AuthUser {
-            id,
-            username: u,
-            display_name_ur: disp,
-            scholar_canonical_name: canon,
-            role,
-        },
-        raw_token,
-    )))
+    Ok(Some((user, raw_token)))
+}
+
+pub fn create_session_for_user(conn: &Connection, user_id: i64) -> rusqlite::Result<String> {
+    let raw_token = format!("jts_{}", random_hex(32));
+    let tok_hash = sha256_hex(raw_token.as_bytes());
+    let now = Utc::now();
+    let exp = (now + Duration::days(7)).to_rfc3339();
+    conn.execute(
+        "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?1, ?2, ?3, ?4)",
+        params![tok_hash, user_id, exp, now.to_rfc3339()],
+    )?;
+    Ok(raw_token)
 }
 
 pub fn resolve_session_token(
@@ -527,20 +943,14 @@ pub fn resolve_session_token(
     let tok_hash = sha256_hex(raw_token.trim().as_bytes());
     let now = Utc::now().to_rfc3339();
     conn.query_row(
-        "SELECT u.id, u.username, u.display_name_ur, u.scholar_canonical_name, u.role
+        "SELECT u.id, u.username, u.unique_scholar_id, u.display_name_ur, u.scholar_canonical_name, u.role,
+                u.verification_status, u.can_upload_video, u.can_upload_reel, u.can_attach_audio,
+                u.email, u.phone_whatsapp, u.institution_name, u.designation
          FROM sessions s
          JOIN users u ON u.id = s.user_id
-         WHERE s.token_hash = ?1 AND s.expires_at > ?2 AND u.is_active = 1",
+         WHERE s.token_hash = ?1 AND s.expires_at > ?2 AND u.is_active = 1 AND u.verification_status != 'suspended'",
         params![tok_hash, now],
-        |r| {
-            Ok(AuthUser {
-                id: r.get(0)?,
-                username: r.get(1)?,
-                display_name_ur: r.get(2)?,
-                scholar_canonical_name: r.get(3)?,
-                role: r.get(4)?,
-            })
-        },
+        map_auth_user_from_row,
     )
     .optional()
 }

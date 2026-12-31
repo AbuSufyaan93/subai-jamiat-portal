@@ -58,19 +58,62 @@
     return '';
   }
 
+  var JT_TUNNEL_TOPIC = 'sjahm_jt_live_v25';
+
+  function arrayBufferToBase64(buffer) {
+    var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var binary = '';
+    var chunkSize = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToUint8Array(b64) {
+    var bin = atob(b64 || '');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function serializeFetchBodyForTunnel(body) {
+    if (!body) return Promise.resolve({ bodyText: '', bodyBase64: '' });
+    if (typeof body === 'string') return Promise.resolve({ bodyText: body, bodyBase64: '' });
+    if (body instanceof Uint8Array) {
+      return Promise.resolve({ bodyText: '', bodyBase64: arrayBufferToBase64(body) });
+    }
+    if (body instanceof ArrayBuffer) {
+      return Promise.resolve({ bodyText: '', bodyBase64: arrayBufferToBase64(new Uint8Array(body)) });
+    }
+    if (typeof Blob !== 'undefined' && body instanceof Blob) {
+      return body.arrayBuffer().then(function (ab) {
+        return { bodyText: '', bodyBase64: arrayBufferToBase64(new Uint8Array(ab)) };
+      });
+    }
+    return Promise.resolve({ bodyText: String(body), bodyBase64: '' });
+  }
+
   // Send an on-demand HTTP request over the live HTTPS tunnel (never on passive page loads)
-  function requestViaLiveTunnel(method, urlPath, bodyStr, contentType, timeoutMs, extraHeaders) {
-    timeoutMs = timeoutMs || 4500;
+  function requestViaLiveTunnel(method, urlPath, bodyStr, contentType, timeoutMs, extraHeaders, topicOverride, bodyBase64) {
+    timeoutMs = timeoutMs || 8500;
+    var reqTopic = topicOverride || REQ_TOPIC;
     return new Promise(function (resolve, reject) {
       var reqId = 'r_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
       var resTopic = 'sjahm_live_res_' + reqId;
       var settled = false;
       var pollTimer = null;
+      var es = null;
+
+      function cleanup() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (es) { try { es.close(); } catch (_) {} es = null; }
+      }
 
       var timer = setTimeout(function () {
         if (settled) return;
         settled = true;
-        if (pollTimer) clearInterval(pollTimer);
+        cleanup();
         reject(new Error('Live tunnel timeout'));
       }, timeoutMs);
 
@@ -79,7 +122,7 @@
         if (evt.attachment && evt.attachment.url) {
           settled = true;
           clearTimeout(timer);
-          if (pollTimer) clearInterval(pollTimer);
+          cleanup();
           origFetch(evt.attachment.url)
             .then(function (r) {
               if (!r.ok) throw new Error('Attachment HTTP ' + r.status);
@@ -93,11 +136,25 @@
             if (parsed && parsed.reqId === reqId) {
               settled = true;
               clearTimeout(timer);
-              if (pollTimer) clearInterval(pollTimer);
+              cleanup();
               resolve(parsed);
             }
           } catch (_) {}
         }
+      }
+
+      // Fast real-time SSE stream (~180ms latency) + backup poll fallback
+      if (typeof EventSource !== 'undefined') {
+        try {
+          es = new EventSource('https://ntfy.sh/' + resTopic + '/sse?since=15s');
+          es.onmessage = function (e) {
+            if (!e || !e.data) return;
+            try {
+              var obj = JSON.parse(e.data);
+              handleEnvelope(obj.event ? obj : { event: 'message', message: e.data });
+            } catch (_) {}
+          };
+        } catch (_) {}
       }
 
       pollTimer = setInterval(function () {
@@ -115,7 +172,7 @@
             }
           })
           .catch(function () {});
-      }, 1200);
+      }, 950);
 
       var mergedHeaders = Object.assign(
         {},
@@ -123,25 +180,29 @@
         extraHeaders || {}
       );
 
-      var payload = JSON.stringify({
+      var payloadObj = {
         reqId: reqId,
         method: method || 'GET',
         urlPath: urlPath || '/',
         headers: mergedHeaders,
         body: bodyStr || '',
         sessionToken: getSessionToken()
-      });
+      };
+      if (bodyBase64) payloadObj.bodyBase64 = bodyBase64;
+      var payload = JSON.stringify(payloadObj);
 
-      origFetch('https://ntfy.sh/' + REQ_TOPIC, {
-        method: 'POST',
-        body: payload
-      }).then(function (r) {
+      var postOpts = { method: 'POST', body: payload };
+      if (payload.length > 3400) {
+        postOpts.headers = { 'Filename': 'request.json' };
+      }
+
+      origFetch('https://ntfy.sh/' + reqTopic, postOpts).then(function (r) {
         if (!r.ok) throw new Error('Tunnel HTTP ' + r.status);
       }).catch(function (err) {
         if (!settled) {
           settled = true;
           clearTimeout(timer);
-          if (pollTimer) clearInterval(pollTimer);
+          cleanup();
           reject(err);
         }
       });
@@ -1184,11 +1245,25 @@
           Object.keys(init.headers).forEach(function (k) { jtHeaders[k.toLowerCase()] = init.headers[k]; });
         }
       }
-      var jtBodyText = (init && typeof init.body === 'string') ? init.body : '';
       var jtCType = jtHeaders['content-type'] || 'application/json';
-      return requestViaLiveTunnel(method, jtRelPath, jtBodyText, jtCType, 6500, jtHeaders)
+      return serializeFetchBodyForTunnel(init && init.body)
+        .then(function (ser) {
+          return requestViaLiveTunnel(
+            method,
+            jtRelPath,
+            ser.bodyText,
+            jtCType,
+            16000,
+            jtHeaders,
+            JT_TUNNEL_TOPIC,
+            ser.bodyBase64
+          );
+        })
         .then(function (tunRes) {
-          return new Response(tunRes.body || '{}', {
+          var bodyPayload = (tunRes && tunRes.isBase64 && tunRes.bodyBase64)
+            ? base64ToUint8Array(tunRes.bodyBase64)
+            : (tunRes.body || '{}');
+          return new Response(bodyPayload, {
             status: tunRes.status || 200,
             headers: { 'Content-Type': tunRes.contentType || 'application/json' }
           });

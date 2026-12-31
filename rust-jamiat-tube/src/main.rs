@@ -1,5 +1,8 @@
 mod db;
 mod normalize;
+mod scholar_onboarding;
+mod study_social;
+mod tunnel;
 mod youtube;
 
 use axum::{
@@ -14,9 +17,10 @@ use chrono::Utc;
 use db::{
     authenticate_user, check_duplicate_youtube_id, compute_search_norm, get_submission_audit_logs,
     get_submission_by_id, get_submission_by_idempotency, get_submission_versions,
-    init_schema_and_bootstrap, open_db, push_notification, query_submissions_for_actor, random_hex,
-    record_audit_log, resolve_session_token, revoke_session_token, sha256_hex,
-    upsert_published_gallery_item, AuthUser, NotificationRecord, SubmissionFilterQuery,
+    index_transcripts_fts_if_needed, init_schema_and_bootstrap, open_db, push_notification,
+    query_submissions_for_actor, random_hex, record_audit_log, resolve_session_token,
+    revoke_session_token, sha256_hex, upsert_published_gallery_item, AuthUser, NotificationRecord,
+    SubmissionFilterQuery,
 };
 use normalize::{
     extract_youtube_id, is_excluded_speaker_content, OFFICIAL_CHANNEL_HANDLE, OFFICIAL_CHANNEL_ID,
@@ -53,7 +57,7 @@ pub struct AppState {
     pub write_lock: Arc<Mutex<()>>,
 }
 
-fn json_err(code: StatusCode, err_code: &str, msg_ur: impl Into<String>) -> Response {
+pub(crate) fn json_err(code: StatusCode, err_code: &str, msg_ur: impl Into<String>) -> Response {
     (
         code,
         Json(json!({
@@ -89,7 +93,10 @@ fn extract_token_from_headers(headers: &HeaderMap) -> Option<String> {
     None
 }
 
-fn require_user(state: &AppState, headers: &HeaderMap) -> Result<(AuthUser, String), Response> {
+pub(crate) fn require_user(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<(AuthUser, String), Response> {
     let Some(tok) = extract_token_from_headers(headers) else {
         return Err(json_err(
             StatusCode::UNAUTHORIZED,
@@ -114,7 +121,25 @@ fn require_user(state: &AppState, headers: &HeaderMap) -> Result<(AuthUser, Stri
     }
 }
 
-fn require_media_admin(state: &AppState, headers: &HeaderMap) -> Result<AuthUser, Response> {
+pub(crate) fn require_verified_scholar_or_admin(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<(AuthUser, String), Response> {
+    let (u, tok) = require_user(state, headers)?;
+    if u.role == "scholar" && u.verification_status != "verified" {
+        return Err(json_err(
+            StatusCode::FORBIDDEN,
+            "SCHOLAR_NOT_VERIFIED",
+            "اپلوڈ اسٹوڈیو تک رسائی صرف رجسٹریشن اور مجاز میڈیا ایڈمن کی تصدیق و منظوری مکمل ہونے کے بعد حاصل ہوتی ہے۔ آپ اپنے ذاتی پینل میں درخواست کی حیثیت دیکھ سکتے ہیں۔",
+        ));
+    }
+    Ok((u, tok))
+}
+
+pub(crate) fn require_media_admin(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<AuthUser, Response> {
     let (u, _) = require_user(state, headers)?;
     if u.role != "media_admin" {
         return Err(json_err(
@@ -159,14 +184,28 @@ async fn api_health(State(state): State<AppState>) -> impl IntoResponse {
         .lock()
         .map(|g| g.len())
         .unwrap_or(0);
+    let (fts_count, auth_audio_count) = if let Ok(conn) = open_db(&state.db_path) {
+        let fts: i64 = conn
+            .query_row("SELECT COUNT(*) FROM transcript_segments_fts", [], |r| r.get(0))
+            .unwrap_or(0);
+        let aud: i64 = conn
+            .query_row("SELECT COUNT(*) FROM catalog_authorized_audio", [], |r| r.get(0))
+            .unwrap_or(0);
+        (fts, aud)
+    } else {
+        (0, 0)
+    };
     Json(json!({
         "ok": true,
         "service": "jamiat-tube-rust-server",
-        "engine": "Rust Axum 0.7 + SQLite WAL",
+        "version": "2.5.0",
+        "engine": "Rust Axum 0.7 + SQLite WAL + FTS5",
         "officialChannelId": OFFICIAL_CHANNEL_ID,
         "officialChannelHandle": OFFICIAL_CHANNEL_HANDLE,
         "officialChannelName": OFFICIAL_CHANNEL_NAME_UR,
         "officialCatalogVideoCount": catalog_count,
+        "ftsIndexedTranscriptSegments": fts_count,
+        "authorizedAudioLessonsCount": auth_audio_count,
         "directYoutubeOauthConfigured": direct_oauth,
         "uploadPipelineMode": if direct_oauth {
             "direct_official_channel_private_upload"
@@ -295,7 +334,7 @@ async fn api_upload_init(
     headers: HeaderMap,
     Json(req): Json<UploadInitReq>,
 ) -> Response {
-    let (user, _) = match require_user(&state, &headers) {
+    let (user, _) = match require_verified_scholar_or_admin(&state, &headers) {
         Ok(u) => u,
         Err(r) => return r,
     };
@@ -690,10 +729,27 @@ async fn api_create_submission(
     headers: HeaderMap,
     Json(req): Json<CreateSubmissionReq>,
 ) -> Response {
-    let (actor, _) = match require_user(&state, &headers) {
+    let (actor, _) = match require_verified_scholar_or_admin(&state, &headers) {
         Ok(u) => u,
         Err(r) => return r,
     };
+    if actor.role == "scholar" {
+        let is_reel_req = req.video_format.trim() == "reel";
+        if is_reel_req && !actor.can_upload_reel {
+            return json_err(
+                StatusCode::FORBIDDEN,
+                "REEL_PERMISSION_DISABLED",
+                "آپ کے اکاؤنٹ پر فی الحال ریل اپلوڈ کرنے کا اختیار فعال نہیں ہے۔",
+            );
+        }
+        if !is_reel_req && !actor.can_upload_video {
+            return json_err(
+                StatusCode::FORBIDDEN,
+                "VIDEO_PERMISSION_DISABLED",
+                "آپ کے اکاؤنٹ پر فی الحال ویڈیو اپلوڈ کرنے کا اختیار فعال نہیں ہے۔",
+            );
+        }
+    }
 
     let idem_key = headers
         .get("x-idempotency-key")
@@ -1332,7 +1388,7 @@ async fn api_revise_submission(
     AxumPath(sub_id): AxumPath<String>,
     Json(req): Json<ReviseSubmissionReq>,
 ) -> Response {
-    let (actor, _) = match require_user(&state, &headers) {
+    let (actor, _) = match require_verified_scholar_or_admin(&state, &headers) {
         Ok(u) => u,
         Err(r) => return r,
     };
@@ -2765,9 +2821,22 @@ async fn api_public_video_extras(
         .optional()
         .unwrap_or(None);
 
+    let yid_guess = extract_youtube_id(&video_id).unwrap_or_default();
+    let authorized_audio_url: Option<String> = conn
+        .query_row(
+            "SELECT video_id, audio_file_path FROM catalog_authorized_audio WHERE video_id = ?1 OR (?2 != '' AND youtube_id = ?2) LIMIT 1",
+            params![video_id, yid_guess],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+        )
+        .optional()
+        .unwrap_or(None)
+        .filter(|(_, fp)| Path::new(fp).exists())
+        .map(|(vid, _)| format!("/api/jamiat-tube/public/lesson-audio/{vid}"));
+
     Json(json!({
         "ok": true,
         "videoId": video_id,
+        "authorizedAudioUrl": authorized_audio_url,
         "comments": comments,
         "scholarlySummary": summary
     }))
@@ -2942,11 +3011,36 @@ async fn api_admin_studio_overview(
         .filter_map(Result::ok)
         .collect();
 
+    let pending_scholars_count: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM users WHERE role = 'scholar' AND verification_status = 'pending_verification'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    let pending_fawaid_count: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM fawaid_wall WHERE status = 'pending'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    let open_istifta_count: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM timestamped_istifta WHERE status = 'open'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+
     let catalog_count = state.catalog_youtube_ids.lock().unwrap().len();
     Json(json!({
         "ok": true,
         "submissionCounts": counts,
         "catalogUniqueYoutubeVideos": catalog_count,
+        "pendingScholarsCount": pending_scholars_count,
+        "pendingFawaidCount": pending_fawaid_count,
+        "openIstiftaCount": open_istifta_count,
         "pendingComments": pending_comments,
         "openReports": open_reports,
         "scholarlySummaries": summaries
@@ -3225,6 +3319,35 @@ pub fn build_app_router(state: AppState) -> Router {
         .route("/api/jamiat-tube/auth/login", post(api_login))
         .route("/api/jamiat-tube/auth/logout", post(api_logout))
         .route("/api/jamiat-tube/auth/me", get(api_me))
+        .route(
+            "/api/jamiat-tube/auth/scholar-register",
+            post(scholar_onboarding::api_scholar_register),
+        )
+        .route(
+            "/api/jamiat-tube/auth/password-recovery/request",
+            post(scholar_onboarding::api_password_recovery_request),
+        )
+        .route(
+            "/api/jamiat-tube/auth/password-recovery/reset",
+            post(scholar_onboarding::api_password_recovery_reset),
+        )
+        .route(
+            "/api/jamiat-tube/scholar/profile",
+            get(scholar_onboarding::api_get_scholar_profile)
+                .put(scholar_onboarding::api_update_scholar_profile),
+        )
+        .route(
+            "/api/jamiat-tube/admin/scholars",
+            get(scholar_onboarding::api_admin_list_scholars),
+        )
+        .route(
+            "/api/jamiat-tube/admin/scholars/:id/verify",
+            post(scholar_onboarding::api_admin_verify_scholar),
+        )
+        .route(
+            "/api/jamiat-tube/admin/scholars/:id/issue-reset-token",
+            post(scholar_onboarding::api_admin_issue_reset_token),
+        )
         .route("/api/jamiat-tube/uploads/init", post(api_upload_init))
         .route(
             "/api/jamiat-tube/uploads/:upload_id/status",
@@ -3271,6 +3394,10 @@ pub fn build_app_router(state: AppState) -> Router {
             post(api_admin_decision),
         )
         .route(
+            "/api/jamiat-tube/admin/submissions/:id/manhaj-audit",
+            get(study_social::api_get_manhaj_audit).post(study_social::api_save_manhaj_audit),
+        )
+        .route(
             "/api/public/media/videos/admin-moderate",
             post(api_admin_decision),
         )
@@ -3304,8 +3431,80 @@ pub fn build_app_router(state: AppState) -> Router {
             get(api_public_authorized_audio),
         )
         .route(
+            "/api/jamiat-tube/public/authorized-audio-catalog",
+            get(study_social::api_list_authorized_audio_catalog),
+        )
+        .route(
+            "/api/jamiat-tube/public/lesson-audio/:video_id",
+            get(study_social::api_stream_lesson_authorized_audio),
+        )
+        .route(
+            "/api/jamiat-tube/lessons/:video_id/authorized-audio",
+            post(study_social::api_attach_authorized_audio),
+        )
+        .route(
             "/api/jamiat-tube/public/video/:video_id/extras",
             get(api_public_video_extras),
+        )
+        .route(
+            "/api/jamiat-tube/transcripts/search",
+            get(study_social::api_transcript_fts_search),
+        )
+        .route(
+            "/api/jamiat-tube/transcripts/:youtube_id/export",
+            get(study_social::api_transcript_export),
+        )
+        .route(
+            "/api/jamiat-tube/admin/transcripts/:youtube_id",
+            put(study_social::api_admin_update_transcript),
+        )
+        .route(
+            "/api/jamiat-tube/clips",
+            get(study_social::api_list_clips).post(study_social::api_create_clip),
+        )
+        .route(
+            "/api/jamiat-tube/clips/:clip_id",
+            get(study_social::api_get_clip),
+        )
+        .route(
+            "/api/jamiat-tube/fawaid",
+            get(study_social::api_list_fawaid).post(study_social::api_create_faida),
+        )
+        .route(
+            "/api/jamiat-tube/fawaid/:id/like",
+            post(study_social::api_like_faida),
+        )
+        .route(
+            "/api/jamiat-tube/admin/fawaid/:id/moderate",
+            post(study_social::api_admin_moderate_faida),
+        )
+        .route(
+            "/api/jamiat-tube/istifta",
+            get(study_social::api_list_istifta).post(study_social::api_create_istifta),
+        )
+        .route(
+            "/api/jamiat-tube/istifta/:id/answer",
+            post(study_social::api_answer_istifta),
+        )
+        .route(
+            "/api/jamiat-tube/community",
+            get(study_social::api_list_community),
+        )
+        .route(
+            "/api/jamiat-tube/admin/community",
+            post(study_social::api_admin_create_community),
+        )
+        .route(
+            "/api/jamiat-tube/community/:id/vote",
+            post(study_social::api_vote_community_poll),
+        )
+        .route(
+            "/api/jamiat-tube/courses",
+            get(study_social::api_list_courses),
+        )
+        .route(
+            "/api/jamiat-tube/courses/:course_id/quiz-submit",
+            post(study_social::api_submit_course_quiz),
         )
         .route("/api/jamiat-tube/public/comments", post(api_post_comment))
         .route("/api/jamiat-tube/public/reports", post(api_post_report))
@@ -3328,6 +3527,10 @@ pub fn build_app_router(state: AppState) -> Router {
         .route(
             "/api/jamiat-tube/admin/summaries/:video_id/publish",
             post(api_admin_publish_reviewed_summary),
+        )
+        .route(
+            "/api/jamiat-tube/admin/backup-export",
+            get(study_social::api_admin_backup_export),
         )
         .fallback_service(ServeDir::new(portal_dir).append_index_html_on_directories(true))
         .layer(DefaultBodyLimit::max(64 * 1024 * 1024))
@@ -3357,17 +3560,19 @@ async fn main() {
     let _ = fs::create_dir_all(&vault_dir);
     let conn = open_db(&db_path).expect("Failed to open SQLite database");
     init_schema_and_bootstrap(&conn).expect("Failed to initialize SQLite schema");
+    let fts_count = index_transcripts_fts_if_needed(&conn, &portal_root);
     drop(conn);
 
     let cat_ids = load_portal_catalog_youtube_ids(&portal_root);
     println!(
-        "[JamiatTube Rust Server] Loaded {} unique official YouTube IDs for channel {}",
+        "[JamiatTube Rust Server v2.5] Loaded {} unique official YouTube IDs & {} FTS5 transcript segments for channel {}",
         cat_ids.len(),
+        fts_count,
         OFFICIAL_CHANNEL_ID
     );
 
     let http_client = reqwest::Client::builder()
-        .user_agent("SubaiJamiatPortal-JamiatTube/1.0")
+        .user_agent("SubaiJamiatPortal-JamiatTube/2.5")
         .timeout(std::time::Duration::from_secs(15))
         .build()
         .expect("reqwest client");
@@ -3384,9 +3589,17 @@ async fn main() {
 
     let app = build_app_router(state);
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    println!("[JamiatTube Rust Server] Listening on http://{addr}");
+    println!("[JamiatTube Rust Server v2.5] Listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("bind listener");
+
+    let enable_tunnel = std::env::var("JT_ENABLE_LIVE_TUNNEL")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    if enable_tunnel {
+        tunnel::spawn_live_ntfy_tunnel_worker(port);
+    }
+
     axum::serve(listener, app).await.expect("axum serve");
 }

@@ -310,15 +310,22 @@
 
     if (!state.user) {
       slot.innerHTML = `
-        <button type="button" id="jtLoginOpenBtn" class="yt-icon-pill" onclick="openJtAuthModal()" title="مجاز عالم یا میڈیا ایڈمن لاگ اِن">
-          <i class="fas fa-user-lock" style="color:var(--yt-emerald);"></i> عالم / ایڈمن لاگ اِن
+        <button type="button" id="jtScholarRegisterOpenBtn" class="yt-icon-pill" onclick="openJtAuthModal(null, 'register')" title="نئے عالمِ دین کی جامع رجسٹریشن" style="border-color:rgba(10,92,54,0.38); font-weight:700;">
+          <i class="fas fa-user-plus" style="color:var(--yt-emerald);"></i> عالم رجسٹریشن
+        </button>
+        <button type="button" id="jtLoginOpenBtn" class="yt-icon-pill" onclick="openJtAuthModal(null, 'login')" title="پہلے سے رجسٹرڈ عالم یا میڈیا ایڈمن لاگ اِن">
+          <i class="fas fa-user-lock" style="color:var(--yt-emerald);"></i> لاگ اِن
         </button>
       `;
       return;
     }
 
     const isAdmin = state.user.role === 'media_admin';
+    const isVerifiedScholar = isAdmin || state.user.verification_status === 'verified';
     const unreadCls = state.unreadCount > 0 ? 'jt-unread-badge has-unread' : 'jt-unread-badge';
+    const uidBadge = (!isAdmin && state.user.unique_scholar_id)
+      ? `<span style="font-family:monospace; font-size:0.75rem; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.55); padding:1px 7px; border-radius:999px; color:var(--yt-emerald);">${esc(state.user.unique_scholar_id)}</span>`
+      : (!isAdmin ? `<span style="font-size:0.74rem; background:#fef3c7; color:#92400e; padding:1px 7px; border-radius:999px;">⏳ زیرِ تصدیق</span>` : '');
 
     slot.innerHTML = `
       <div class="jt-notif-wrap">
@@ -332,14 +339,18 @@
         <button type="button" id="jtTopAdminPanelBtn" class="yt-icon-pill" onclick="openAdminModerationModal('submissions')" style="border-color:rgba(10,92,54,0.4); font-weight:700;">
           <i class="fas fa-user-shield" style="color:var(--yt-emerald);"></i> تمام علما کی ویڈیوز اور ریلز
         </button>
+        <button type="button" id="jtTopAdminScholarsBtn" class="yt-icon-pill" onclick="openAdminModerationModal('scholars')" title="علماء کی رجسٹریشن، تصدیق اور اختیارات">
+          <i class="fas fa-user-check" style="color:#c9a84c;"></i> علماء تصدیق
+        </button>
       ` : `
-        <button type="button" id="jtTopMyVideosBtn" class="yt-icon-pill" onclick="openScholarMyVideosModal('all')" style="border-color:rgba(10,92,54,0.4); font-weight:700;">
-          <i class="fas fa-video" style="color:var(--yt-emerald);"></i> میری ویڈیوز
+        <button type="button" id="jtTopMyVideosBtn" class="yt-icon-pill" onclick="openScholarMyVideosModal('${isVerifiedScholar ? 'all' : 'profile'}')" style="border-color:rgba(10,92,54,0.4); font-weight:700;">
+          <i class="fas fa-video" style="color:var(--yt-emerald);"></i> میری ویڈیوز و پینل
         </button>
       `}
-      <span class="jt-role-pill" title="${esc(state.user.username)}">
+      <span class="jt-role-pill" style="cursor:pointer;" onclick="${isAdmin ? "openAdminModerationModal('scholars')" : "openScholarMyVideosModal('profile')"}" title="ذاتی پروفائل اور شناخت دیکھیں">
         <i class="fas ${isAdmin ? 'fa-shield-alt' : 'fa-user-graduate'}"></i>
         <span>${esc(state.user.display_name_ur)}</span>
+        ${uidBadge}
       </span>
       <button type="button" id="jtLogoutBtn" class="yt-icon-pill" onclick="logoutJtUser()" title="لاگ آؤٹ کریں" style="color:#dc2626;">
         <i class="fas fa-sign-out-alt"></i>
@@ -349,15 +360,24 @@
 
   let _afterLoginCallback = null;
 
-  window.openJtAuthModal = function (afterLoginCb) {
+  window.openJtAuthModal = function (afterLoginCb, preferredTab) {
     _afterLoginCallback = typeof afterLoginCb === 'function' ? afterLoginCb : null;
+    const targetTab = preferredTab || 'login';
+    if (window.switchJtOnboardTab) {
+      window.switchJtOnboardTab(targetTab);
+    }
     const modal = document.getElementById('jtAuthModal');
     if (modal) {
       modal.classList.add('open');
       const errEl = document.getElementById('jtAuthErrorBox');
       if (errEl) errEl.style.display = 'none';
-      const u = document.getElementById('jtAuthUsername');
-      if (u) setTimeout(() => u.focus(), 60);
+      const regErr = document.getElementById('jtRegErrorBox');
+      if (regErr) regErr.style.display = 'none';
+      setTimeout(() => {
+        const focusId = targetTab === 'register' ? 'jtRegFullNameUr' : (targetTab === 'recover' ? 'jtRecIdentifier' : 'jtAuthUsername');
+        const el = document.getElementById(focusId);
+        if (el) el.focus();
+      }, 60);
     }
   };
 
@@ -377,7 +397,7 @@
     const password = pEl ? pEl.value : '';
     if (!username || !password) {
       if (errBox) {
-        errBox.textContent = 'براہِ کرم صارف نام اور پاس ورڈ دونوں درج کریں۔';
+        errBox.textContent = 'براہِ کرم منفرد عالم آئی ڈی / صارف نام اور پاس ورڈ دونوں درج کریں۔';
         errBox.style.display = 'block';
       }
       return;
@@ -391,7 +411,7 @@
       });
       if (!res.ok) {
         if (errBox) {
-          errBox.textContent = res.data.message || 'لاگ اِن ناکام رہا؛ صارف نام یا پاس ورڈ چیک کریں یا سرور کنکشن یقینی بنائیں۔';
+          errBox.textContent = res.data.message || 'لاگ اِن ناکام رہا؛ شناخت یا پاس ورڈ چیک کریں یا سرور کنکشن یقینی بنائیں۔';
           errBox.style.display = 'block';
         }
         return;
@@ -406,7 +426,7 @@
       closeJtAuthModal();
       await refreshNotificationsSilent();
       renderAuthAndNotificationHeader();
-      toast(`خوش آمدید! ${state.user.display_name_ur} کامیابی سے لاگ اِن ہو گئے`);
+      toast(`خوش آمدید! ${state.user.display_name_ur}${state.user.unique_scholar_id ? ' (' + state.user.unique_scholar_id + ')' : ''} کامیابی سے لاگ اِن ہو گئے`);
 
       if (state.user.role === 'media_admin') {
         window.refreshAdminPendingQueue(true);
@@ -458,7 +478,7 @@
 
   window.openJtNotificationsModal = async function () {
     if (!state.user) {
-      openJtAuthModal(() => window.openJtNotificationsModal());
+      openJtAuthModal(() => window.openJtNotificationsModal(), 'login');
       return;
     }
     const modal = document.getElementById('jtNotificationsModal');
@@ -486,12 +506,12 @@
     }
 
     box.innerHTML = state.notifications.map(n => `
-      <div class="jt-notif-item ${n.is_read ? '' : 'unread'}" data-notif-id="${n.id}" onclick="handleNotificationClick(${n.id}, '${esc(n.submission_id || '')}')">
+      <div class="jt-notif-item ${n.is_read ? '' : 'unread'}" data-notif-id="${n.id}" onclick="handleNotificationClick(${n.id}, '${esc(n.submission_id || '')}', '${esc(n.event_type || '')}')">
         <div style="flex:1;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
             ${!n.is_read ? '<span style="background:#dc2626; color:#fff; font-size:0.7rem; font-weight:800; padding:1px 7px; border-radius:999px;">نئی اطلاع</span>' : ''}
             <strong>${esc(n.title || 'اطلاع')}</strong>
-            ${n.decision_label ? `<span class="jt-badge ${n.event_type.includes('reject') ? 'rejected' : (n.event_type.includes('publish') ? 'published' : 'under_review')}">${esc(n.decision_label)}</span>` : ''}
+            ${n.decision_label ? `<span class="jt-badge ${n.event_type.includes('reject') ? 'rejected' : (n.event_type.includes('publish') || n.event_type.includes('verif') ? 'published' : 'under_review')}">${esc(n.decision_label)}</span>` : ''}
           </div>
           <div style="font-size:0.88rem; line-height:1.7;">${esc(n.message)}</div>
           <div style="font-size:0.76rem; color:var(--yt-text-muted); margin-top:4px;">
@@ -509,14 +529,24 @@
     renderNotificationsList();
   };
 
-  window.handleNotificationClick = async function (notifId, submissionId) {
+  window.handleNotificationClick = async function (notifId, submissionId, eventType) {
     try {
       await apiFetchJson(`/api/jamiat-tube/notifications/${notifId}/read`, { method: 'POST' });
     } catch (_) {}
     await refreshNotificationsSilent();
     closeJtNotificationsModal();
 
-    if (!submissionId || !state.user) return;
+    if (!state.user) return;
+    if (!submissionId) {
+      if (String(eventType || '').includes('scholar')) {
+        if (state.user.role === 'media_admin') {
+          await window.openAdminModerationModal('scholars');
+        } else {
+          await window.openScholarMyVideosModal('profile');
+        }
+      }
+      return;
+    }
     state.focusedSubmissionId = submissionId;
     if (state.user.role === 'media_admin') {
       await window.openAdminModerationModal('submissions', 'all', submissionId);
@@ -618,9 +648,26 @@
   window.openStudioUploadModal = function (mode, revisionSub) {
     const normalizedMode = mode === 'video' ? 'video' : 'reel';
     if (!state.user) {
-      toast('🔒 ویڈیو یا ریل جمع کرنے کے لیے پہلے مجاز عالم یا میڈیا ایڈمن اکاؤنٹ سے لاگ اِن کریں');
-      openJtAuthModal(() => window.openStudioUploadModal(normalizedMode, revisionSub));
+      // Prompt §2: First-time click on "+ اپلوڈ کریں" presents Comprehensive Scholar Registration Form!
+      openJtAuthModal(() => window.openStudioUploadModal(normalizedMode, revisionSub), 'register');
       return;
+    }
+
+    if (state.user.role === 'scholar' && state.user.verification_status !== 'verified') {
+      toast('🔒 آپ کی رجسٹریشن زیرِ تصدیق ہے — میڈیا ایڈمن کی منظوری اور منفرد عالم آئی ڈی جاری ہونے کے بعد ہی اپلوڈ اسٹوڈیو کھلتا ہے');
+      window.openScholarMyVideosModal('profile');
+      return;
+    }
+
+    if (state.user.role === 'scholar') {
+      if (normalizedMode === 'video' && state.user.can_upload_video === false) {
+        toast('⚠️ آپ کے اکاؤنٹ پر اس وقت ویڈیو اپلوڈ کی اجازت غیر فعال ہے — براہِ کرم میڈیا ایڈمن سے رابطہ کریں');
+        return;
+      }
+      if (normalizedMode === 'reel' && state.user.can_upload_reel === false) {
+        toast('⚠️ آپ کے اکاؤنٹ پر اس وقت ریل اپلوڈ کی اجازت غیر فعال ہے — براہِ کرم میڈیا ایڈمن سے رابطہ کریں');
+        return;
+      }
     }
 
     const modal = document.getElementById('ytStudioModal');
@@ -995,18 +1042,79 @@
     await loadAndRenderScholarPanel();
   };
 
+  state.scholarFilters = { q: '', video_format: '' };
+
+  window.applyScholarPanelFilters = async function () {
+    const qEl = document.getElementById('jtSchFilterQ');
+    const fEl = document.getElementById('jtSchFilterFormat');
+    state.scholarFilters = {
+      q: qEl ? qEl.value.trim() : '',
+      video_format: fEl ? fEl.value : ''
+    };
+    state.scholarPage = 1;
+    await loadAndRenderScholarPanel();
+  };
+
+  window.resetScholarPanelFilters = async function () {
+    state.scholarFilters = { q: '', video_format: '' };
+    state.scholarPage = 1;
+    await loadAndRenderScholarPanel();
+  };
+
   async function loadAndRenderScholarPanel() {
     const container = document.getElementById('jtScholarVideosBody');
     if (!container || !state.user) return;
 
+    const u = state.user;
+    const isVerified = u.role === 'media_admin' || u.verification_status === 'verified';
+    const uidText = u.unique_scholar_id || 'تصدیق کے بعد جاری ہو گا';
+    const verLabel = isVerified
+      ? 'تصدیق شدہ عالم • اپلوڈ اسٹوڈیو فعال'
+      : (u.verification_status === 'rejected'
+          ? 'رجسٹریشن میں اصلاح مطلوب'
+          : (u.verification_status === 'suspended' ? 'اکاؤنٹ عارضی معطل' : 'زیرِ تصدیق (میڈیا ایڈمن جائزہ)'));
+
+    const identityBannerHtml = `
+      <div class="jt-scholar-id-card" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:0.8rem; color:#fde68a; font-weight:700;">جمعیت ٹیوب — عالمِ دین کا ذاتی علمی پینل و شناخت</div>
+          <div style="font-size:1.12rem; font-weight:800; margin-top:2px;">${esc(u.display_name_ur)}</div>
+          <div style="font-size:0.82rem; opacity:0.9; margin-top:2px;">
+            حیثیت: <strong>${esc(verLabel)}</strong>
+            ${u.institution_name ? ` • ادارہ: ${esc(u.institution_name)}` : ''}
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="jt-uid-mono" title="منفرد عالم صارف آئی ڈی">${esc(uidText)}</span>
+          <button type="button" class="jt-pill-btn ${state.scholarTab === 'profile' ? 'active' : ''}" style="background:${state.scholarTab === 'profile' ? '#fde68a' : 'rgba(255,255,255,0.16)'}; color:${state.scholarTab === 'profile' ? '#042214' : '#fff'}; border-color:rgba(253,230,138,0.6);" onclick="switchScholarStatusTab('profile')">
+            <i class="fas fa-id-card"></i> میرا پروفائل، اسناد و استفتاء
+          </button>
+          ${isVerified ? `
+            <button type="button" class="yt-create-btn" style="padding:6px 14px; font-size:0.84rem; background:linear-gradient(135deg,#c9a84c,#f3d27a); color:#042214;" onclick="closeScholarMyVideosModal(); openStudioUploadModal('video');">
+              <i class="fas fa-plus"></i> نئی ویڈیو / ریل اپلوڈ
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+
+    if (state.scholarTab === 'profile' && window.renderJtScholarProfileTab) {
+      await window.renderJtScholarProfileTab(container, identityBannerHtml, buildFiveTabsHtml('profile', (state.scholarData && state.scholarData.tabCounts) || null, 'switchScholarStatusTab'));
+      return;
+    }
+
+    const sf = state.scholarFilters || { q: '', video_format: '' };
     const qs = new URLSearchParams({
-      tab: state.scholarTab,
+      tab: state.scholarTab === 'profile' ? 'all' : state.scholarTab,
       page: String(state.scholarPage),
       per_page: '10'
     });
+    if (sf.q) qs.set('q', sf.q);
+    if (sf.video_format) qs.set('video_format', sf.video_format);
+
     const res = await apiFetchJson(`/api/jamiat-tube/submissions?${qs.toString()}`);
     if (!res.ok) {
-      container.innerHTML = `<div style="padding:24px; color:#dc2626;">${esc(res.data.message || 'سرور سے ریکارڈ حاصل کرنے میں خرابی')}</div>`;
+      container.innerHTML = `${identityBannerHtml}<div style="padding:24px; color:#dc2626;">${esc(res.data.message || 'سرور سے ریکارڈ حاصل کرنے میں خرابی')}</div>`;
       return;
     }
 
@@ -1015,7 +1123,7 @@
     const pg = res.data.pagination || { page: 1, totalPages: 1, totalItems: items.length };
 
     const rowsHtml = items.length === 0
-      ? `<div style="padding:36px; text-align:center; background:var(--yt-surface-2); border-radius:14px; color:var(--yt-text-muted);">اس ٹیب میں کوئی اندراج موجود نہیں ہے۔</div>`
+      ? `<div style="padding:36px; text-align:center; background:var(--yt-surface-2); border-radius:14px; color:var(--yt-text-muted);">اس ٹیب یا تلاش کے مطابق کوئی اندراج موجود نہیں ہے۔</div>`
       : items.map(sub => {
           const isFocused = state.focusedSubmissionId === sub.id;
           return `
@@ -1064,20 +1172,24 @@
         }).join('');
 
     container.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-        <div style="font-size:0.86rem; color:var(--yt-text-sub);">
-          <i class="fas fa-sync-alt" style="color:var(--yt-emerald);"></i> پینل خودکار طور پر تازہ ہوتا ہے • کل اندراجات: <strong>${urNum(pg.totalItems)}</strong>
+      ${identityBannerHtml}
+      ${buildFiveTabsHtml(state.scholarTab, res.data.tabCounts, 'switchScholarStatusTab')}
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; padding:10px 12px; background:var(--yt-surface-2); border:1px solid var(--yt-border); border-radius:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:240px;">
+          <input type="text" id="jtSchFilterQ" class="yt-input" value="${esc(sf.q)}" placeholder="میری ویڈیوز و ریلز میں عنوان یا کوڈ سے تلاش..." style="flex:1; min-width:190px; padding:6px 12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScholarPanelFilters();}" />
+          <select id="jtSchFilterFormat" class="yt-sort-select" onchange="applyScholarPanelFilters()">
+            <option value="" ${!sf.video_format ? 'selected' : ''}>ویڈیو اور ریل دونوں</option>
+            <option value="video" ${sf.video_format === 'video' ? 'selected' : ''}>صرف ویڈیوز</option>
+            <option value="reel" ${sf.video_format === 'reel' ? 'selected' : ''}>صرف ریلز</option>
+          </select>
+          <button type="button" class="jt-pill-btn" onclick="applyScholarPanelFilters()"><i class="fas fa-search"></i> تلاش</button>
+          ${(sf.q || sf.video_format) ? `<button type="button" class="jt-pill-btn" onclick="resetScholarPanelFilters()"><i class="fas fa-eraser"></i> صاف کریں</button>` : ''}
         </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="jt-pill-btn" onclick="switchScholarStatusTab('${esc(state.scholarTab)}')">
-            <i class="fas fa-sync-alt"></i> تازہ کریں
-          </button>
-          <button type="button" class="yt-create-btn" style="padding:6px 14px; font-size:0.85rem;" onclick="closeScholarMyVideosModal(); openStudioUploadModal('video');">
-            <i class="fas fa-plus"></i> نئی ویڈیو / ریل جمع کریں
-          </button>
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--yt-text-sub);">
+          <span>کل نتائج: <strong>${urNum(pg.totalItems)}</strong></span>
+          <button type="button" class="jt-pill-btn" onclick="switchScholarStatusTab('${esc(state.scholarTab)}')"><i class="fas fa-sync-alt"></i> تازہ کریں</button>
         </div>
       </div>
-      ${buildFiveTabsHtml(state.scholarTab, res.data.tabCounts, 'switchScholarStatusTab')}
       <div id="jtScholarPrivatePreviewBox" style="display:none; margin-bottom:14px;"></div>
       <div>${rowsHtml}</div>
       <div class="jt-pagination-bar">
@@ -1161,7 +1273,12 @@
     const modal = document.getElementById('ytAdminModerationModal');
     if (modal) modal.classList.add('open');
 
-    await window.refreshAdminPendingQueue(false);
+    if (state.adminSection && state.adminSection !== 'submissions') {
+      await window.refreshAdminPendingQueue(true);
+      await window.switchAdminStudioSection(state.adminSection);
+    } else {
+      await window.refreshAdminPendingQueue(false);
+    }
     if (focusSubId) {
       await window.openAdminSubmissionDetail(focusSubId);
     }
@@ -1180,6 +1297,8 @@
     state.adminSection = sec;
     if (sec === 'submissions') {
       await window.refreshAdminPendingQueue(false);
+    } else if (['scholars', 'audio_admin', 'community_admin'].includes(sec) && window.renderJtAdminCustomSection) {
+      await window.renderJtAdminCustomSection(sec);
     } else {
       await loadAndRenderAdminStudioOverview();
     }
@@ -1263,26 +1382,32 @@
 
   function buildAdminSectionHeaderTabs() {
     const secs = [
-      { key: 'submissions', label: 'تمام علما کی ویڈیوز اور ریلز', icon: 'fa-photo-video' },
+      { key: 'submissions', label: 'ویڈیوز و ریلز (۵-ٹیب)', icon: 'fa-photo-video' },
+      { key: 'scholars', label: 'علماء رجسٹریشن و تصدیق', icon: 'fa-user-check' },
+      { key: 'audio_admin', label: 'مجاز آڈیو انتظام', icon: 'fa-headphones-alt' },
+      { key: 'community_admin', label: 'فوائد، استفتاء و اعلانات', icon: 'fa-bullhorn' },
       { key: 'comments', label: 'تبصروں کی نگرانی', icon: 'fa-comments' },
       { key: 'reports', label: 'رپورٹس', icon: 'fa-flag' },
-      { key: 'summaries', label: 'علمی خلاصے و جوابات (انسانی مراجعہ)', icon: 'fa-book-reader' },
+      { key: 'summaries', label: 'علمی خلاصے (انسانی مراجعہ)', icon: 'fa-book-reader' },
       { key: 'stats', label: 'اعداد و شمار', icon: 'fa-chart-bar' }
     ];
     return `
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           ${secs.map(s => `
-            <button type="button" class="jt-pill-btn ${state.adminSection === s.key ? 'active' : ''}" onclick="switchAdminStudioSection('${s.key}')">
+            <button type="button" class="jt-pill-btn ${state.adminSection === s.key ? 'active' : ''}" data-admin-sec="${s.key}" onclick="switchAdminStudioSection('${s.key}')">
               <i class="fas ${s.icon}"></i> ${s.label}
             </button>
           `).join('')}
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="jt-pill-btn" onclick="downloadAdminGovernanceBackupJson && downloadAdminGovernanceBackupJson()" title="مکمل انتظامی ریکارڈ کا JSON بیک اپ ڈاؤن لوڈ کریں">
+            <i class="fas fa-download" style="color:var(--yt-emerald);"></i> JSON بیک اپ
+          </button>
           <button type="button" class="jt-pill-btn" onclick="runAdminYoutubeAvailabilitySweep()" title="یوٹیوب پر نجی یا حذف ہونے والا مواد چیک کر کے عوامی فہرست سے ہٹائیں">
             <i class="fab fa-youtube" style="color:#dc2626;"></i> یوٹیوب نجی/حذف چیک
           </button>
-          <button type="button" class="jt-pill-btn" onclick="refreshAdminPendingQueue(false)">
+          <button type="button" class="jt-pill-btn" onclick="switchAdminStudioSection('${esc(state.adminSection)}')">
             <i class="fas fa-sync-alt"></i> تازہ کریں
           </button>
         </div>
@@ -1567,6 +1692,9 @@
           <div id="jtAdmFinalPreviewArea" style="display:none; margin-top:12px;"></div>
         </div>
 
+        <!-- Salafi Tube 4-Point Manhaj & Sharia Compliance Audit Mount -->
+        <div id="jtAdmManhajChecklistMount" style="margin-bottom:14px;"></div>
+
         <!-- Decision Controls (Strictly active ONLY for under_review version!) -->
         ${sub.status === 'under_review' ? `
           <div style="background:rgba(10,92,54,0.06); border:1.5px solid rgba(10,92,54,0.3); border-radius:14px; padding:14px; margin-bottom:14px;">
@@ -1623,6 +1751,9 @@
     const vStage = document.getElementById('jtAdmPrivateVideoBox');
     if (vStage) {
       mountPrivateStreamIntoElement(vStage, sub);
+    }
+    if (window.mountAdminManhajChecklist) {
+      window.mountAdminManhajChecklist(sub.id);
     }
   }
 
@@ -2187,36 +2318,51 @@
   }
 
   // STRICT «صرف آڈیو» («Audio-Only») Legal & Technical Rule:
-  // Plays ONLY from a separate authorized original audio file (`item.authorizedAudioUrl`).
+  // Plays ONLY from a separate authorized original audio file (`item.authorizedAudioUrl` or server-attached audio).
   // NEVER extracts audio from YouTube stream and NEVER hides/dims the YouTube player!
   function updateAudioOnlyButtonState(item) {
     const btn = document.getElementById('jtAudioOnlyBtn');
+    const attachBtn = document.getElementById('jtAttachAuthorizedAudioBtn');
+    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
+    const hasAuthAudio = Boolean(authUrl);
+
+    if (attachBtn) {
+      const canAttach = !state.user || state.user.role === 'media_admin' ||
+        (state.user.role === 'scholar' && state.user.verification_status === 'verified' && state.user.can_attach_audio !== false);
+      attachBtn.style.display = canAttach ? 'inline-flex' : 'none';
+      attachBtn.innerHTML = hasAuthAudio
+        ? '<i class="fas fa-sync-alt" style="color:var(--yt-emerald);"></i> مجاز آڈیو تبدیل کریں'
+        : '<i class="fas fa-plus-circle" style="color:var(--yt-emerald);"></i> + مجاز آڈیو';
+    }
+
     if (!btn) return;
-    const hasAuthAudio = Boolean(item && item.authorizedAudioUrl);
     if (!hasAuthAudio) {
       btn.disabled = true;
       btn.setAttribute('aria-disabled', 'true');
       btn.classList.remove('active');
       btn.innerHTML = '<i class="fas fa-headphones"></i> صرف آڈیو (الگ آڈیو غیر میسر)';
-      btn.title = 'اس درس کی الگ مجاز اصل آڈیو فائل میسر نہیں ہے؛ ضابطے کے مطابق یوٹیوب اسٹریم سے آواز الگ کرنے یا پلیئر چھپانے کی اجازت نہیں۔';
+      btn.title = 'اس درس کی الگ مجاز اصل آڈیو فائل میسر نہیں ہے؛ ضابطے کے مطابق یوٹیوب اسٹریم سے آواز الگ کرنے یا پلیئر چھپانے کی اجازت نہیں۔ ساتھ موجود «+ مجاز آڈیو» بٹن سے مجاز آڈیو فائل منسلک کی جا سکتی ہے۔';
     } else {
+      if (item && !item.authorizedAudioUrl) item.authorizedAudioUrl = authUrl;
       btn.disabled = false;
       btn.removeAttribute('aria-disabled');
       btn.classList.toggle('active', state.audioOnlyActive);
       btn.innerHTML = state.audioOnlyActive
         ? '<i class="fas fa-video"></i> ویڈیو پلیئر پر واپس جائیں'
         : '<i class="fas fa-headphones"></i> صرف آڈیو (مجاز اصل آڈیو)';
-      btn.title = 'اس منظور شدہ درس کی الگ مجاز اصل آڈیو فائل سنیں';
+      btn.title = 'اس منظور شدہ درس کی الگ مجاز اصل آڈیو فائل ویو فارم پلیئر میں سنیں';
     }
   }
 
   window.toggleJtAuthorizedAudioOnly = function () {
     const c = core();
     const item = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
-    if (!item || !item.authorizedAudioUrl) {
-      toast('⚠️ الگ مجاز اصل آڈیو میسر نہ ہونے کے باعث «صرف آڈیو» غیر فعال ہے');
+    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
+    if (!item || !authUrl) {
+      toast('⚠️ الگ مجاز اصل آڈیو میسر نہ ہونے کے باعث «صرف آڈیو» غیر فعال ہے — مجاز عالم یا ایڈمن «+ مجاز آڈیو» سے فائل منسلک کر سکتے ہیں');
       return;
     }
+    item.authorizedAudioUrl = authUrl;
 
     const stage = document.getElementById('ytMainPlayerStage');
     if (!stage) return;
@@ -2231,25 +2377,51 @@
       if (oldIframe) {
         try { oldIframe.src = 'about:blank'; } catch (_) {}
       }
+      const barsHtml = Array.from({ length: 32 }, (_, idx) => {
+        const delay = ((idx % 8) * 0.13).toFixed(2);
+        const h = 24 + ((idx * 17) % 66);
+        return `<span class="jt-wave-bar" style="height:${h}%; animation-delay:${delay}s;"></span>`;
+      }).join('');
+
       stage.innerHTML = `
-        <div style="width:100%; height:100%; min-height:260px; background:linear-gradient(135deg,#042214,#0a5c36); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:26px; text-align:center; gap:14px;">
-          <div style="width:68px; height:68px; border-radius:50%; background:rgba(201,168,76,0.22); border:2px solid #c9a84c; display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:#fde68a;">
-            <i class="fas fa-headphones-alt"></i>
+        <div id="jtWaveformAudioStage" class="jt-waveform-audio-stage">
+          <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.55); color:#fde68a; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
+            <i class="fas fa-headphones-alt"></i> جمعیت ٹیوب • فقیہ ٹیوب مجاز اصل آڈیو ویو فارم اسٹڈی پلیئر
           </div>
           <div>
-            <div style="font-size:0.82rem; color:#fde68a; font-weight:700;">جمعیت ٹیوب • مجاز اصل آڈیو موڈ</div>
-            <h3 style="margin:4px 0; font-size:1.2rem;">${esc(item.title)}</h3>
-            <div style="font-size:0.88rem; opacity:0.9;">${esc(item.speaker || '')}</div>
+            <h3 style="margin:4px 0; font-size:1.22rem; color:#fff;">${esc(item.title)}</h3>
+            <div style="font-size:0.9rem; color:#a7f3d0;">🎙️ ${esc(item.speaker || '')}</div>
           </div>
-          <audio id="jtAuthorizedAudioEl" controls autoplay src="${esc(item.authorizedAudioUrl)}" style="width:min(520px, 92%);"></audio>
+          <div id="jtWaveBarsRow" class="jt-waveform-bars paused" aria-hidden="true">${barsHtml}</div>
+          <audio id="jtAuthorizedAudioEl" controls autoplay preload="metadata" src="${esc(authUrl)}" style="width:min(560px, 94%);"></audio>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px;">
+            <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.max(0,a.currentTime-10);">
+              <i class="fas fa-undo-alt"></i> ۱۰ سیکنڈ پیچھے
+            </button>
+            <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.min(a.duration||99999,a.currentTime+10);">
+              ۱۰ سیکنڈ آگے <i class="fas fa-redo-alt"></i>
+            </button>
+            <a href="${esc(authUrl)}" download class="jt-pill-btn" style="background:linear-gradient(135deg,#c9a84c,#f3d27a); color:#042214; text-decoration:none; border:none;">
+              <i class="fas fa-download"></i> مجاز آڈیو ڈاؤن لوڈ
+            </a>
+          </div>
         </div>
       `;
       const aud = document.getElementById('jtAuthorizedAudioEl');
+      const barsEl = document.getElementById('jtWaveBarsRow');
       if (aud) {
+        const spdSel = document.getElementById('jtSpeedSelect');
+        if (spdSel && Number(spdSel.value)) aud.playbackRate = Number(spdSel.value);
+        aud.addEventListener('play', () => { if (barsEl) barsEl.classList.remove('paused'); });
+        aud.addEventListener('pause', () => { if (barsEl) barsEl.classList.add('paused'); });
+        aud.addEventListener('ended', () => { if (barsEl) barsEl.classList.add('paused'); });
         aud.addEventListener('loadedmetadata', () => {
           if (curSec > 1 && curSec < aud.duration) aud.currentTime = curSec;
         }, { once: true });
         aud.addEventListener('timeupdate', () => {
+          if (state.abLoop.active && state.abLoop.a !== null && state.abLoop.b !== null && aud.currentTime >= state.abLoop.b) {
+            aud.currentTime = state.abLoop.a;
+          }
           window.onJamiatTubeTimeTick(aud.currentTime, aud.duration || 0);
         });
       }
@@ -2382,14 +2554,16 @@
 
     const q = state.transcriptQuery.trim();
     const tag = state.transcriptTagFilter;
-    const filtered = state.transcript.segments.filter(seg => {
+    const isAdmin = Boolean(state.user && state.user.role === 'media_admin');
+    const filtered = [];
+    state.transcript.segments.forEach((seg, origIdx) => {
       const ur = seg.content_ur || seg.content || '';
       const ar = seg.content_ar || '';
       const combined = `${ur} ${ar}`;
-      if (tag === 'quran' && !/قرآن|آیت|سورۃ|سورہ|قال الله|تبارك وتعالى/.test(combined)) return false;
-      if (tag === 'hadith' && !/حدیث|نبی|رسول|ﷺ|صلى الله عليه وسلم|بخاری|مسلم|روایت/.test(combined)) return false;
-      if (q && !matchesDiacriticAware(combined, q)) return false;
-      return true;
+      if (tag === 'quran' && !seg.is_quran && !/قرآن|آیت|سورۃ|سورہ|قال الله|تبارك وتعالى/.test(combined)) return;
+      if (tag === 'hadith' && !seg.is_hadith && !/حدیث|نبی|رسول|ﷺ|صلى الله عليه وسلم|بخاری|مسلم|روایت/.test(combined)) return;
+      if (q && !matchesDiacriticAware(combined, q)) return;
+      filtered.push({ seg, origIdx });
     });
 
     if (countEl) {
@@ -2401,7 +2575,7 @@
       return;
     }
 
-    box.innerHTML = filtered.map((seg, idx) => {
+    box.innerHTML = filtered.map(({ seg, origIdx }) => {
       const startSec = Math.floor(Number(seg.start_time !== undefined ? seg.start_time : seg.start_sec) || 0);
       const endSec = Math.floor(Number(seg.end_time !== undefined ? seg.end_time : (startSec + 10)) || (startSec + 10));
       const ts = seg.formatted_timestamp || formatMmSs(startSec, false);
@@ -2420,10 +2594,14 @@
         bodyHtml = `<div style="font-size:${state.transcriptFontPx}px; line-height:1.9;">${highlightTranscriptText(ur, q)}</div>`;
       }
 
+      const editBtnHtml = isAdmin
+        ? `<button type="button" class="jt-pill-btn" style="padding:2px 8px; font-size:0.74rem; flex-shrink:0;" onclick="event.stopPropagation(); openAdminSegmentProofreader(${origIdx})" title="اس عبارت کی تصحیح کریں">✏️ تصحیح</button>`
+        : '';
+
       return `
         <div
           class="jt-transcript-seg"
-          data-seg-idx="${idx}"
+          data-seg-idx="${origIdx}"
           data-start-sec="${startSec}"
           data-end-sec="${endSec}"
           onclick="seekFromTranscriptSegment(${startSec})"
@@ -2431,6 +2609,7 @@
         >
           <span class="jt-seg-time">${esc(ts)}</span>
           <div style="flex:1;">${bodyHtml}</div>
+          ${editBtnHtml}
         </div>
       `;
     }).join('');
@@ -2723,7 +2902,7 @@
     toast('🖼️ علمی حوالہ کارڈ (PNG) ڈاؤن لوڈ ہو گیا');
   };
 
-  // Public Video Extras: Human-Reviewed Grounded Summary, Approved Comments & Issue Reporting
+  // Public Video Extras: Human-Reviewed Grounded Summary, Approved Comments, Authorized Audio & Social Extras
   async function loadPublicVideoExtras(videoId) {
     const sumBox = document.getElementById('jtPublicSummaryBox');
     const cmBox = document.getElementById('jtPublicCommentsList');
@@ -2732,13 +2911,28 @@
       if (res.ok) {
         state.videoExtras = {
           comments: res.data.comments || [],
-          scholarlySummary: res.data.scholarlySummary || null
+          scholarlySummary: res.data.scholarlySummary || null,
+          authorizedAudioUrl: res.data.authorizedAudioUrl || ''
         };
       } else {
-        state.videoExtras = { comments: [], scholarlySummary: null };
+        state.videoExtras = { comments: [], scholarlySummary: null, authorizedAudioUrl: '' };
       }
     } catch (_) {
-      state.videoExtras = { comments: [], scholarlySummary: null };
+      state.videoExtras = { comments: [], scholarlySummary: null, authorizedAudioUrl: '' };
+    }
+
+    const c = core();
+    const curItem = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
+    if (curItem && curItem.id === videoId) {
+      if (state.videoExtras.authorizedAudioUrl) {
+        curItem.authorizedAudioUrl = state.videoExtras.authorizedAudioUrl;
+        curItem.hasAuthorizedAudio = true;
+      }
+      updateAudioOnlyButtonState(curItem);
+    }
+
+    if (window.onJamiatTubeExtrasLoaded) {
+      window.onJamiatTubeExtrasLoaded(videoId);
     }
 
     if (sumBox) {
@@ -2988,14 +3182,17 @@
     `).join('');
   }
 
-  // Deep-link `?v=<youtubeId_or_id>&t=<sec>` & `#studio-admin` auto-open on page load
+  // Deep-link `?v=<youtubeId_or_id>&t=<sec>`, `?clip=<clip_id>` & `#studio-admin` auto-open on page load
   function handleInitialDeepLinks() {
     const params = new URLSearchParams(window.location.search);
+    const clipParam = (params.get('clip') || '').trim();
     const vParam = (params.get('v') || '').trim();
     const tParam = Math.max(0, parseInt(params.get('t') || '0', 10) || 0);
     const c = core();
 
-    if (vParam && c && c.getAllItems) {
+    if (clipParam && window.openJtSharedClipById) {
+      window.openJtSharedClipById(clipParam);
+    } else if (vParam && c && c.getAllItems) {
       const target = c.getAllItems().find(x => x.id === vParam || x.youtubeId === vParam);
       if (target) {
         if (target.isReel && c.openReelViewerById) {
@@ -3010,8 +3207,47 @@
       setTimeout(() => window.openAdminModerationModal('submissions'), 250);
     } else if (window.location.hash === '#my-videos') {
       setTimeout(() => window.openScholarMyVideosModal('all'), 250);
+    } else if (window.location.hash === '#scholar-register' || params.get('onboarding') === 'register') {
+      setTimeout(() => window.openJtAuthModal(null, 'register'), 250);
     }
   }
+
+  window.JamiatTubeEngineAPI = {
+    state,
+    JT_STORAGE,
+    OFFICIAL_CHANNEL_ID,
+    OFFICIAL_CHANNEL_HANDLE,
+    apiFetchJson,
+    uploadFileResumable,
+    getAuthHeaders,
+    loadServerHealthAndSession,
+    refreshNotificationsSilent,
+    renderAuthAndNotificationHeader,
+    loadAndRenderScholarPanel,
+    renderAdminPanelUi,
+    buildAdminSectionHeaderTabs,
+    updateAudioOnlyButtonState,
+    renderTranscriptSegments,
+    loadTranscriptForVideo,
+    loadPublicVideoExtras,
+    renderStudyBookmarksAndNotes,
+    renderLibraryBookmarksSection,
+    formatMmSs,
+    formatIsoDateTimeUr,
+    urNum,
+    esc,
+    toast,
+    readLocal,
+    writeLocal,
+    normalizeSearch,
+    matchesDiacriticAware,
+    setAfterLoginCallback: function (cb) { _afterLoginCallback = typeof cb === 'function' ? cb : null; },
+    consumeAfterLoginCallback: function () {
+      const cb = _afterLoginCallback;
+      _afterLoginCallback = null;
+      return cb;
+    }
+  };
 
   // Initialize Engine once DOM & Core Gallery are ready
   function bootJamiatTubeEngine() {
@@ -3019,6 +3255,9 @@
     window.renderJtLearningTracksTab();
     renderLibraryBookmarksSection();
     loadServerHealthAndSession().then(() => {
+      if (window.onJamiatTubeEngineBooted) {
+        window.onJamiatTubeEngineBooted();
+      }
       handleInitialDeepLinks();
     });
   }
