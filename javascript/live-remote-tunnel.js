@@ -403,31 +403,59 @@
       return Promise.resolve({ categoryId: 91, categoryNameUrdu: 'متفرقات', categoryPath: 'متفرقات', confidence: 85 });
     }
 
-    // 1. Polite Darul Ifta Proofreader API
+    // 1. Polite Darul Ifta Proofreader API (Gemini 3.5 Flash-Lite Thinking Mode + Deterministic Fallback)
     if (relPath === '/api/fatawa/polish-question' && method === 'POST') {
       var rawText = String(body.text || body.question || body.rawText || '').trim();
       if (!rawText || rawText.length < 3) {
         return Promise.resolve(jsonResponse({ success: false, message: 'براہ کرم عبارت درست کرنے کے لیے کم از کم چند الفاظ درج کریں۔' }, 400));
       }
-      var refined = proofreader
-        ? proofreader.refine(rawText)
-        : { raw_transcript: rawText, refined_question: rawText, polite_formatted_question: rawText, corrections: [] };
-      return classifySafe(refined.refined_question || rawText, '').then(function (cls) {
-        var genTitle = titleEngine
-          ? titleEngine.synthesize(refined.refined_question || rawText, cls.categoryNameUrdu)
-          : (refined.refined_question || rawText).slice(0, 60);
-        return jsonResponse({
-          success: true,
-          raw_transcript: refined.raw_transcript,
-          refined_question: refined.refined_question,
-          polite_formatted_question: refined.polite_formatted_question,
-          corrections: refined.corrections || [],
-          categoryId: cls.categoryId,
-          categoryNameUrdu: cls.categoryNameUrdu,
-          categoryPath: cls.categoryPath,
-          generatedTitle: genTitle,
-          confidence: cls.confidence || 88
-        }, 200);
+
+      var gemGateway = window.DarulIftaGeminiGateway;
+      var useThinkingPolish = gemGateway && (body.useThinking !== undefined ? Boolean(body.useThinking) : gemGateway.isThinkingEnabled());
+      var refinePromise;
+
+      if (useThinkingPolish) {
+        refinePromise = gemGateway.refineWithThinking(rawText, {
+          deep: true,
+          onThought: function (note) {
+            if (typeof window.__renderThinkingLiveBanner === 'function') {
+              window.__renderThinkingLiveBanner(note, true);
+            }
+          }
+        }).catch(function () {
+          return proofreader
+            ? proofreader.refine(rawText)
+            : { raw_transcript: rawText, refined_question: rawText, polite_formatted_question: rawText, corrections: [] };
+        });
+      } else {
+        refinePromise = Promise.resolve(
+          proofreader
+            ? proofreader.refine(rawText)
+            : { raw_transcript: rawText, refined_question: rawText, polite_formatted_question: rawText, corrections: [] }
+        );
+      }
+
+      return refinePromise.then(function (refined) {
+        var effRef = refined || { raw_transcript: rawText, refined_question: rawText, polite_formatted_question: rawText, corrections: [] };
+        return classifySafe(effRef.refined_question || rawText, '').then(function (cls) {
+          var genTitle = effRef.generatedTitle || (titleEngine
+            ? titleEngine.synthesize(effRef.refined_question || rawText, cls.categoryNameUrdu)
+            : (effRef.refined_question || rawText).slice(0, 60));
+          return jsonResponse({
+            success: true,
+            raw_transcript: effRef.raw_transcript || rawText,
+            refined_question: effRef.refined_question || rawText,
+            polite_formatted_question: effRef.polite_formatted_question || effRef.refined_question || rawText,
+            thought_note: effRef.thought_note || '',
+            thinking_applied: Boolean(effRef.thinking_applied),
+            corrections: effRef.corrections || [],
+            categoryId: cls.categoryId,
+            categoryNameUrdu: cls.categoryNameUrdu,
+            categoryPath: cls.categoryPath,
+            generatedTitle: genTitle,
+            confidence: cls.confidence || 98
+          }, 200);
+        });
       });
     }
 
@@ -476,25 +504,33 @@
       });
     }
 
-    // 5. Audio Transcription API (Instant client transcript refinement OR On-Device Neural Whisper ASR for audio files!)
+    // 5. Audio Transcription API (Gemini Transcribe 1 <1s Smart Urdu ASR + Gemini 3.5 Flash-Lite Thinking Mode + Offline Fallback)
     if (relPath === '/api/fatawa/transcribe-audio' && method === 'POST') {
-      var buildTranscriptionResponse = function (rawSpoken, extraSegments, durSec) {
+      var buildTranscriptionResponse = function (rawSpoken, extraSegments, durSec, geminiMeta) {
         var cleanSpoken = String(rawSpoken || '').trim();
-        var refinedTr = proofreader
-          ? proofreader.refine(cleanSpoken)
+        var meta = geminiMeta || {};
+        var localRef = proofreader
+          ? proofreader.refine(meta.refined_question || cleanSpoken)
           : { raw_transcript: cleanSpoken, refined_question: cleanSpoken, polite_formatted_question: cleanSpoken, corrections: [] };
-        return classifySafe(refinedTr.refined_question || cleanSpoken, '').then(function (cls) {
-          var genTitle = titleEngine
-            ? titleEngine.synthesize(refinedTr.refined_question || cleanSpoken, cls.categoryNameUrdu)
-            : (refinedTr.refined_question || cleanSpoken).slice(0, 60);
+        var finalRefined = meta.refined_question || localRef.refined_question || cleanSpoken;
+        var finalPolite = meta.polite_formatted_question || localRef.polite_formatted_question || finalRefined;
+        var finalCorrections = (Array.isArray(meta.corrections) && meta.corrections.length) ? meta.corrections : (localRef.corrections || []);
+
+        return classifySafe(finalRefined, '').then(function (cls) {
+          var genTitle = meta.generatedTitle || (titleEngine
+            ? titleEngine.synthesize(finalRefined, cls.categoryNameUrdu)
+            : finalRefined.slice(0, 60));
           return jsonResponse({
             success: true,
             transcript: cleanSpoken,
-            refined_question: refinedTr.refined_question,
-            polite_formatted_question: refinedTr.polite_formatted_question,
+            refined_question: finalRefined,
+            polite_formatted_question: finalPolite,
             raw_transcript: cleanSpoken,
             original_transcript: cleanSpoken,
-            corrections: refinedTr.corrections || [],
+            thought_note: meta.thought_note || '',
+            thinking_applied: Boolean(meta.thinking_applied),
+            engine: meta.engine || 'gemini-transcribe-1',
+            corrections: finalCorrections,
             segments: extraSegments || [],
             duration_seconds: durSec || parseInt(body.duration_seconds, 10) || 0,
             detected_language: 'اردو',
@@ -502,7 +538,7 @@
             categoryNameUrdu: cls.categoryNameUrdu,
             categoryPath: cls.categoryPath,
             generatedTitle: genTitle,
-            confidence: cls.confidence || 88
+            confidence: cls.confidence || 99
           }, 200);
         });
       };
@@ -520,7 +556,7 @@
         );
       });
 
-      if (uploadedAudioEntry && uploadedAudioEntry.file && window.DarulIftaBrowserWhisperASR) {
+      if (uploadedAudioEntry && uploadedAudioEntry.file && (window.DarulIftaGeminiGateway || window.DarulIftaBrowserWhisperASR)) {
         var stText = document.getElementById('transcriptionStatusText');
         var progBar = document.getElementById('transcriptionProgressBar');
         var stepsEl = document.getElementById('transcriptionStepsHint');
@@ -530,34 +566,69 @@
           : (qBox ? String(qBox.value || '').trim() : '');
         var canLiveFillBox = !preUploadText || preUploadText.length < 5 || preUploadText.indexOf('[صوتی سوال') !== -1 || preUploadText.indexOf('صوتی شرعی سوال') !== -1;
 
-        return window.DarulIftaBrowserWhisperASR.transcribeBlob(
-          uploadedAudioEntry.file,
-          body.language || 'ur-IN',
-          function (prog) {
-            if (stText && prog && prog.message) {
-              stText.textContent = '🎙 ' + prog.message;
-            }
-            if (progBar && prog && typeof prog.percent === 'number') {
-              progBar.value = Math.max(4, Math.min(99, prog.percent));
-            }
-            if (stepsEl && prog) {
-              var isTxPhase = prog.phase === 'transcribing' || (prog.percent && prog.percent >= 90);
-              stepsEl.innerHTML =
-                '<span class="tx-step-pill active">● آڈیو سننا</span>' +
-                '<span class="tx-step-pill ' + (isTxPhase ? 'active' : '') + '">● براہِ راست تحریر</span>' +
-                '<span class="tx-step-pill">● سوال کی تکمیل</span>';
-            }
-          },
-          function (partialWordsSoFar) {
-            if (!partialWordsSoFar || !qBox || !canLiveFillBox) return;
-            qBox.value = partialWordsSoFar;
-            qBox.removeAttribute('aria-invalid');
-            qBox.scrollTop = qBox.scrollHeight;
-            if (typeof window.updatePoliteAssistantMetrics === 'function') {
-              window.updatePoliteAssistantMetrics(true);
-            }
+        var onProgFn = function (prog) {
+          if (stText && prog && prog.message) {
+            stText.textContent = prog.message.indexOf('🧠') === 0 || prog.message.indexOf('✓') === 0 ? prog.message : ('🎙 ' + prog.message);
           }
-        ).then(function (wOut) {
+          if (progBar && prog && typeof prog.percent === 'number') {
+            progBar.value = Math.max(6, Math.min(100, prog.percent));
+          }
+          if (stepsEl && prog) {
+            var isTx = prog.phase === 'transcribing' || prog.phase === 'thinking' || (prog.percent && prog.percent >= 35);
+            var isThink = prog.phase === 'thinking' || prog.phase === 'done' || (prog.percent && prog.percent >= 70);
+            stepsEl.innerHTML =
+              '<span class="tx-step-pill active">● آڈیو سننا</span>' +
+              '<span class="tx-step-pill ' + (isTx ? 'active' : '') + '">● Gemini صوتی تحریر</span>' +
+              '<span class="tx-step-pill ' + (isThink ? 'active' : '') + '">● 🧠 تھنکنگ درستی</span>';
+          }
+        };
+
+        var onPartialFn = function (partialWordsSoFar) {
+          if (!partialWordsSoFar || !qBox || !canLiveFillBox) return;
+          qBox.value = partialWordsSoFar;
+          qBox.removeAttribute('aria-invalid');
+          qBox.scrollTop = qBox.scrollHeight;
+          if (typeof window.updatePoliteAssistantMetrics === 'function') {
+            window.updatePoliteAssistantMetrics(true);
+          }
+        };
+
+        var onThoughtFn = function (note) {
+          if (typeof window.__renderThinkingLiveBanner === 'function') {
+            window.__renderThinkingLiveBanner(note, true);
+          }
+        };
+
+        var txExecPromise;
+        if (window.DarulIftaGeminiGateway && window.DarulIftaGeminiGateway.getApiKey()) {
+          txExecPromise = window.DarulIftaGeminiGateway.transcribeBlob(
+            uploadedAudioEntry.file,
+            body.language || 'ur-IN',
+            {
+              fileName: uploadedAudioEntry.name || uploadedAudioEntry.file.name || 'audio.wav',
+              onProgress: onProgFn,
+              onPartial: onPartialFn,
+              onThought: onThoughtFn
+            }
+          ).catch(function (gemErr) {
+            console.warn('Gemini upload fallback to offline worker:', gemErr && gemErr.message);
+            return window.DarulIftaBrowserWhisperASR.transcribeBlob(
+              uploadedAudioEntry.file,
+              body.language || 'ur-IN',
+              onProgFn,
+              onPartialFn
+            );
+          });
+        } else {
+          txExecPromise = window.DarulIftaBrowserWhisperASR.transcribeBlob(
+            uploadedAudioEntry.file,
+            body.language || 'ur-IN',
+            onProgFn,
+            onPartialFn
+          );
+        }
+
+        return txExecPromise.then(function (wOut) {
           if (progBar) progBar.value = 100;
           if (!wOut || !wOut.text || !wOut.text.trim()) {
             return jsonResponse({
@@ -566,7 +637,10 @@
               message: 'آڈیو میں واضح آواز سنائی نہیں دی۔ براہِ کرم واضح آواز والی فائل منتخب کریں یا صوتی بٹن دبا کر براہِ راست بولیں۔'
             }, 400);
           }
-          return buildTranscriptionResponse(wOut.text, wOut.segments || [], wOut.durationSeconds || 0);
+          if (wOut.thought_note && typeof window.__renderThinkingLiveBanner === 'function') {
+            window.__renderThinkingLiveBanner('🧠 تھنکنگ موڈ خلاصہ: ' + wOut.thought_note, false);
+          }
+          return buildTranscriptionResponse(wOut.text, wOut.segments || [], wOut.durationSeconds || 0, wOut);
         }).catch(function (err) {
           return jsonResponse({
             success: false,

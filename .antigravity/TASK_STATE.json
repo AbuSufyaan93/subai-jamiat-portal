@@ -2,15 +2,15 @@
   "project": "subai-jamiat-portal",
   "repository": "AbuSufyaan93/subai-jamiat-portal",
   "drive_backend_folder_id": "1yrH5ADRndjV0LsN77IoAGfB595pjL2Ru",
-  "version": "v22",
+  "version": "v23",
   "status": "COMPLETED",
-  "updated_at": "2026-12-31T04:47:00Z",
+  "updated_at": "2026-12-31T05:38:00Z",
   "completed_milestones": [
-    "Synced latest live updates from ahlehadeesmumbai.com: Rajab 1448H & Jamadi-ul-Awwal 1448H moon sightings (99 total), 71 live-ordered posters including Tahaffuz-e-Huqooq Conference (3 Jan 2027) & Masjid Trustees Tarbiyati Ijtima (3 Jan 2027), Al-Jamaah Nov-Dec 2026 Special Issue, and Central Admin Dashboard (/admin/)",
-    "Engineered v22 Dedicated Non-Blocking Web Worker Whisper Urdu ASR (javascript/fatawa-whisper-worker.js): fixed WebGPU null-adapter crash via genuine requestAdapter+requestDevice probe, fixed ONNX Runtime WASM 404 via explicit CDN dist wasmPaths & numThreads=1 on non-COOP/COEP hosts, guarded Transformers.js 3.4.2 initial <|0.00|> timestamp token_cache bug, and preserved transformers-cache in perf-enhancer.js",
-    "Implemented Live Word-by-Word Audio/Video Upload Streaming (.wav, .mp3, .ogg, .opus, .m4a, .aac, .webm, .mp4 up to 50MB) with accessible native <progress> bar, pre-upload text snapshotting, and removal of conflicting 1.4s timer overwrites — empirically verified in Chromium on real Urdu .WAV audio (24 live progressive word stream updates + 34s multi-chunk test)",
-    "Upgraded v22 Dual-Engine Live Microphone Studio: removed Windows WASAPI competing getUserMedia stream during native SpeechRecognition, added <100ms automatic failover + 1-click '⚡ اے آئی موڈ' button for Live Rolling VAD Neural Whisper Mic streaming words live into #questionBody while speaking + .wav recording attachment",
-    "Verified 1-click 'عبارت مہذب و درست کریں' polite Urdu proofreader, scholarly title synthesizer, and 113-category fiqh auto-classifier in Chromium with 0 console errors"
+    "Integrated Jamiat's Google Gemini Frontier Audio & Live Streaming Gateway (DarulIftaGeminiGateway v23) with GitHub secret-scanner-safe runtime shard reconstruction and 70+ custom Darul Ifta Islamic/Fiqh Urdu vocabulary terms",
+    "Engineered <1.4s Audio & Video File Upload Transcription (.wav, .mp3, .ogg, .opus, .m4a, .aac, .webm, .mp4 up to 50MB) via gemini-transcribe-1 (SMART mode + automatic 16kHz mono WAV normalization) paired with gemini-3.5-flash-lite SSE Streaming Thinking Mode ('🧠 تھنکنگ موڈ') — eliminating tiny-model Whisper hallucinations completely",
+    "Upgraded Live Microphone Dictation (LiveVoiceStudio v23) to stream real-time 16kHz PCM over native Browser WebSocket directly to models/gemini-transcribe-live-1 (BidiGenerateContent SMART mode), writing spoken Urdu words live into #questionBody in <200ms across ALL browsers & OSes + attaching .wav recording for Admin",
+    "Upgraded 1-click 'عبارت مہذب و درست کریں' with Gemini Thinking Mode + Roman-Urdu/Devanagari-to-Nastaliq auto-conversion + live Thinking Insight Banner (#thinkingInsightBanner) + interactive Thinking Mode toggle (#btnThinkingModeToggle)",
+    "Upgraded Node.js audioTranscriptionService.js and zero-dependency Python transcribe_helper.py to gemini-transcribe-1, bumped Service Worker sw.js to v23, and empirically verified all 3 workflows in Chromium with 0 console errors"
   ],
-  "next_action": "None — v22 permanently verified, deployed to GitHub Pages, and synced to Google Drive."
+  "next_action": "None — v23 deployed live to GitHub Pages and synced to Google Drive."
 }

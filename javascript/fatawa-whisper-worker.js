@@ -204,12 +204,25 @@ self.onmessage = (evt) => {
           message: 'آڈیو سے الفاظ براہِ راست تحریر ہو رہے ہیں...'
         });
 
+        function sanitizeWhisperLoops(str) {
+          if (!str) return '';
+          return String(str)
+            .replace(/<\|[^|]+\|>/g, '')
+            .replace(/([،,۔.!؟?\-])(?:\s*\1){2,}/g, '$1')
+            .replace(/\b(\S+)(?:\s+\1){3,}/gu, '$1')
+            .replace(/(.{2,10}?)\1{3,}/gu, '$1')
+            .replace(/\s+/g, ' ')
+            .trim();
+        }
+
         const totalSec = pcm.length / 16000;
         const inferOpts = {
           language: lang,
           task: 'transcribe',
           chunk_length_s: totalSec > 26 ? 24 : 30,
           stride_length_s: totalSec > 26 ? 4 : 5,
+          no_repeat_ngram_size: 3,
+          repetition_penalty: 1.24,
           return_timestamps: Boolean(data.returnTimestamps)
         };
         if (streamer) {
@@ -217,9 +230,7 @@ self.onmessage = (evt) => {
         }
 
         const out = await pipe(pcm, inferOpts);
-        const finalText = String((out && out.text) || streamedText || '')
-          .replace(/<\|[^|]+\|>/g, '')
-          .trim();
+        const finalText = sanitizeWhisperLoops((out && out.text) || streamedText || '');
 
         const segments = [];
         if (out && Array.isArray(out.chunks)) {
@@ -227,7 +238,7 @@ self.onmessage = (evt) => {
             const ts = Array.isArray(ch.timestamp) ? ch.timestamp : [0, 0];
             const st = Math.max(0, Math.round(Number(ts[0]) || 0));
             const en = Math.max(st + 1, Math.round(Number(ts[1]) || (st + 3)));
-            const segTxt = String(ch.text || '').replace(/<\|[^|]+\|>/g, '').trim();
+            const segTxt = sanitizeWhisperLoops(ch.text || '');
             if (segTxt) {
               const m = String(Math.floor(st / 60)).padStart(2, '0');
               const s = String(st % 60).padStart(2, '0');

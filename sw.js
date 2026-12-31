@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sjahm-ilmi-pwa-v15';
+const CACHE_NAME = 'sjahm-ilmi-pwa-v23';
 const PRECACHE_ASSETS = [
   './',
   './search/',
@@ -16,7 +16,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+      keys.filter(k => k !== CACHE_NAME && !k.includes('transformers') && !k.includes('onnx')).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });

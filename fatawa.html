@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
   <script>window.__SJAHM_REL_PREFIX__ = ".";</script>
-  <script src="./javascript/fatawa-voice-engine.js?v=v22"></script>
-  <script src="./javascript/live-remote-tunnel.js?v=v22"></script>
+  <script src="./javascript/fatawa-voice-engine.js?v=v23"></script>
+  <script src="./javascript/live-remote-tunnel.js?v=v23"></script>
 
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -58,7 +58,7 @@
 <!-- view tracker script -->
 <script defer src="./javascript/view-tracker.js?v=v18"></script>
 <!-- performance & instant prefetch enhancer -->
-<script defer src="./javascript/perf-enhancer.js?v=v22"></script>
+<script defer src="./javascript/perf-enhancer.js?v=v23"></script>
 <!-- autonomous YouTube videos & reels live sync -->
 <script defer src="./javascript/youtube-live-autosync.js?v=v18"></script>
 <!-- swiper js cdn link  -->
@@ -2550,7 +2550,7 @@
       color: #0f172a;
     }
   </style>
-  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v22">
+  <link rel="stylesheet" href="./css/fatawa-voice-studio.css?v=v23">
   <link rel="canonical" href="https://abusufyaan93.github.io/subai-jamiat-portal/fatawa/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:title" content="دار الافتاء — آن لائن شرعی سوال پوچھیں | صوبائی جمعیت اہل حدیث ممبئی">
@@ -4012,6 +4012,10 @@ body *::-webkit-scrollbar-thumb:hover {
                   <i class="fa-solid fa-file-audio" aria-hidden="true"></i>
                   <span>آڈیو فائل اپلوڈ کریں</span>
                 </button>
+                <button type="button" id="btnThinkingModeToggle" class="btn-polite-action btn-thinking-toggle is-active" aria-pressed="true" onclick="toggleThinkingMode()" title="گوگل Gemini تھنکنگ موڈ: آڈیو اور سوال کی گہری فقہی، قرآنی اور املائی درستی">
+                  <i class="fa-solid fa-brain" aria-hidden="true"></i>
+                  <span>تھنکنگ موڈ: فعال</span>
+                </button>
               </div>
 
               <span class="composer-toolbar-sep" role="separator" aria-orientation="vertical"></span>
@@ -4020,6 +4024,7 @@ body *::-webkit-scrollbar-thumb:hover {
                 <select id="agVoiceLangSelect" class="composer-lang-select" onchange="changeVoiceStudioLanguage(this.value)" aria-label="صوتی تحریر کی زبان منتخب کریں" title="بول کر لکھنے کی زبان">
                   <option value="ur-IN" selected>🎙 اردو (ہند)</option>
                   <option value="ur-PK">🎙 اردو (پاکستان)</option>
+                  <option value="auto">🌐 خودکار (کثیر اللسانی)</option>
                   <option value="hi-IN">🎙 ہندی / ہندوستانی</option>
                   <option value="ar-SA">🎙 عربی</option>
                   <option value="en-IN">🎙 انگریزی</option>
@@ -4034,6 +4039,9 @@ body *::-webkit-scrollbar-thumb:hover {
           </div>
 
           <input type="file" id="audioFileInput" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg,.opus,.webm,.mp4" style="display: none;" onchange="handleAudioFileSelect(event)" aria-label="صوتی فائل اپلوڈ کریں" />
+
+          <!-- Gemini Thinking Mode Live Reasoning & Refinement Summary Strip -->
+          <div id="thinkingInsightBanner" class="thinking-insight-banner" style="display: none;" role="status" aria-live="polite"></div>
 
           <!-- Dignified Darul Ifta Polite Preview Card (Shown when user clicks "عبارت مہذب و درست کریں") -->
           <div id="politePreviewCard" class="polite-preview-card" aria-live="polite">
@@ -7652,6 +7660,6 @@ body *::-webkit-scrollbar-thumb:hover {
       }
     });
   </script>
-  <script src="./javascript/fatawa-studio-ui.js?v=v22"></script>
+  <script src="./javascript/fatawa-studio-ui.js?v=v23"></script>
 </body>
 </html>
