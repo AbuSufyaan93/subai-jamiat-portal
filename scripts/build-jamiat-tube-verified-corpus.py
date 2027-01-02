@@ -769,18 +769,21 @@ def build(portal_root: Path, scratch_root: Path, buckets_count: int = 64):
             html,
             count=1,
         )
-        # 2. Update stale hardcoded ۸۴۳ / ۱۰٬۴۶۸ transcript labels & make inline Enter IME-safe
-        next_html = next_html.replace(
-            "۸۴۳ تفریغ شدہ دروس کے متن میں تلاش:",
+        # 2. Update hardcoded transcript count labels idempotently & make inline Enter IME-safe
+        next_html = re.sub(
+            r"[۰-۹٬,]+\s*(?:مصدقہ\s+)?تفریغ شدہ دروس کے (?:مکمل\s+)?متن میں تلاش:",
             f"{vf_ur} مصدقہ تفریغ شدہ دروس کے مکمل متن میں تلاش:",
+            next_html,
         )
-        next_html = next_html.replace(
-            "📜 تفریغ شدہ دروس (۸۴۳)",
+        next_html = re.sub(
+            r"📜 تفریغ شدہ دروس \([۰-۹٬,]+\)",
             f"📜 تفریغ شدہ دروس ({vf_ur})",
+            next_html,
         )
-        next_html = next_html.replace(
-            "کسی بھی آیت، حدیث، فقہی مسئلے یا علمی اصطلاح کو ۱۰٬۴۶۸ ملفوظ عبارات میں تلاش کریں اور سیدھے اسی لمحے [MM:SS] پر پہنچیں...",
+        next_html = re.sub(
+            r"کسی بھی آیت، حدیث، فقہی مسئلے یا (?:علمی اصطلاح کو [۰-۹٬,]+ ملفوظ عبارات|لفظ کو [۰-۹٬,]+ مصدقہ دروس کے مکمل متن) میں تلاش کریں[^\"]*",
             f"کسی بھی آیت، حدیث، فقہی مسئلے یا لفظ کو {vf_ur} مصدقہ دروس کے مکمل متن میں تلاش کریں...",
+            next_html,
         )
         next_html = next_html.replace(
             "onkeydown=\"if(event.key==='Enter'){event.preventDefault();runGlobalTranscriptSearchNow();}\"",
