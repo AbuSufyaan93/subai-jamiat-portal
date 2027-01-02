@@ -1751,12 +1751,13 @@
   let _audioHubRenderLimit = 24;
   let _audioHubSearchDebounce = null;
   let _audioHubLiveStreamBase = null;
+  let _audioHubPlaybackRate = 1;
 
   async function hydrateAuthorizedAudioCatalog(forceRefresh) {
     if (_audioCatalogCache.length && !forceRefresh) return _audioCatalogCache;
     const byYt = new Map();
 
-    // 1. Load verified static authorized audio catalog (always available on GitHub Pages & local staging!)
+    // 1. Load verified static authorized audio catalog (1,583+ Google Drive audio lessons)
     const staticCat = await fetchPortalJsonFirst('api/jamiat-tube/authorized-audio-catalog.json');
     if (staticCat && Array.isArray(staticCat.items)) {
       if (staticCat.liveStreamBase) _audioHubLiveStreamBase = String(staticCat.liveStreamBase).replace(/\/+$/, '');
@@ -1766,22 +1767,55 @@
       });
     }
 
-    // 2. Also probe same-origin / live server authorized audio catalog (e.g. local staging or active Rust backend)
+    // 2. Discover healthy live Google Drive audio streaming origin (same-origin / audio-origin.json Worker / local engine)
+    let discoveredOrigin = window.__JAMIAT_TUBE_LIVE_AUDIO_ORIGIN__ || '';
+    if (!discoveredOrigin && typeof window.__discoverJamiatTubeAudioOrigin === 'function') {
+      try {
+        discoveredOrigin = (await window.__discoverJamiatTubeAudioOrigin(Boolean(forceRefresh))) || '';
+      } catch (_) {}
+    }
+    if (discoveredOrigin) {
+      _audioHubLiveStreamBase = discoveredOrigin.replace(/\/+$/, '');
+    }
+
+    // 3. Probe live server authorized audio catalog (merges any local overrides + live Drive stream URLs)
     try {
       const res = await apiJson('/api/jamiat-tube/public/authorized-audio-catalog');
       if (res.ok && Array.isArray(res.data.items)) {
+        if (res.data.liveStreamBase && !_audioHubLiveStreamBase) {
+          _audioHubLiveStreamBase = String(res.data.liveStreamBase).replace(/\/+$/, '');
+        }
         res.data.items.forEach(a => {
-          const yid = a.youtubeId || (a.videoId || '').replace(/^yt-auto-vid-/, '');
+          const yid = a.youtubeId || (a.videoId || '').replace(/^yt-auto-(?:vid|reel)-/, '');
           const prev = yid ? (byYt.get(yid) || {}) : {};
+          let streamUrl = a.authorizedAudioUrl || a.audioStreamUrl || prev.authorizedAudioUrl || '';
+          if (streamUrl && streamUrl.startsWith('/') && _audioHubLiveStreamBase && _audioHubLiveStreamBase !== window.location.origin) {
+            streamUrl = `${_audioHubLiveStreamBase}${streamUrl}`;
+          }
           const merged = Object.assign({}, prev, a, {
             youtubeId: yid || prev.youtubeId || '',
-            playableStream: Boolean(a.authorizedAudioUrl || a.audioStreamUrl),
-            authorizedAudioUrl: a.authorizedAudioUrl || a.audioStreamUrl || prev.authorizedAudioUrl || ''
+            playableStream: Boolean(streamUrl),
+            authorizedAudioUrl: streamUrl
           });
           if (merged.youtubeId) byYt.set(merged.youtubeId, merged);
         });
       }
     } catch (_) {}
+
+    // 4. If a verified live Drive streaming origin is active, ensure every Drive-backed record has a direct stream URL
+    if (_audioHubLiveStreamBase) {
+      const isSameOrigin = _audioHubLiveStreamBase === window.location.origin;
+      const prefix = isSameOrigin ? '' : _audioHubLiveStreamBase;
+      byYt.forEach((rec, yid) => {
+        if (!rec.authorizedAudioUrl && rec.driveFileId) {
+          const streamUrl = `${prefix}/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(yid)}`;
+          rec.authorizedAudioUrl = streamUrl;
+          rec.audioStreamUrl = streamUrl;
+          rec.playableStream = true;
+          rec.accessStatus = 'verified_drive_live_stream';
+        }
+      });
+    }
 
     const items = Array.from(byYt.values());
     _audioCatalogCache = items;
@@ -1794,7 +1828,7 @@
     if (c && c.setAuthorizedAudioMap && playableRows.length) {
       c.setAuthorizedAudioMap(playableRows);
     }
-    // Also attach verified Drive audio metadata to catalog items so Watch Theater reflects exact verified status
+    // Attach verified Drive audio metadata + playable URLs to all gallery catalog items
     if (c && c.getAllItems) {
       const all = c.getAllItems();
       all.forEach(v => {
@@ -1815,19 +1849,43 @@
           }
         }
       });
+      const e = eng();
+      const curPlaying = c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
+      if (e && e.updateAudioOnlyButtonState && curPlaying) {
+        e.updateAudioOnlyButtonState(curPlaying);
+      }
     }
     return items;
   }
 
-  window.playLessonDirectlyInAudioMode = function (videoId) {
+  window.playLessonDirectlyInAudioMode = function (videoId, startAtSec) {
+    if (window.prewarmJtDriveAudio) {
+      window.prewarmJtDriveAudio(videoId);
+    }
     if (!window.playYtItem) return;
-    window.playYtItem(videoId, 0);
+    const seekSec = Math.max(0, Number(startAtSec) || 0);
+    window.playYtItem(videoId, seekSec);
+    if (window.switchJtWorkspaceTab) {
+      window.switchJtWorkspaceTab('transcript');
+    }
     setTimeout(() => {
       const e = eng();
       if (e && !e.state.audioOnlyActive && window.toggleJtAuthorizedAudioOnly) {
         window.toggleJtAuthorizedAudioOnly();
       }
-    }, 400);
+    }, 180);
+  };
+
+  window.setJtAudioHubSpeed = function (rateNum) {
+    const r = Number(rateNum) || 1;
+    _audioHubPlaybackRate = r;
+    document.querySelectorAll('#jtAudioHubContainer audio[data-jt-yt-id]').forEach(aud => {
+      aud.playbackRate = r;
+    });
+    document.querySelectorAll('#jtAudioHubContainer [data-jt-hub-spd]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-jt-hub-spd')) === r);
+    });
+    toast(`⚡ آڈیو ہب پلے بیک رفتار: ${urNum(r)}x`);
   };
 
   window.onJtAudioHubSearchInput = function (val) {
@@ -1854,6 +1912,7 @@
     if (!containerEl) return;
     const e = eng();
     containerEl.querySelectorAll('audio[data-jt-yt-id]').forEach(aud => {
+      aud.playbackRate = _audioHubPlaybackRate || 1;
       if (aud.dataset.msBound) return;
       aud.dataset.msBound = '1';
       const yid = aud.getAttribute('data-jt-yt-id');
@@ -1862,6 +1921,7 @@
         e.syncMediaSessionForAudio(aud, item);
       }
       aud.addEventListener('play', () => {
+        aud.playbackRate = _audioHubPlaybackRate || 1;
         document.querySelectorAll('audio').forEach(other => {
           if (other !== aud && !other.paused) {
             try { other.pause(); } catch (_) {}
@@ -1934,6 +1994,13 @@
     const f1Count = items.filter(a => a.source === 'drive_folder1_youtube_tafreegh').length;
     const f2Count = items.filter(a => a.source === 'drive_folder2_sheikh_salafi').length;
 
+    const speedChipsHtml = [1, 1.25, 1.5, 2]
+      .map(
+        r =>
+          `<button type="button" data-jt-hub-spd="${r}" class="jt-search-scope-chip ${_audioHubPlaybackRate === r ? 'active' : ''}" onclick="setJtAudioHubSpeed(${r})" title="پلے بیک رفتار ${r}x">${urNum(r)}x</button>`
+      )
+      .join('');
+
     const toolbarHtml = `
       <div class="jt-audio-hub-toolbar">
         <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:240px;">
@@ -1948,18 +2015,20 @@
           />
           ${q ? `<button type="button" class="jt-pill-btn" onclick="onJtAudioHubSearchInput('')">صاف کریں</button>` : ''}
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
           <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'all' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('all')">کل مصدقہ (${urNum(items.length)})</button>
-          ${playableCount > 0 ? `<button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'playable' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('playable')">▶️ فوری پلے ایبل (${urNum(playableCount)})</button>` : ''}
+          ${playableCount > 0 ? `<button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'playable' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('playable')">⚡ فوری ڈرائیو پلے (${urNum(playableCount)})</button>` : ''}
           <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'drive_folder1' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('drive_folder1')">🎙️ جمعیت یوٹیوب تفریغ (${urNum(f1Count)})</button>
           <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'drive_folder2' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('drive_folder2')">📚 شیخ عبد السلام سلفی (${urNum(f2Count)})</button>
+          <span style="margin-right:4px; font-size:0.78rem; color:var(--yt-text-muted);">رفتار:</span>
+          ${speedChipsHtml}
         </div>
       </div>
     `;
 
     const archiveNoticeHtml = playableCount === 0 && items.length > 0 ? `
       <div class="jt-transcript-notice" style="background:rgba(245,158,11,0.09); border-color:rgba(245,158,11,0.32); margin-bottom:14px;">
-        <span><i class="fas fa-info-circle" style="color:#b45309;"></i> <strong>آڈیو رسائی کی مصدقہ صورتحال:</strong> تمام ${urNum(items.length)} دروس کی مجاز اصل آڈیو فائلیں (MP3) گوگل ڈرائیو آرکائیو میں شناخت و تصدیق کے ساتھ محفوظ ہیں۔ چونکہ اصل ڈرائیو فولڈرز نجی (Private) ہیں، عوامی ویب سائٹ سے براہِ راست آڈیو چلانے کے لیے مجاز آڈیو سرور/CDN کی منظوری درکار ہے (اسٹیجنگ سرور پر مجاز آڈیو پلے بیک و موبائل بیک گراؤنڈ پلے بیک مکمل طور پر فعال ہے)۔ فی الوقت ہر درس کی ویڈیو اور مکمل مصدقہ تفریغ فوری کھولی اور تلاش کی جا سکتی ہے۔</span>
+        <span><i class="fas fa-info-circle" style="color:#b45309;"></i> <strong>آڈیو رسائی کی مصدقہ صورتحال:</strong> تمام ${urNum(items.length)} دروس کی مجاز اصل آڈیو فائلیں (MP3) گوگل ڈرائیو آرکائیو میں محفوظ ہیں۔ مقامی ڈرائیو اسٹریمنگ سرور (<code>node scripts/local-staging-server.js</code>) یا Cloudflare Drive Audio Worker فعال ہوتے ہی تمام دروس براہِ راست گوگل ڈرائیو سے برق رفتاری کے ساتھ پلے ہوتے ہیں۔</span>
       </div>
     ` : '';
 
@@ -2004,7 +2073,7 @@
       ${archiveNoticeHtml}
       ${attachBarHtml}
       <div style="margin-bottom:10px; font-size:0.85rem; color:var(--yt-text-sub);">
-        ${q ? `«<strong>${esc(q)}</strong>» کے لیے <strong>${urNum(filtered.length)}</strong> صوتی دروس/تفریغات ملیں` : `کل <strong>${urNum(filtered.length)}</strong> مصدقہ صوتی دروس`} (نمائش: ${urNum(slice.length)})
+        ${q ? `«<strong>${esc(q)}</strong>» کے لیے <strong>${urNum(filtered.length)}</strong> صوتی دروس/تفریغات ملیں` : `کل <strong>${urNum(filtered.length)}</strong> مصدقہ گوگل ڈرائیو صوتی دروس`} (نمائش: ${urNum(slice.length)})
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;">
         ${slice.map(a => {
@@ -2021,10 +2090,15 @@
           const openSecArg = hitInfo && hitInfo.hasTimestamps && hitInfo.startSec !== null ? hitInfo.startSec : 0;
           const safeQAttr = esc(q).replace(/'/g, '&#39;');
           const statusPill = isPlayable
-            ? '<span class="jt-audio-status-pill playable"><i class="fas fa-headphones-alt"></i> مجاز اصل آڈیو فعال</span>'
+            ? '<span class="jt-audio-status-pill playable"><i class="fas fa-bolt"></i> گوگل ڈرائیو لائیو اسٹریم</span>'
             : `<span class="jt-audio-status-pill archive-only"><i class="fas fa-archive"></i> مصدقہ ڈرائیو آڈیو ${mb ? `• ${urNum(mb)}` : ''}</span>`;
           return `
-            <div style="padding:16px; background:var(--yt-surface); border:1.5px solid rgba(10,92,54,0.24); border-radius:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 22px rgba(10,92,54,0.06);">
+            <div
+              onpointerenter="window.prewarmJtDriveAudio && window.prewarmJtDriveAudio('${esc(a.youtubeId)}')"
+              onfocusin="window.prewarmJtDriveAudio && window.prewarmJtDriveAudio('${esc(a.youtubeId)}')"
+              ontouchstart="window.prewarmJtDriveAudio && window.prewarmJtDriveAudio('${esc(a.youtubeId)}')"
+              style="padding:16px; background:var(--yt-surface); border:1.5px solid rgba(10,92,54,0.24); border-radius:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 22px rgba(10,92,54,0.06);"
+            >
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                 ${statusPill}
                 ${a.duration ? `<span style="font-size:0.8rem; color:var(--yt-text-muted);">${urNum(a.duration)}</span>` : ''}
@@ -2038,8 +2112,8 @@
               }
               <div style="display:flex; justify-content:space-between; gap:8px; margin-top:auto;">
                 ${isPlayable
-                  ? `<button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="playLessonDirectlyInAudioMode('${esc(a.videoId)}')">
-                       <i class="fas fa-wave-square"></i> آڈیو + تفریغ اسٹڈی پلیئر
+                  ? `<button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="playLessonDirectlyInAudioMode('${esc(a.videoId)}', ${openSecArg})">
+                       <i class="fas fa-headphones-alt"></i> تفریغ کے ساتھ سنیں
                      </button>
                      <a href="${esc(streamUrl)}" download class="jt-pill-btn" style="text-decoration:none;" title="مجاز آڈیو ڈاؤن لوڈ"><i class="fas fa-download"></i></a>`
                   : `<button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="openFtsTranscriptHit('${esc(a.videoId)}', ${openSecArg}, '${safeQAttr}', ${hitInfo && hitInfo.hasTimestamps ? 'true' : 'false'})">

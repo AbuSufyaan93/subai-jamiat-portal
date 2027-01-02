@@ -1,0 +1,13 @@
+{
+  "audioOrigin": "",
+  "localFallbackOrigins": [
+    "http://127.0.0.1:8787",
+    "http://127.0.0.1:8788",
+    "http://127.0.0.1:8791"
+  ],
+  "workerSource": "cloudflare-worker/drive-audio-worker.js",
+  "prewarmOnHover": true,
+  "headChunkBytes": 262144,
+  "catalogCount": 1583,
+  "updatedAt": "2027-01-02T10:50:00Z"
+}
