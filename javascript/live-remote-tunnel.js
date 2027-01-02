@@ -1380,11 +1380,21 @@
 
     // 6. Authoritative Server Routing for Jamiat Tube (/api/jamiat-tube/*, /api/public/media/videos/*, /api/admin/media/videos/*)
     // STRICT INVARIANT: Never fake upload, approval, rejection, or publication using localStorage or failed requests!
+    // IMPORTANT: Never hijack static GET JSON data files under /api/jamiat-tube/ (transcripts/*.json, search-index/*.json,
+    // transcripts-index.json, spoken-segments-index.json, authorized-audio-catalog.json, backend-origin.json, audio-origin.json).
+    var cleanUrlNoQuery = urlStr.split('?')[0];
+    var isStaticJamiatTubeJson =
+      method === 'GET' &&
+      cleanUrlNoQuery.indexOf('/api/jamiat-tube/') !== -1 &&
+      /\.json$/i.test(cleanUrlNoQuery);
+
     var isJamiatTubeApi =
-      urlStr.indexOf('/api/jamiat-tube/') !== -1 ||
-      urlStr.indexOf('/api/public/media/videos/') !== -1 ||
-      urlStr.indexOf('/api/admin/media/videos/') !== -1 ||
-      urlStr.indexOf('/adminLogin') !== -1;
+      !isStaticJamiatTubeJson && (
+        urlStr.indexOf('/api/jamiat-tube/') !== -1 ||
+        urlStr.indexOf('/api/public/media/videos/') !== -1 ||
+        urlStr.indexOf('/api/admin/media/videos/') !== -1 ||
+        urlStr.indexOf('/adminLogin') !== -1
+      );
 
     if (isJamiatTubeApi) {
       var jtRelPath = urlStr.replace(/^https?:\/\/[^/]+/i, '');
@@ -1393,9 +1403,23 @@
       }
       var directOrigin = resolveDirectBackendOrigin();
       if (directOrigin) {
-        var targetUrl = directOrigin === window.location.origin ? urlStr : (directOrigin + jtRelPath);
+        var isSameOrigin = directOrigin === window.location.origin;
+        var targetUrl = isSameOrigin ? urlStr : (directOrigin + jtRelPath);
         var fetchOpts = Object.assign({ credentials: 'include' }, init || {});
-        return origFetch(targetUrl, fetchOpts).catch(function () {
+        var abortCtrl = null;
+        var timeoutId = null;
+        if (!isSameOrigin && typeof AbortController !== 'undefined' && !fetchOpts.signal) {
+          abortCtrl = new AbortController();
+          fetchOpts.signal = abortCtrl.signal;
+          timeoutId = setTimeout(function () {
+            try { abortCtrl.abort(); } catch (_) {}
+          }, method === 'GET' ? 2500 : 12000);
+        }
+        return origFetch(targetUrl, fetchOpts).then(function (resp) {
+          if (timeoutId) clearTimeout(timeoutId);
+          return resp;
+        }).catch(function () {
+          if (timeoutId) clearTimeout(timeoutId);
           return jsonResponse({
             ok: false,
             status: 'error',

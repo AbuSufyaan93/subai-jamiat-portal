@@ -679,11 +679,23 @@ pub fn index_transcripts_fts_if_needed(conn: &Connection, portal_root: &Path) ->
             let title = val.get("title").and_then(|x| x.as_str()).unwrap_or("");
             let speaker = val.get("speaker").and_then(|x| x.as_str()).unwrap_or("");
             let category = val.get("category").and_then(|x| x.as_str()).unwrap_or("");
+            let has_ts = val.get("hasTimestamps").and_then(|x| x.as_bool()).unwrap_or(true);
             if let Some(segs) = val.get("segments").and_then(|x| x.as_array()) {
                 for seg in segs {
                     let idx = seg.get("segment_index").and_then(|x| x.as_i64()).unwrap_or(0);
-                    let start_sec = seg.get("start_time").and_then(|x| x.as_f64()).unwrap_or(0.0) as i64;
-                    let ts = seg.get("formatted_timestamp").and_then(|x| x.as_str()).unwrap_or("0:00");
+                    let raw_st = seg.get("start_time").and_then(|x| x.as_f64());
+                    let (start_sec, ts) = if has_ts {
+                        if let Some(st_val) = raw_st {
+                            (
+                                st_val.max(0.0) as i64,
+                                seg.get("formatted_timestamp").and_then(|x| x.as_str()).unwrap_or("0:00"),
+                            )
+                        } else {
+                            (-1, "")
+                        }
+                    } else {
+                        (-1, "")
+                    };
                     let content_ur = seg
                         .get("content_ur")
                         .or_else(|| seg.get("content"))
@@ -693,7 +705,7 @@ pub fn index_transcripts_fts_if_needed(conn: &Connection, portal_root: &Path) ->
                     if content_ur.trim().is_empty() {
                         continue;
                     }
-                    let norm = normalize_search_text(&format!("{content_ur} {raw_src} {title} {speaker}"));
+                    let norm = crate::normalize::normalize_for_fts_index(&format!("{content_ur} {raw_src} {title} {speaker}"));
                     if stmt
                         .execute(params![yid, idx, start_sec, ts, title, speaker, category, content_ur, norm])
                         .is_ok()
