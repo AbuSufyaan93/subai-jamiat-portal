@@ -1,27 +1,37 @@
 /**
- * Local Staging Preview & QA Server for Jamiat Tube (Isolated Branch)
+ * Local Staging Preview & Live Google Drive Audio Streaming Server for Jamiat Tube
  *
- * Serves the static portal AND provides a strict, path-traversal-safe,
- * HTTP 206 Partial Content (Accept-Ranges: bytes) + CORS audio streaming
- * endpoint for verified authorized audio files staged locally for QA.
+ * Serves the static portal AND mounts `drive-audio-stream-engine.js` in-process so a single
+ * daemon on port 8787 live-streams all 1,583+ verified Google Drive audio files directly from
+ * Google Drive with HTTP 206 Partial Content (`Accept-Ranges: bytes`), L1 64 MiB RAM Head-LRU,
+ * L2 512 MiB Bounded Temp-LRU, Single-Flight coalescing, `?prewarm=1`, CORS, and
+ * `Cross-Origin-Resource-Policy: cross-origin` — while also honoring `--audio-dir` local staged
+ * file overrides for deterministic offline unit tests.
  *
  * Usage:
- *   node scripts/local-staging-server.js --port 8787 --audio-dir /path/to/staged/audio
+ *   node scripts/local-staging-server.js --port 8787
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { createDriveAudioStreamEngine } = require('./drive-audio-stream-engine');
 
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
-  return (idx !== -1 && args[idx + 1]) ? args[idx + 1] : fallback;
+  return idx !== -1 && args[idx + 1] ? args[idx + 1] : fallback;
 }
 
 const PORT = Number(getArg('--port', process.env.JT_STAGING_PORT || '8787'));
 const HOST = getArg('--host', '127.0.0.1');
 const ROOT = path.resolve(__dirname, '..');
 const AUDIO_DIR = path.resolve(getArg('--audio-dir', process.env.JT_STAGING_AUDIO_DIR || path.join(ROOT, '.staging_audio')));
+
+const driveEngine = createDriveAudioStreamEngine({
+  portalRoot: ROOT,
+  maxRamHeadEntries: Number(getArg('--max-head-entries', '256')),
+  maxTempDiskMb: Number(getArg('--max-disk-mb', '512'))
+});
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -50,19 +60,10 @@ const MIME_TYPES = {
   '.md': 'text/markdown; charset=utf-8'
 };
 
-function loadStaticAudioCatalog() {
-  const p = path.join(ROOT, 'api', 'jamiat-tube', 'authorized-audio-catalog.json');
-  if (!fs.existsSync(p)) return [];
-  try {
-    const j = JSON.parse(fs.readFileSync(p, 'utf8'));
-    return Array.isArray(j.items) ? j.items : [];
-  } catch (_) {
-    return [];
-  }
-}
-
 function findStagedAudioFile(ytOrVideoId) {
-  const cleanId = String(ytOrVideoId || '').replace(/^yt-auto-vid-/, '').trim();
+  const raw = String(ytOrVideoId || '').trim();
+  if (!raw || raw.includes('/') || raw.includes('\\') || raw.includes('..')) return null;
+  const cleanId = raw.replace(/^yt-auto-(?:vid|reel)-/, '').trim();
   if (!/^[A-Za-z0-9_-]{11}$/.test(cleanId)) return null;
   if (!fs.existsSync(AUDIO_DIR)) return null;
   for (const ext of ['.mp3', '.m4a', '.ogg', '.wav']) {
@@ -75,19 +76,10 @@ function findStagedAudioFile(ytOrVideoId) {
 }
 
 function setCorsHeaders(req, res) {
-  const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Range, Content-Type');
-  res.setHeader('Access-Control-Expose-Headers', 'Content-Range, Accept-Ranges, Content-Length, Content-Type');
+  driveEngine.applyAudioCorsAndCorpHeaders(req, res);
 }
 
-function streamAudioWithRange(req, res, filePath, ext) {
+function streamStagedFileWithRange(req, res, filePath, ext) {
   const stat = fs.statSync(filePath);
   const total = stat.size;
   const contentType = MIME_TYPES[ext] || 'audio/mpeg';
@@ -99,7 +91,7 @@ function streamAudioWithRange(req, res, filePath, ext) {
   const range = req.headers.range;
   if (range) {
     const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
-    if (!m) {
+    if (!m || (m[1] === '' && m[2] === '')) {
       res.writeHead(416, { 'Content-Range': `bytes */${total}` });
       res.end();
       return;
@@ -114,26 +106,34 @@ function streamAudioWithRange(req, res, filePath, ext) {
     const chunkSize = end - start + 1;
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${total}`,
-      'Content-Length': chunkSize
+      'Content-Length': chunkSize,
+      'X-JT-Audio-Cache': 'LOCAL_STAGED_FILE'
     });
     if (req.method === 'HEAD') {
       res.end();
       return;
     }
-    fs.createReadStream(filePath, { start, end }).pipe(res);
+    const rs = fs.createReadStream(filePath, { start, end });
+    rs.on('error', () => { if (!res.writableEnded) res.destroy(); });
+    req.on('close', () => { if (!rs.destroyed) rs.destroy(); });
+    rs.pipe(res);
     return;
   }
 
-  res.writeHead(200, { 'Content-Length': total });
+  res.writeHead(200, { 'Content-Length': total, 'X-JT-Audio-Cache': 'LOCAL_STAGED_FILE' });
   if (req.method === 'HEAD') {
     res.end();
     return;
   }
-  fs.createReadStream(filePath).pipe(res);
+  const rs = fs.createReadStream(filePath);
+  rs.on('error', () => { if (!res.writableEnded) res.destroy(); });
+  req.on('close', () => { if (!rs.destroyed) rs.destroy(); });
+  rs.pipe(res);
 }
 
 const server = http.createServer((req, res) => {
-  const parsed = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
+  const baseOrigin = `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host || `${HOST}:${PORT}`}`;
+  const parsed = new URL(req.url || '/', baseOrigin);
   let pathname;
   try {
     pathname = decodeURIComponent(parsed.pathname);
@@ -150,67 +150,97 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Staging health endpoint
+  // 1. Health & Drive Audio Telemetry endpoint
   if (pathname === '/api/jamiat-tube/health') {
     setCorsHeaders(req, res);
+    const telemetry = driveEngine.getHealthTelemetry();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ ok: true, mode: 'local_staging_qa', audioDirExists: fs.existsSync(AUDIO_DIR) }));
+    res.end(
+      JSON.stringify(
+        Object.assign({}, telemetry, {
+          mode: 'local_staging_plus_live_drive_stream',
+          audioDirExists: fs.existsSync(AUDIO_DIR)
+        })
+      )
+    );
     return;
   }
 
-  // Staging authorized audio catalog (returns playable URLs ONLY for verified staged audio files!)
+  // 2. Authorized Audio Catalog: returns ALL 1,583+ Google Drive audio lessons as playable streams
+  //    (plus marks any local `--audio-dir` override as `staging_local_verified_stream`).
   if (pathname === '/api/jamiat-tube/public/authorized-audio-catalog') {
     setCorsHeaders(req, res);
-    const catalog = loadStaticAudioCatalog();
-    const playable = [];
-    for (const item of catalog) {
-      const found = findStagedAudioFile(item.youtubeId);
-      if (found) {
-        playable.push(Object.assign({}, item, {
+    const isCrossOrigin =
+      parsed.searchParams.get('abs') === '1' ||
+      (req.headers.origin && req.headers.origin !== baseOrigin);
+    const prefix = isCrossOrigin ? baseOrigin : '';
+    const items = driveEngine.getPlayableCatalogItems(prefix).map(item => {
+      const staged = findStagedAudioFile(item.youtubeId);
+      if (staged) {
+        return Object.assign({}, item, {
           playableStream: true,
-          accessStatus: 'staging_local_verified_stream',
-          authorizedAudioUrl: `/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(item.youtubeId)}`,
-          audioStreamUrl: `/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(item.youtubeId)}`
-        }));
+          accessStatus: 'staging_local_verified_stream'
+        });
       }
-    }
+      return item;
+    });
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ ok: true, count: playable.length, items: playable }));
+    res.end(JSON.stringify({ ok: true, count: items.length, liveStreamBase: baseOrigin, items }));
     return;
   }
 
-  // Staging per-lesson extras
+  // 3. Per-lesson extras (resolves local staged file first, then live Google Drive audio stream)
   const extrasMatch = pathname.match(/^\/api\/jamiat-tube\/public\/video\/([^/]+)\/extras$/);
   if (extrasMatch) {
     setCorsHeaders(req, res);
-    const found = findStagedAudioFile(extrasMatch[1]);
+    const rawId = extrasMatch[1];
+    const staged = findStagedAudioFile(rawId);
+    const driveHit = staged ? null : driveEngine.resolveCatalogEntry(rawId);
+    const resolvedYt = staged ? staged.youtubeId : driveHit ? driveHit.youtubeId : '';
+    const isCrossOrigin = req.headers.origin && req.headers.origin !== baseOrigin;
+    const prefix = isCrossOrigin ? baseOrigin : '';
+    const authorizedAudioUrl = resolvedYt
+      ? `${prefix}/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(resolvedYt)}`
+      : '';
+
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({
-      ok: true,
-      authorizedAudioUrl: found ? `/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(found.youtubeId)}` : '',
-      comments: [],
-      bookmarks: []
-    }));
+    res.end(
+      JSON.stringify({
+        ok: true,
+        authorizedAudioUrl,
+        hasAuthorizedAudio: Boolean(resolvedYt),
+        comments: [],
+        bookmarks: []
+      })
+    );
     return;
   }
 
-  // Authorized audio Range-capable stream endpoint
+  // 4. Range-capable lesson audio stream (local staged override -> live on-demand Google Drive stream!)
   const audioMatch = pathname.match(/^\/api\/jamiat-tube\/public\/lesson-audio\/([^/]+)$/);
   if (audioMatch) {
-    const found = findStagedAudioFile(audioMatch[1]);
-    if (!found) {
-      setCorsHeaders(req, res);
-      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, code: 'AUDIO_NOT_STAGED', message: 'Staged authorized audio not found' }));
+    const rawId = audioMatch[1];
+    const staged = findStagedAudioFile(rawId);
+    if (staged) {
+      if (parsed.searchParams.get('prewarm') === '1') {
+        setCorsHeaders(req, res);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, prewarm: 'staged_local', youtubeId: staged.youtubeId }));
+        return;
+      }
+      streamStagedFileWithRange(req, res, staged.filePath, staged.ext);
       return;
     }
-    streamAudioWithRange(req, res, found.filePath, found.ext);
+    driveEngine.handleLessonAudioStream(req, res, rawId, parsed.searchParams);
     return;
   }
 
-  // Static portal files (strictly rooted inside ROOT)
-  if (pathname === '/') pathname = '/index.html';
-  let filePath = path.resolve(ROOT, '.' + pathname);
+  // 5. Static portal files (strictly rooted inside ROOT)
+  let relPath = pathname === '/' ? '/index.html' : pathname;
+  if (relPath.startsWith('/subai-jamiat-portal/')) {
+    relPath = relPath.slice('/subai-jamiat-portal'.length) || '/index.html';
+  }
+  let filePath = path.resolve(ROOT, '.' + relPath);
   if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
@@ -223,6 +253,40 @@ const server = http.createServer((req, res) => {
   }
 
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (pathname === '/api/jamiat-tube/auth/me') {
+        setCorsHeaders(req, res);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(req.method === 'HEAD' ? '' : JSON.stringify({ ok: true, authenticated: false, user: null }));
+        return;
+      }
+      if (/^\/api\/jamiat-tube\/(?:public\/published|courses|community|fawaid|clips|istifta|comments|notifications|submissions)(?:\/|$)/.test(pathname)) {
+        setCorsHeaders(req, res);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(
+          req.method === 'HEAD'
+            ? ''
+            : JSON.stringify({
+                ok: true,
+                items: [],
+                published: [],
+                submissions: [],
+                courses: [],
+                posts: [],
+                announcements: [],
+                polls: [],
+                clips: [],
+                questions: [],
+                istifta: [],
+                fawaid: [],
+                comments: [],
+                notifications: [],
+                unreadCount: 0
+              })
+        );
+        return;
+      }
+    }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
     return;
@@ -236,9 +300,15 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
-  fs.createReadStream(filePath).pipe(res);
+  const rs = fs.createReadStream(filePath);
+  rs.on('error', () => { if (!res.writableEnded) res.destroy(); });
+  req.on('close', () => { if (!rs.destroyed) rs.destroy(); });
+  rs.pipe(res);
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`[JamiatTubeStaging] Listening at http://${HOST}:${PORT} (audioDir=${AUDIO_DIR})`);
+  const h = driveEngine.getHealthTelemetry();
+  console.log(
+    `[JamiatTubeStaging] Listening at http://${HOST}:${PORT} (audioDir=${AUDIO_DIR}, driveCatalog=${h.catalogLessonsIndexed}, driver=${h.driver})`
+  );
 });

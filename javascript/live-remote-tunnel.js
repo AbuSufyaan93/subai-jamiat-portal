@@ -17,6 +17,7 @@
     }
     var loc = window.location.href.split('#')[0].split('?')[0];
     if (loc.endsWith('/index.html')) loc = loc.slice(0, -11);
+    else if (/\/[^/]+\.html$/i.test(loc)) loc = loc.replace(/\/[^/]+\.html$/i, '');
     else if (loc.endsWith('/')) loc = loc.slice(0, -1);
     if (relPrefix === '.' || !relPrefix) return loc;
     var parts = loc.split('/');
@@ -42,23 +43,138 @@
 
   var origFetch = window.fetch.bind(window);
 
-  var LIVE_CLOUDFLARE_JT_ORIGIN = 'https://thumbs-pty-disposal-email.trycloudflare.com';
+  var DEAD_LEGACY_TUNNEL_HOST = 'thumbs-pty-disposal-email.trycloudflare.com';
+  var _verifiedJtOrigin = null;
+  var _jtCircuitOpenUntil = 0;
+  var _jtDiscoveryPromise = null;
 
-  function resolveDirectBackendOrigin() {
-    if (window.__JAMIAT_TUBE_API_ORIGIN__) {
-      return String(window.__JAMIAT_TUBE_API_ORIGIN__).replace(/\/+$/, '');
+  function isUsableCandidateOrigin(u) {
+    if (!u || typeof u !== 'string') return false;
+    var trimmed = u.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(trimmed)) return false;
+    if (trimmed.indexOf(DEAD_LEGACY_TUNNEL_HOST) !== -1) return false;
+    return true;
+  }
+
+  function resolveImmediateSyncBackendOrigin() {
+    if (window.__JAMIAT_TUBE_API_ORIGIN__ && isUsableCandidateOrigin(window.__JAMIAT_TUBE_API_ORIGIN__)) {
+      return String(window.__JAMIAT_TUBE_API_ORIGIN__).trim().replace(/\/+$/, '');
     }
     try {
       var savedOrigin = localStorage.getItem('sjahm_jt_api_origin');
-      if (savedOrigin && /^https?:\/\//i.test(savedOrigin)) {
-        return savedOrigin.replace(/\/+$/, '');
+      if (isUsableCandidateOrigin(savedOrigin)) {
+        return savedOrigin.trim().replace(/\/+$/, '');
       }
     } catch (_) {}
     if (window.location.hostname.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
       return window.location.origin;
     }
-    return LIVE_CLOUDFLARE_JT_ORIGIN;
+    if (_verifiedJtOrigin) return _verifiedJtOrigin;
+    return '';
   }
+
+  function probeCandidateHealth(originUrl, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!isUsableCandidateOrigin(originUrl)) {
+        resolve('');
+        return;
+      }
+      var clean = originUrl.trim().replace(/\/+$/, '');
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var tid = ctrl
+        ? setTimeout(function () {
+            try { ctrl.abort(); } catch (_) {}
+            resolve('');
+          }, timeoutMs || 1400)
+        : null;
+      origFetch(clean + '/api/jamiat-tube/health', {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        signal: ctrl ? ctrl.signal : undefined
+      })
+        .then(function (r) {
+          if (tid) clearTimeout(tid);
+          if (!r || !r.ok) return null;
+          return r.json();
+        })
+        .then(function (data) {
+          resolve(data && data.ok !== false ? clean : '');
+        })
+        .catch(function () {
+          if (tid) clearTimeout(tid);
+          resolve('');
+        });
+    });
+  }
+
+  function discoverDynamicJtOrigin(forceRefresh) {
+    var syncHit = resolveImmediateSyncBackendOrigin();
+    if (syncHit && !forceRefresh) {
+      window.__JAMIAT_TUBE_LIVE_AUDIO_ORIGIN__ = syncHit;
+      return Promise.resolve(syncHit);
+    }
+    if (!forceRefresh && _jtCircuitOpenUntil > Date.now()) {
+      return Promise.resolve('');
+    }
+    if (_jtDiscoveryPromise && !forceRefresh) {
+      return _jtDiscoveryPromise;
+    }
+
+    _jtDiscoveryPromise = Promise.all([
+      origFetch(BASE_ROOT + '/api/jamiat-tube/audio-origin.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; }),
+      origFetch(BASE_ROOT + '/api/jamiat-tube/backend-origin.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+    ]).then(function (configs) {
+      var audioCfg = configs[0] || {};
+      var backCfg = configs[1] || {};
+      var candidates = [];
+      function pushCand(c) {
+        if (isUsableCandidateOrigin(c)) {
+          var cl = c.trim().replace(/\/+$/, '');
+          if (candidates.indexOf(cl) === -1) candidates.push(cl);
+        }
+      }
+      pushCand(audioCfg.audioOrigin);
+      if (Array.isArray(audioCfg.fallbackOrigins)) audioCfg.fallbackOrigins.forEach(pushCand);
+      pushCand(backCfg.origin);
+      if (Array.isArray(audioCfg.localFallbackOrigins)) audioCfg.localFallbackOrigins.forEach(pushCand);
+
+      if (!candidates.length) {
+        _jtCircuitOpenUntil = Date.now() + 45000;
+        _jtDiscoveryPromise = null;
+        return '';
+      }
+
+      return Promise.all(
+        candidates.map(function (c) { return probeCandidateHealth(c, 1400); })
+      ).then(function (results) {
+        var winner = '';
+        for (var i = 0; i < results.length; i++) {
+          if (results[i]) {
+            winner = results[i];
+            break;
+          }
+        }
+        _jtDiscoveryPromise = null;
+        if (winner) {
+          _verifiedJtOrigin = winner;
+          _jtCircuitOpenUntil = 0;
+          window.__JAMIAT_TUBE_LIVE_AUDIO_ORIGIN__ = winner;
+          return winner;
+        }
+        _jtCircuitOpenUntil = Date.now() + 45000;
+        return '';
+      });
+    });
+
+    return _jtDiscoveryPromise;
+  }
+
+  window.__discoverJamiatTubeAudioOrigin = discoverDynamicJtOrigin;
 
   var JT_TUNNEL_TOPIC = 'sjahm_jt_live_v25';
 
@@ -1401,73 +1517,96 @@
       if (jtRelPath.indexOf('/subai-jamiat-portal') === 0) {
         jtRelPath = jtRelPath.replace('/subai-jamiat-portal', '') || '/';
       }
-      var directOrigin = resolveDirectBackendOrigin();
-      if (directOrigin) {
-        var isSameOrigin = directOrigin === window.location.origin;
-        var targetUrl = isSameOrigin ? urlStr : (directOrigin + jtRelPath);
-        var fetchOpts = Object.assign({ credentials: 'include' }, init || {});
-        var abortCtrl = null;
-        var timeoutId = null;
-        if (!isSameOrigin && typeof AbortController !== 'undefined' && !fetchOpts.signal) {
-          abortCtrl = new AbortController();
-          fetchOpts.signal = abortCtrl.signal;
-          timeoutId = setTimeout(function () {
-            try { abortCtrl.abort(); } catch (_) {}
-          }, method === 'GET' ? 2500 : 12000);
-        }
-        return origFetch(targetUrl, fetchOpts).then(function (resp) {
-          if (timeoutId) clearTimeout(timeoutId);
-          return resp;
-        }).catch(function () {
-          if (timeoutId) clearTimeout(timeoutId);
-          return jsonResponse({
-            ok: false,
-            status: 'error',
-            code: 'SERVER_UNREACHABLE',
-            message: 'مستند سرور سے رابطہ ممکن نہ ہو سکا۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت درج نہیں کی جاتی؛ براہِ کرم سرور کنکشن بحال کر کے دوبارہ کوشش کریں۔'
-          }, 503);
-        });
-      }
-
-      var jtHeaders = {};
-      if (init && init.headers) {
-        if (typeof init.headers.forEach === 'function') {
-          init.headers.forEach(function (v, k) { jtHeaders[k.toLowerCase()] = v; });
-        } else {
-          Object.keys(init.headers).forEach(function (k) { jtHeaders[k.toLowerCase()] = init.headers[k]; });
-        }
-      }
-      var jtCType = jtHeaders['content-type'] || 'application/json';
-      return serializeFetchBodyForTunnel(init && init.body)
-        .then(function (ser) {
-          return requestViaLiveTunnel(
-            method,
-            jtRelPath,
-            ser.bodyText,
-            jtCType,
-            16000,
-            jtHeaders,
-            JT_TUNNEL_TOPIC,
-            ser.bodyBase64
+      return discoverDynamicJtOrigin(false).then(function (directOrigin) {
+        if (directOrigin) {
+          var isSameOrigin = directOrigin === window.location.origin;
+          var targetUrl = isSameOrigin ? urlStr : (directOrigin + jtRelPath);
+          var isPublicRead =
+            method === 'GET' &&
+            (jtRelPath.indexOf('/api/jamiat-tube/public/') === 0 || jtRelPath.indexOf('/api/jamiat-tube/health') === 0);
+          var fetchOpts = Object.assign(
+            { credentials: isSameOrigin || !isPublicRead ? 'include' : 'omit' },
+            init || {}
           );
-        })
-        .then(function (tunRes) {
-          var bodyPayload = (tunRes && tunRes.isBase64 && tunRes.bodyBase64)
-            ? base64ToUint8Array(tunRes.bodyBase64)
-            : (tunRes.body || '{}');
-          return new Response(bodyPayload, {
-            status: tunRes.status || 200,
-            headers: { 'Content-Type': tunRes.contentType || 'application/json' }
-          });
-        })
-        .catch(function () {
+          var abortCtrl = null;
+          var timeoutId = null;
+          if (!isSameOrigin && typeof AbortController !== 'undefined' && !fetchOpts.signal) {
+            abortCtrl = new AbortController();
+            fetchOpts.signal = abortCtrl.signal;
+            timeoutId = setTimeout(function () {
+              try { abortCtrl.abort(); } catch (_) {}
+            }, method === 'GET' ? 2000 : 12000);
+          }
+          return origFetch(targetUrl, fetchOpts)
+            .then(function (resp) {
+              if (timeoutId) clearTimeout(timeoutId);
+              return resp;
+            })
+            .catch(function () {
+              if (timeoutId) clearTimeout(timeoutId);
+              if (!isSameOrigin && directOrigin === _verifiedJtOrigin) {
+                _verifiedJtOrigin = null;
+                _jtCircuitOpenUntil = Date.now() + 20000;
+              }
+              return jsonResponse({
+                ok: false,
+                status: 'error',
+                code: 'SERVER_UNREACHABLE',
+                message: 'مستند سرور سے رابطہ ممکن نہ ہو سکا۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت درج نہیں کی جاتی؛ براہِ کرم سرور کنکشن بحال کر کے دوبارہ کوشش کریں۔'
+              }, 503);
+            });
+        }
+
+        // Fast fail passive GET probes when circuit is open so static UI & transcripts render with 0ms delay
+        if (method === 'GET') {
           return jsonResponse({
             ok: false,
-            status: 'error',
+            status: 'offline_static',
             code: 'SERVER_UNREACHABLE',
-            message: 'مستند سرور سے اس وقت رابطہ ممکن نہیں ہے۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت ظاہر نہیں کی جا سکتی۔'
+            message: 'مستند آڈیو/اسٹوڈیو سرور اس وقت منسلک نہیں ہے۔'
           }, 503);
-        });
+        }
+
+        var jtHeaders = {};
+        if (init && init.headers) {
+          if (typeof init.headers.forEach === 'function') {
+            init.headers.forEach(function (v, k) { jtHeaders[k.toLowerCase()] = v; });
+          } else {
+            Object.keys(init.headers).forEach(function (k) { jtHeaders[k.toLowerCase()] = init.headers[k]; });
+          }
+        }
+        var jtCType = jtHeaders['content-type'] || 'application/json';
+        return serializeFetchBodyForTunnel(init && init.body)
+          .then(function (ser) {
+            return requestViaLiveTunnel(
+              method,
+              jtRelPath,
+              ser.bodyText,
+              jtCType,
+              12000,
+              jtHeaders,
+              JT_TUNNEL_TOPIC,
+              ser.bodyBase64
+            );
+          })
+          .then(function (tunRes) {
+            var bodyPayload = (tunRes && tunRes.isBase64 && tunRes.bodyBase64)
+              ? base64ToUint8Array(tunRes.bodyBase64)
+              : (tunRes.body || '{}');
+            return new Response(bodyPayload, {
+              status: tunRes.status || 200,
+              headers: { 'Content-Type': tunRes.contentType || 'application/json' }
+            });
+          })
+          .catch(function () {
+            return jsonResponse({
+              ok: false,
+              status: 'error',
+              code: 'SERVER_UNREACHABLE',
+              message: 'مستند سرور سے اس وقت رابطہ ممکن نہیں ہے۔ بغیر سرور تصدیق کوئی اپلوڈ، منظوری یا اشاعت ظاہر نہیں کی جا سکتی۔'
+            }, 503);
+          });
+      });
     }
 
     // 7. Tunnel other dynamic API/Admin requests when hosted on static GitHub Pages

@@ -508,12 +508,14 @@
   display: block;
 }
 .jt-transcript-list {
-  max-height: 340px;
+  max-height: 520px;
   overflow-y: auto;
-  border: 1px solid var(--yt-border, #e2e8f0);
+  position: relative;
+  overscroll-behavior: contain;
+  border: 1px solid var(--yt-border, rgba(255, 255, 255, 0.14));
   border-radius: 12px;
   padding: 8px;
-  background: var(--yt-surface-2, #f8fafc);
+  background: var(--yt-surface-2, #181818);
 }
 .jt-transcript-seg {
   display: flex;
@@ -523,23 +525,24 @@
   border-radius: 10px;
   cursor: pointer;
   margin-bottom: 5px;
-  border-right: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
 .jt-transcript-seg:hover {
-  background: rgba(10, 92, 54, 0.08);
+  background: var(--yt-hover, rgba(255, 255, 255, 0.08));
 }
 .jt-transcript-seg.active-cue {
-  background: rgba(10, 92, 54, 0.15);
-  border-right-color: #c9a84c;
+  background: var(--yt-cue-active-bg, rgba(62, 166, 255, 0.16));
+  border-inline-start-color: var(--yt-cue-active-border, #3ea6ff);
   font-weight: 700;
 }
 .jt-seg-time {
-  font-family: 'Plus Jakarta Sans', monospace;
+  font-family: 'Roboto', 'Plus Jakarta Sans', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(10, 92, 54, 0.12);
-  color: var(--yt-emerald, #0a5c36);
+  background: var(--yt-cue-time-bg, rgba(62, 166, 255, 0.15));
+  color: var(--yt-cue-time-fg, #3ea6ff);
   padding: 2px 8px;
   border-radius: 6px;
   flex-shrink: 0;
@@ -633,16 +636,11 @@ body.yt-sepia-mode {
   --yt-header-bg: rgba(253, 249, 240, 0.96);
 }
 
-/* Study Focus Mode (hides distractions while studying a lecture) */
+/* Study Focus Mode (keeps Video + Left-Rail Live Transcript side-by-side while hiding Up-Next distractions) */
 body.jt-study-focus-mode .yt-channel-hero-card,
 body.jt-study-focus-mode .jt-global-transcript-search,
+body.jt-study-focus-mode #watchRelatedBlock,
 body.jt-study-focus-mode .yt-inst-footer {
-  display: none !important;
-}
-body.jt-study-focus-mode .yt-watch-grid {
-  grid-template-columns: 1fr !important;
-}
-body.jt-study-focus-mode .yt-queue-panel {
   display: none !important;
 }
 

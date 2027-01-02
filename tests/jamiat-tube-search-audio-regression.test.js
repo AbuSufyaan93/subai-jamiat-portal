@@ -150,8 +150,9 @@ const EXCL_RE = /سرفراز\s*فیضی|sarf(?:a)?raz\s*faizi|کمال\s*الد
 
 test('1. Sharded search index manifest, buckets & FNV-1a parity are intact', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(IDX_DIR, 'manifest.json'), 'utf8'));
-  assert.ok(manifest.lessonCount >= 1500, `Expected >=1500 indexed lessons, got ${manifest.lessonCount}`);
-  assert.ok(manifest.folder1VerifiedCount >= 1080, `Expected >=1080 Folder 1 verified, got ${manifest.folder1VerifiedCount}`);
+  assert.ok(manifest.lessonCount >= 1580, `Expected >=1580 indexed lessons, got ${manifest.lessonCount}`);
+  assert.ok(manifest.verifiedFullCount >= 1580, `Expected >=1580 verified full transcripts, got ${manifest.verifiedFullCount}`);
+  assert.ok(manifest.folder1VerifiedCount >= 1138, `Expected >=1138 Folder 1 verified, got ${manifest.folder1VerifiedCount}`);
   assert.ok(manifest.folder2TimedCount + manifest.folder2UntimedCount === 445, 'Expected exactly 445 verified Folder 2 matches');
   assert.equal(manifest.buckets, 64);
 
@@ -233,9 +234,9 @@ test('5. Untimed Folder 2 transcripts have ZERO fabricated timestamps; timed Fol
   }
 });
 
-test('6. Authorized Audio Catalog has 1,533 verified Drive records with honest private-access status and zero duplicates', () => {
+test('6. Authorized Audio Catalog has 1,583 verified Drive records with honest private-access status and zero duplicates', () => {
   const cat = JSON.parse(fs.readFileSync(path.join(API_DIR, 'authorized-audio-catalog.json'), 'utf8'));
-  assert.ok(cat.count >= 1525, `Expected >=1525 verified audio records, got ${cat.count}`);
+  assert.equal(cat.count, 1583, `Expected 1583 verified audio records, got ${cat.count}`);
   assert.equal(cat.count, cat.items.length);
   const seen = new Set();
   for (const it of cat.items) {

@@ -1,4 +1,5 @@
 mod db;
+mod drive_audio;
 mod normalize;
 mod scholar_onboarding;
 mod study_social;
@@ -52,6 +53,7 @@ pub struct AppState {
     pub vault_dir: PathBuf,
     pub portal_root: PathBuf,
     pub http_client: reqwest::Client,
+    pub drive_audio: drive_audio::DriveAudioManager,
     pub catalog_youtube_ids: Arc<Mutex<HashSet<String>>>,
     pub verify_known_ids: Arc<Mutex<HashSet<String>>>,
     pub write_lock: Arc<Mutex<()>>,
@@ -205,7 +207,9 @@ async fn api_health(State(state): State<AppState>) -> impl IntoResponse {
         "officialChannelName": OFFICIAL_CHANNEL_NAME_UR,
         "officialCatalogVideoCount": catalog_count,
         "ftsIndexedTranscriptSegments": fts_count,
-        "authorizedAudioLessonsCount": auth_audio_count,
+        "authorizedAudioLessonsCount": auth_audio_count + (state.drive_audio.count() as i64),
+        "driveAudioReady": true,
+        "driveAudioCatalogCount": state.drive_audio.count(),
         "directYoutubeOauthConfigured": direct_oauth,
         "uploadPipelineMode": if direct_oauth {
             "direct_official_channel_private_upload"
@@ -2831,7 +2835,20 @@ async fn api_public_video_extras(
         .optional()
         .unwrap_or(None)
         .filter(|(_, fp)| Path::new(fp).exists())
-        .map(|(vid, _)| format!("/api/jamiat-tube/public/lesson-audio/{vid}"));
+        .map(|(vid, _)| format!("/api/jamiat-tube/public/lesson-audio/{vid}"))
+        .or_else(|| {
+            state
+                .drive_audio
+                .resolve(&video_id)
+                .or_else(|| {
+                    if !yid_guess.is_empty() {
+                        state.drive_audio.resolve(&yid_guess)
+                    } else {
+                        None
+                    }
+                })
+                .map(|hit| format!("/api/jamiat-tube/public/lesson-audio/{}", hit.youtube_id))
+        });
 
     Json(json!({
         "ok": true,
@@ -2841,6 +2858,99 @@ async fn api_public_video_extras(
         "scholarlySummary": summary
     }))
     .into_response()
+}
+
+async fn api_list_unified_authorized_audio_catalog(State(state): State<AppState>) -> Response {
+    let _ = (
+        study_social::api_list_authorized_audio_catalog,
+        study_social::api_stream_lesson_authorized_audio,
+    );
+    let mut items = Vec::new();
+    let mut seen_yt = HashSet::new();
+
+    if let Ok(conn) = open_db(&state.db_path) {
+        if let Ok(mut stmt) = conn.prepare(
+            "SELECT video_id, youtube_id, title, speaker, category, duration, audio_mime_type, audio_size_bytes, attached_by_name, created_at, audio_file_path
+             FROM catalog_authorized_audio ORDER BY created_at DESC",
+        ) {
+            if let Ok(rows) = stmt.query_map([], |r| {
+                let vid: String = r.get(0)?;
+                let yid: String = r.get(1)?;
+                let fp: String = r.get(10)?;
+                Ok((
+                    fp,
+                    yid.clone(),
+                    json!({
+                        "videoId": vid.clone(),
+                        "youtubeId": yid,
+                        "title": r.get::<_, String>(2)?,
+                        "speaker": r.get::<_, String>(3)?,
+                        "category": r.get::<_, String>(4)?,
+                        "duration": r.get::<_, String>(5)?,
+                        "mimeType": r.get::<_, String>(6)?,
+                        "sizeBytes": r.get::<_, i64>(7)?,
+                        "attachedBy": r.get::<_, String>(8)?,
+                        "createdAt": r.get::<_, String>(9)?,
+                        "playableStream": true,
+                        "authorizedAudioUrl": format!("/api/jamiat-tube/public/lesson-audio/{vid}")
+                    }),
+                ))
+            }) {
+                for (fp, yid, obj) in rows.flatten() {
+                    if Path::new(&fp).exists() {
+                        if !yid.is_empty() {
+                            seen_yt.insert(yid);
+                        }
+                        items.push(obj);
+                    }
+                }
+            }
+        }
+    }
+
+    for drive_obj in state.drive_audio.catalog_items_json() {
+        let yid = drive_obj
+            .get("youtubeId")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if !yid.is_empty() && !seen_yt.contains(yid) {
+            seen_yt.insert(yid.to_string());
+            items.push(drive_obj);
+        }
+    }
+
+    Json(json!({
+        "ok": true,
+        "count": items.len(),
+        "items": items
+    }))
+    .into_response()
+}
+
+async fn api_stream_unified_lesson_audio(
+    State(state): State<AppState>,
+    method: Method,
+    headers: HeaderMap,
+    AxumPath(video_id): AxumPath<String>,
+    Query(q): Query<drive_audio::AudioStreamQuery>,
+) -> Response {
+    if let Ok(conn) = open_db(&state.db_path) {
+        let row: Option<(String, String)> = conn
+            .query_row(
+                "SELECT audio_file_path, audio_mime_type FROM catalog_authorized_audio WHERE video_id = ?1 OR (youtube_id != '' AND youtube_id = ?1) LIMIT 1",
+                params![video_id.trim()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .unwrap_or(None);
+        if let Some((file_path, mime)) = row {
+            let p = Path::new(&file_path);
+            if p.exists() {
+                return study_social::stream_file_with_byte_range(p, &mime, &headers);
+            }
+        }
+    }
+    drive_audio::stream_drive_lesson_audio(&state.drive_audio, method, &headers, &video_id, &q).await
 }
 
 #[derive(Deserialize)]
@@ -3432,11 +3542,11 @@ pub fn build_app_router(state: AppState) -> Router {
         )
         .route(
             "/api/jamiat-tube/public/authorized-audio-catalog",
-            get(study_social::api_list_authorized_audio_catalog),
+            get(api_list_unified_authorized_audio_catalog),
         )
         .route(
             "/api/jamiat-tube/public/lesson-audio/:video_id",
-            get(study_social::api_stream_lesson_authorized_audio),
+            get(api_stream_unified_lesson_audio).head(api_stream_unified_lesson_audio),
         )
         .route(
             "/api/jamiat-tube/lessons/:video_id/authorized-audio",
@@ -3577,11 +3687,23 @@ async fn main() {
         .build()
         .expect("reqwest client");
 
+    let audio_catalog_path = portal_root.join("api/jamiat-tube/authorized-audio-catalog.json");
+    let audio_lru_dir = std::env::var("JT_AUDIO_LRU_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| std::env::temp_dir().join("jt_rust_drive_audio_lru"));
+    let drive_audio =
+        drive_audio::DriveAudioManager::from_catalog_path(&audio_catalog_path, audio_lru_dir);
+    println!(
+        "[JamiatTube Rust Server v2.5] Indexed {} verified Google Drive audio lessons for HTTP 206 streaming",
+        drive_audio.count()
+    );
+
     let state = AppState {
         db_path,
         vault_dir,
         portal_root,
         http_client,
+        drive_audio,
         verify_known_ids: Arc::new(Mutex::new(cat_ids.clone())),
         catalog_youtube_ids: Arc::new(Mutex::new(cat_ids)),
         write_lock: Arc::new(Mutex::new(())),

@@ -74,6 +74,11 @@
     playbackQuality: 'auto',
     abLoop: { a: null, b: null, active: false },
     lastSavedProgressSec: 0,
+    lastObservedTimeSec: 0,
+    manualScrollCooldownUntil: 0,
+    isProgrammaticTranscriptScroll: false,
+    shortYoutubeId: '',
+    shortTranscript: null,
     videoExtras: { comments: [], scholarlySummary: null },
     autoRefreshTimer: null
   };
@@ -2208,9 +2213,268 @@
   }
 
   // ==========================================================================
-  // 6. WATCH THEATER STUDY WORKSPACE: QUALITY, A-B LOOP, RESUME, AUDIO-ONLY,
-  //    SUBTITLES, TRANSCRIPT SEARCH/SEEK, CITATION CARD, COMMENTS & REPORTS
+  // 6. WATCH THEATER STUDY WORKSPACE: DUAL-MODE YOUTUBE/DRIVE-AUDIO SYNC,
+  //    PRE-WARM, QUALITY, A-B LOOP, RESUME, SUBTITLES & LEFT-RAIL TRANSCRIPT
   // ==========================================================================
+
+  const _prewarmedDriveYoutubeIds = new Set();
+  let _ytHandshakeTimer = null;
+  let _ytLastDeliveryAtMs = 0;
+  let _ytBaseCurSec = 0;
+  let _ytBasePerfMs = 0;
+  let _ytDurationSec = 0;
+  let _ytPlayerState = -1;
+  let _ytPlaybackRate = 1;
+  let _ytInterpTimer = null;
+  let _shortCurSec = 0;
+  let _progScrollClearTimer = null;
+
+  function extractCleanYoutubeIdFromItem(itemOrId) {
+    if (!itemOrId) return '';
+    if (typeof itemOrId === 'string') {
+      const s = itemOrId.replace(/^yt-auto-(?:vid|reel)-/, '').trim();
+      return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : '';
+    }
+    if (itemOrId.youtubeId && /^[A-Za-z0-9_-]{11}$/.test(itemOrId.youtubeId)) {
+      return itemOrId.youtubeId;
+    }
+    const fromId = String(itemOrId.id || '').replace(/^yt-auto-(?:vid|reel)-/, '').trim();
+    return /^[A-Za-z0-9_-]{11}$/.test(fromId) ? fromId : '';
+  }
+
+  window.prewarmJtDriveAudio = function (itemOrYtId) {
+    const yid = extractCleanYoutubeIdFromItem(itemOrYtId);
+    if (!yid || _prewarmedDriveYoutubeIds.has(yid)) return;
+
+    const c = core();
+    const item =
+      typeof itemOrYtId === 'object' && itemOrYtId
+        ? itemOrYtId
+        : c && c.getAllItems
+        ? c.getAllItems().find(x => x && x.youtubeId === yid)
+        : null;
+
+    const firePrewarm = streamUrl => {
+      if (!streamUrl || _prewarmedDriveYoutubeIds.has(yid)) return;
+      _prewarmedDriveYoutubeIds.add(yid);
+      const sep = streamUrl.includes('?') ? '&' : '?';
+      fetch(`${streamUrl}${sep}prewarm=1`, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit'
+      }).catch(() => {
+        _prewarmedDriveYoutubeIds.delete(yid);
+      });
+    };
+
+    const existingUrl =
+      (item && item.authorizedAudioUrl) ||
+      (state.activeYoutubeId === yid && state.videoExtras && state.videoExtras.authorizedAudioUrl) ||
+      '';
+    if (existingUrl) {
+      firePrewarm(existingUrl);
+      return;
+    }
+
+    const liveOrigin = window.__JAMIAT_TUBE_LIVE_AUDIO_ORIGIN__ || '';
+    const hasDriveMeta = Boolean(
+      (item && (item.hasAuthorizedAudio || (item.authorizedAudioMeta && item.authorizedAudioMeta.driveFileId))) ||
+        (state.activeYoutubeId === yid && state.transcript && state.transcript.authorizedAudio && state.transcript.authorizedAudio.driveFileId)
+    );
+    if (liveOrigin && hasDriveMeta) {
+      const url = `${liveOrigin}/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(yid)}`;
+      if (item) {
+        item.authorizedAudioUrl = url;
+        item.hasAuthorizedAudio = true;
+        if (state.activeVideoId === item.id) updateAudioOnlyButtonState(item);
+      }
+      firePrewarm(url);
+      return;
+    }
+
+    if (typeof window.__discoverJamiatTubeAudioOrigin === 'function' && hasDriveMeta) {
+      window.__discoverJamiatTubeAudioOrigin(false).then(origin => {
+        if (!origin) return;
+        const url = `${origin}/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(yid)}`;
+        if (item) {
+          item.authorizedAudioUrl = url;
+          item.hasAuthorizedAudio = true;
+          if (state.activeVideoId === item.id) updateAudioOnlyButtonState(item);
+        }
+        firePrewarm(url);
+      });
+    }
+  };
+
+  function postYtWidgetMsg(iframeEl, obj) {
+    if (!iframeEl || !iframeEl.contentWindow) return;
+    try {
+      iframeEl.contentWindow.postMessage(JSON.stringify(obj), '*');
+    } catch (_) {}
+  }
+
+  function ensureYoutubeIframeApiOriginAndHandshake(iframeEl, channelId) {
+    if (!iframeEl || iframeEl.tagName !== 'IFRAME') return;
+    const rawSrc = iframeEl.getAttribute('src') || '';
+    if (!/youtube\.com\/embed\/|youtube-nocookie\.com\/embed\//i.test(rawSrc)) return;
+
+    try {
+      const u = new URL(rawSrc, window.location.href);
+      let mutated = false;
+      if (u.searchParams.get('enablejsapi') !== '1') {
+        u.searchParams.set('enablejsapi', '1');
+        mutated = true;
+      }
+      if (!u.searchParams.get('playsinline')) {
+        u.searchParams.set('playsinline', '1');
+        mutated = true;
+      }
+      if (
+        (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+        !u.searchParams.get('origin')
+      ) {
+        u.searchParams.set('origin', window.location.origin);
+        mutated = true;
+      }
+      if (mutated) {
+        iframeEl.setAttribute('src', u.toString());
+      }
+    } catch (_) {}
+
+    const cid = channelId || 'itubeMain';
+    const sendHandshake = () => {
+      if (!iframeEl || !iframeEl.isConnected || !iframeEl.contentWindow) return;
+      postYtWidgetMsg(iframeEl, { event: 'listening', id: cid, channel: 'widget' });
+      postYtWidgetMsg(iframeEl, {
+        event: 'command',
+        func: 'addEventListener',
+        args: ['onReady'],
+        id: cid,
+        channel: 'widget'
+      });
+      postYtWidgetMsg(iframeEl, {
+        event: 'command',
+        func: 'addEventListener',
+        args: ['onStateChange'],
+        id: cid,
+        channel: 'widget'
+      });
+    };
+
+    sendHandshake();
+    if (!iframeEl.dataset.jtSyncLoadBound) {
+      iframeEl.dataset.jtSyncLoadBound = '1';
+      iframeEl.addEventListener('load', () => {
+        _ytLastDeliveryAtMs = 0;
+        sendHandshake();
+      });
+    }
+
+    if (cid === 'itubeMain') {
+      if (_ytHandshakeTimer) clearInterval(_ytHandshakeTimer);
+      _ytLastDeliveryAtMs = 0;
+      _ytHandshakeTimer = setInterval(() => {
+        if (!iframeEl || !iframeEl.isConnected) {
+          clearInterval(_ytHandshakeTimer);
+          _ytHandshakeTimer = null;
+          return;
+        }
+        if (!_ytLastDeliveryAtMs || Date.now() - _ytLastDeliveryAtMs > 1800) {
+          sendHandshake();
+        }
+      }, 500);
+    }
+  }
+
+  function findMainStageYoutubeIframe() {
+    const byId = document.getElementById('itubeMainIframe');
+    if (byId && byId.tagName === 'IFRAME') return byId;
+    const stage = document.getElementById('ytMainPlayerStage');
+    if (!stage) return null;
+    return stage.querySelector('iframe[src*="youtube.com/embed"], iframe[src*="youtube-nocookie.com/embed"]');
+  }
+
+  function ensureYtSmoothInterpolationLoop() {
+    if (_ytInterpTimer) return;
+    _ytInterpTimer = setInterval(() => {
+      if (state.audioOnlyActive || _ytPlayerState !== 1 || !_ytBasePerfMs) return;
+      const mainIframe = findMainStageYoutubeIframe();
+      if (!mainIframe || !mainIframe.isConnected) {
+        _ytPlayerState = -1;
+        return;
+      }
+      const elapsedSec = ((performance.now() - _ytBasePerfMs) / 1000) * (_ytPlaybackRate || 1);
+      let interpSec = _ytBaseCurSec + Math.min(1.5, Math.max(0, elapsedSec));
+      if (_ytDurationSec > 0 && interpSec > _ytDurationSec) interpSec = _ytDurationSec;
+      state.lastObservedTimeSec = interpSec;
+      syncActiveTranscriptAndSubtitleCue(interpSec);
+    }, 100);
+  }
+
+  function bindGlobalYoutubeSyncAndObservers() {
+    window.addEventListener('message', ev => {
+      if (!ev || !ev.data || typeof ev.data !== 'string') return;
+      if (ev.origin && !/youtube\.com|youtube-nocookie\.com/i.test(ev.origin)) return;
+      let data;
+      try {
+        data = JSON.parse(ev.data);
+      } catch (_) {
+        return;
+      }
+      if (!data || (data.event !== 'infoDelivery' && data.event !== 'initialDelivery') || !data.info) return;
+      const info = data.info;
+
+      const mainIframe = findMainStageYoutubeIframe();
+      if (mainIframe && ev.source === mainIframe.contentWindow) {
+        _ytLastDeliveryAtMs = Date.now();
+        if (typeof info.duration === 'number' && info.duration > 0) {
+          _ytDurationSec = info.duration;
+        }
+        if (typeof info.playbackRate === 'number' && info.playbackRate > 0) {
+          _ytPlaybackRate = info.playbackRate;
+        }
+        if (typeof info.playerState === 'number') {
+          _ytPlayerState = info.playerState;
+        }
+        if (typeof info.currentTime === 'number') {
+          _ytBaseCurSec = info.currentTime;
+          _ytBasePerfMs = performance.now();
+          state.lastObservedTimeSec = info.currentTime;
+          window.onJamiatTubeTimeTick(info.currentTime, _ytDurationSec);
+        }
+        ensureYtSmoothInterpolationLoop();
+        return;
+      }
+
+      // Active Short / Reel iframe time sync -> updates `#shortSidePanel` transcript live!
+      if (typeof info.currentTime === 'number') {
+        _shortCurSec = info.currentTime;
+        syncActiveShortTranscriptCue(_shortCurSec);
+      }
+    });
+
+    if (typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => {
+        if (!state.audioOnlyActive) {
+          const mainIfr = findMainStageYoutubeIframe();
+          if (mainIfr && mainIfr.dataset.jtObservedSrc !== (mainIfr.getAttribute('src') || '')) {
+            mainIfr.dataset.jtObservedSrc = mainIfr.getAttribute('src') || '';
+            ensureYoutubeIframeApiOriginAndHandshake(mainIfr, 'itubeMain');
+          }
+        }
+        maybeHydrateOpenShortSideTranscript();
+      });
+      if (document.body) {
+        obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class', 'data-video-id', 'data-yt-id'] });
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class', 'data-video-id', 'data-yt-id'] });
+        });
+      }
+    }
+  }
+
+  bindGlobalYoutubeSyncAndObservers();
 
   window.onJamiatTubeVideoOpened = async function (item, startAtSec) {
     if (!item) return;
@@ -2219,19 +2483,42 @@
     state.activeYoutubeId = item.youtubeId || '';
     state.audioOnlyActive = false;
     state.abLoop = { a: null, b: null, active: false };
+    state.manualScrollCooldownUntil = 0;
+    state.lastObservedTimeSec = Math.max(0, Number(startAtSec) || 0);
+    _ytBaseCurSec = state.lastObservedTimeSec;
+    _ytBasePerfMs = performance.now();
+    _ytPlayerState = -1;
     if (!isSameVideo) {
       state.transcript = null;
       state.transcriptQuery = '';
+    }
+
+    // Auto-select & reveal the Left-Side Live Transcript panel immediately when opening any lesson!
+    if (window.switchJtWorkspaceTab) {
+      window.switchJtWorkspaceTab('transcript');
+    }
+    const engPanel = document.getElementById('engPanel');
+    if (engPanel) {
+      engPanel.classList.add('open', 'active');
+      engPanel.style.removeProperty('display');
     }
 
     updateAudioOnlyButtonState(item);
     updateAbLoopUi();
     checkAndShowResumeBanner(item, startAtSec);
 
+    // Attach resilient YouTube IFrame API handshake immediately + pre-warm Google Drive 256 KiB audio head chunk!
+    setTimeout(() => {
+      const mainIfr = findMainStageYoutubeIframe();
+      if (mainIfr) ensureYoutubeIframeApiOriginAndHandshake(mainIfr, 'itubeMain');
+    }, 30);
+    window.prewarmJtDriveAudio(item);
+
     await Promise.all([
       isSameVideo ? Promise.resolve(renderTranscriptSegments()) : loadTranscriptForVideo(item),
       loadPublicVideoExtras(item.id)
     ]);
+    window.prewarmJtDriveAudio(item);
     renderStudyBookmarksAndNotes();
   };
 
@@ -2239,11 +2526,19 @@
     const c = core();
     const item = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
     if (!item) return;
+    if (Number.isFinite(Number(curSec))) {
+      state.lastObservedTimeSec = Number(curSec);
+    }
 
     // 1. A <-> B Segment Loop Enforcement
     if (state.abLoop.active && state.abLoop.a !== null && state.abLoop.b !== null && state.abLoop.b > state.abLoop.a) {
       if (curSec >= state.abLoop.b) {
-        if (c && c.seekMainPlayerTo) c.seekMainPlayerTo(state.abLoop.a);
+        if (state.audioOnlyActive) {
+          const aud = document.getElementById('jtAuthorizedAudioEl');
+          if (aud) aud.currentTime = state.abLoop.a;
+        } else if (c && c.seekMainPlayerTo) {
+          c.seekMainPlayerTo(state.abLoop.a);
+        }
       }
     }
 
@@ -2259,7 +2554,7 @@
       writeLocal(JT_STORAGE.PLAY_PROGRESS, map);
     }
 
-    // 3. Synchronize Subtitles & Interactive Transcript Highlight
+    // 3. Synchronize Subtitles & Left-Side Live Interactive Transcript Highlight
     syncActiveTranscriptAndSubtitleCue(curSec);
   };
 
@@ -2381,8 +2676,9 @@
     if (!audioEl || !('mediaSession' in navigator) || !navigator.mediaSession) return;
     const title = (item && item.title) || 'جمعیت ٹیوب — علمی درس';
     const artist = (item && item.speaker) || 'صوبائی جمعیت اہل حدیث ممبئی';
+    const fallbackLogo = `${window.__SJAHM_REL_PREFIX__ || '.'}/images/youtube-channel-logo.jpg`;
     const thumb = (item && (item.thumbnailUrl || item.thumbnail)) ||
-      (item && item.youtubeId ? `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg` : './images/youtube-channel-logo.jpg');
+      (item && item.youtubeId ? `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg` : fallbackLogo);
     try {
       if (typeof MediaMetadata !== 'undefined') {
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -2391,7 +2687,7 @@
           album: 'جمعیت ٹیوب • صوبائی جمعیت اہلِ حدیث ممبئی',
           artwork: [
             { src: thumb, sizes: '480x360', type: 'image/jpeg' },
-            { src: './images/youtube-channel-logo.jpg', sizes: '512x512', type: 'image/jpeg' }
+            { src: fallbackLogo, sizes: '512x512', type: 'image/jpeg' }
           ]
         });
       }
@@ -2443,15 +2739,36 @@
   }
 
   function resolveVerifiedAudioInfo(item) {
-    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
+    let authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
     const trAudio = (state.transcript && state.transcript.authorizedAudio) || (item && item.authorizedAudioMeta) || null;
-    const isPlayable = Boolean(authUrl);
     const hasArchiveAudio = Boolean(trAudio && (trAudio.availableOnDrive || trAudio.driveFileId));
+    const yid = extractCleanYoutubeIdFromItem(item);
+    const liveOrigin = window.__JAMIAT_TUBE_LIVE_AUDIO_ORIGIN__ || '';
+    if (!authUrl && liveOrigin && yid && (hasArchiveAudio || (item && item.hasAuthorizedAudio))) {
+      authUrl = `${liveOrigin}/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(yid)}`;
+      if (item) {
+        item.authorizedAudioUrl = authUrl;
+        item.hasAuthorizedAudio = true;
+      }
+    }
+    const isPlayable = Boolean(authUrl);
     return { authUrl, trAudio, isPlayable, hasArchiveAudio };
   }
 
+  window.setJtDriveAudioStageSpeed = function (rateNum) {
+    const r = Number(rateNum) || 1;
+    const aud = document.getElementById('jtAuthorizedAudioEl');
+    if (aud) aud.playbackRate = r;
+    const spdSel = document.getElementById('jtSpeedSelect');
+    if (spdSel) spdSel.value = String(r);
+    document.querySelectorAll('[data-jt-aud-spd]').forEach(b => {
+      b.classList.toggle('active', Number(b.getAttribute('data-jt-aud-spd')) === r);
+    });
+    toast(`⚡ آڈیو پلے بیک رفتار: ${urNum(r)}x`);
+  };
+
   // STRICT «صرف آڈیو» («Audio-Only») Legal & Technical Rule:
-  // Plays ONLY from a separate authorized original audio file (`item.authorizedAudioUrl` or server-attached audio).
+  // Plays ONLY from a separate authorized original audio file (`item.authorizedAudioUrl` / Google Drive stream).
   // NEVER extracts audio from YouTube stream and NEVER hides/dims the YouTube player!
   function updateAudioOnlyButtonState(item) {
     const btn = document.getElementById('jtAudioOnlyBtn');
@@ -2468,6 +2785,18 @@
     }
 
     if (!btn) return;
+    if (!btn.dataset.prewarmBound) {
+      btn.dataset.prewarmBound = '1';
+      const triggerHoverWarm = () => {
+        const c = core();
+        const cur = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : item;
+        if (cur) window.prewarmJtDriveAudio(cur);
+      };
+      btn.addEventListener('pointerenter', triggerHoverWarm, { passive: true });
+      btn.addEventListener('focus', triggerHoverWarm, { passive: true });
+      btn.addEventListener('touchstart', triggerHoverWarm, { passive: true });
+    }
+
     if (isPlayable) {
       if (item && !item.authorizedAudioUrl) item.authorizedAudioUrl = authUrl;
       btn.disabled = false;
@@ -2475,16 +2804,16 @@
       btn.classList.toggle('active', state.audioOnlyActive);
       btn.innerHTML = state.audioOnlyActive
         ? '<i class="fas fa-video"></i> ویڈیو پلیئر پر واپس جائیں'
-        : '<i class="fas fa-headphones"></i> صرف آڈیو (مجاز اصل آڈیو • بیک گراؤنڈ)';
-      btn.title = 'اس منظور شدہ درس کی الگ مجاز اصل آڈیو فائل ویو فارم پلیئر اور موبائل بیک گراؤنڈ پلے بیک (Media Session) میں سنیں';
+        : '<i class="fas fa-headphones"></i> صرف آڈیو (گوگل ڈرائیو برق رفتار اسٹریم)';
+      btn.title = 'گوگل ڈرائیو سے براہِ راست برق رفتار مجاز اصل آڈیو اسٹریم اور موبائل بیک گراؤنڈ پلے بیک (Media Session) میں سنیں';
     } else if (hasArchiveAudio) {
       btn.disabled = false;
       btn.removeAttribute('aria-disabled');
       btn.classList.toggle('active', state.audioOnlyActive);
       btn.innerHTML = state.audioOnlyActive
         ? '<i class="fas fa-video"></i> ویڈیو پلیئر پر واپس جائیں'
-        : '<i class="fas fa-headphones"></i> الگ آڈیو معلومات (ڈرائیو محفوظ)';
-      btn.title = `اس درس کی مجاز اصل آڈیو فائل (${(trAudio && trAudio.filename) || 'MP3'}) ڈرائیو آرکائیو میں تصدیق شدہ ہے؛ عوامی اسٹریمنگ کے لیے مجاز آڈیو سرور یا ہوسٹنگ درکار ہے۔`;
+        : '<i class="fas fa-headphones"></i> الگ آڈیو (ڈرائیو آرکائیو)';
+      btn.title = `اس درس کی مجاز اصل آڈیو فائل (${(trAudio && trAudio.filename) || 'MP3'}) گوگل ڈرائیو آرکائیو میں تصدیق شدہ ہے؛ لائیو ڈرائیو اسٹریمنگ سرور منسلک ہوتے ہی فوری پلے ہوگی۔`;
     } else {
       btn.disabled = true;
       btn.setAttribute('aria-disabled', 'true');
@@ -2494,11 +2823,22 @@
     }
   }
 
-  window.toggleJtAuthorizedAudioOnly = function () {
+  window.toggleJtAuthorizedAudioOnly = async function () {
     const c = core();
     const item = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
-    const { authUrl, trAudio, isPlayable, hasArchiveAudio } = resolveVerifiedAudioInfo(item);
-    if (!item || (!isPlayable && !hasArchiveAudio)) {
+    if (!item) return;
+
+    // One-chance live audio origin discovery if user clicked before initial catalog probe completed
+    let info = resolveVerifiedAudioInfo(item);
+    if (!info.isPlayable && info.hasArchiveAudio && typeof window.__discoverJamiatTubeAudioOrigin === 'function') {
+      const discovered = await window.__discoverJamiatTubeAudioOrigin(false);
+      if (discovered) {
+        info = resolveVerifiedAudioInfo(item);
+      }
+    }
+
+    const { authUrl, trAudio, isPlayable, hasArchiveAudio } = info;
+    if (!isPlayable && !hasArchiveAudio) {
       toast('⚠️ الگ مجاز اصل آڈیو میسر نہ ہونے کے باعث «صرف آڈیو» غیر فعال ہے');
       return;
     }
@@ -2506,13 +2846,15 @@
     const stage = document.getElementById('ytMainPlayerStage');
     if (!stage) return;
 
-    const curSec = (c && c.getCurrentTimeSec) ? c.getCurrentTimeSec() : 0;
+    const coreSec = (c && c.getCurrentTimeSec) ? Number(c.getCurrentTimeSec() || 0) : 0;
+    const curSec = Math.max(coreSec, Number(state.lastObservedTimeSec || 0));
     state.audioOnlyActive = !state.audioOnlyActive;
     updateAudioOnlyButtonState(item);
 
     if (state.audioOnlyActive) {
+      _ytPlayerState = -1;
       // Cleanly detach YouTube iframe before unmounting (never hide/dim a running YouTube stream!)
-      const oldIframe = document.getElementById('itubeMainIframe');
+      const oldIframe = findMainStageYoutubeIframe();
       if (oldIframe) {
         try { oldIframe.src = 'about:blank'; } catch (_) {}
       }
@@ -2524,18 +2866,31 @@
 
       if (isPlayable) {
         item.authorizedAudioUrl = authUrl;
+        const spdSel = document.getElementById('jtSpeedSelect');
+        const initRate = (spdSel && Number(spdSel.value)) || 1;
+        const speedPillsHtml = [1, 1.25, 1.5, 1.75, 2]
+          .map(
+            r =>
+              `<button type="button" data-jt-aud-spd="${r}" class="jt-pill-btn ${initRate === r ? 'active' : ''}" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25); padding:3px 10px; font-size:0.78rem;" onclick="setJtDriveAudioStageSpeed(${r})">${urNum(r)}x</button>`
+          )
+          .join('');
+
         stage.innerHTML = `
           <div id="jtWaveformAudioStage" class="jt-waveform-stage">
             <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.55); color:#fde68a; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
-              <i class="fas fa-headphones-alt"></i> جمعیت ٹیوب • مجاز اصل آڈیو پلیئر (موبائل بیک گراؤنڈ و لاک اسکرین سپورٹ)
+              <i class="fas fa-bolt"></i> گوگل ڈرائیو برق رفتار براہِ راست آڈیو اسٹریم • موبائل بیک گراؤنڈ و لاک اسکرین سپورٹ
             </div>
             <div>
               <h3 style="margin:4px 0; font-size:1.22rem; color:#fff;">${esc(item.title)}</h3>
               <div style="font-size:0.9rem; color:#a7f3d0;">🎙️ ${esc(item.speaker || '')}</div>
             </div>
             <div id="jtWaveBarsRow" class="jt-wave-bars" aria-hidden="true">${barsHtml}</div>
-            <audio id="jtAuthorizedAudioEl" controls playsinline preload="metadata" crossorigin="anonymous" src="${esc(authUrl)}" style="width:min(560px, 94%);"></audio>
+            <audio id="jtAuthorizedAudioEl" controls playsinline preload="auto" crossorigin="anonymous" src="${esc(authUrl)}" style="width:min(560px, 94%);"></audio>
             <div id="jtAudioErrorBanner" style="display:none; color:#fecaca; background:rgba(153,27,27,0.38); border:1px solid rgba(248,113,113,0.45); padding:8px 14px; border-radius:10px; font-size:0.84rem; max-width:560px;"></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;">
+              <span style="font-size:0.78rem; color:#cbd5e1;">رفتار:</span>
+              ${speedPillsHtml}
+            </div>
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px;">
               <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.max(0,a.currentTime-10);">
                 <i class="fas fa-undo-alt"></i> ۱۰ سیکنڈ پیچھے
@@ -2551,7 +2906,7 @@
               </button>
             </div>
             <div class="jt-bg-audio-note">
-              <i class="fas fa-mobile-alt"></i> یہ الگ HTML5 مجاز اصل آڈیو فائل ہے (یوٹیوب iframe نہیں)؛ معاون موبائل براؤزرز (Android Chrome / iOS Safari) میں Media Session لاک اسکرین کنٹرولز اور اسکرین بند ہونے پر بیک گراؤنڈ پلے بیک ممکن ہے (آپریٹنگ سسٹم کے بیٹری/آٹو پلے ضوابط کے تحت)۔
+              <i class="fas fa-mobile-alt"></i> آڈیو فائل گوگل ڈرائیو پر ہی محفوظ ہے اور HTTP 206 Byte-Range کے ذریعے براہِ راست اسٹریم ہو رہی ہے؛ بائیں جانب کی تفریغ وقت کے ساتھ خودکار چلتی رہے گی اور موبائل لاک اسکرین کنٹرولز فعال ہیں۔
             </div>
           </div>
         `;
@@ -2559,8 +2914,7 @@
         const aud = document.getElementById('jtAuthorizedAudioEl');
         const errBanner = document.getElementById('jtAudioErrorBanner');
         if (aud) {
-          const spdSel = document.getElementById('jtSpeedSelect');
-          if (spdSel && Number(spdSel.value)) aud.playbackRate = Number(spdSel.value);
+          aud.playbackRate = initRate;
           syncMediaSessionForAudio(aud, item);
           aud.addEventListener('play', () => {
             if (stageCard) stageCard.classList.add('is-playing');
@@ -2576,7 +2930,9 @@
             }
           });
           aud.addEventListener('loadedmetadata', () => {
-            if (curSec > 1 && Number.isFinite(aud.duration) && curSec < aud.duration) aud.currentTime = curSec;
+            if (curSec > 1 && Number.isFinite(aud.duration) && curSec < aud.duration) {
+              aud.currentTime = curSec;
+            }
           }, { once: true });
           aud.addEventListener('timeupdate', () => {
             if (state.abLoop.active && state.abLoop.a !== null && state.abLoop.b !== null && aud.currentTime >= state.abLoop.b) {
@@ -2584,16 +2940,14 @@
             }
             window.onJamiatTubeTimeTick(aud.currentTime, aud.duration || 0);
           });
-          // Explicit user click initiated toggleJtAuthorizedAudioOnly -> safe to call play()
           aud.play().catch(() => {});
         }
       } else {
-        // Honest verified-archive state when original Drive audio is private & no public media proxy/host is active
         const mb = trAudio && trAudio.sizeBytes ? `${(trAudio.sizeBytes / (1024 * 1024)).toFixed(1)} MB` : '';
         stage.innerHTML = `
           <div id="jtWaveformAudioStage" class="jt-waveform-stage">
             <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(245,158,11,0.22); border:1px solid rgba(251,191,36,0.6); color:#fef3c7; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
-              <i class="fas fa-shield-alt"></i> مجاز اصل آڈیو ڈرائیو آرکائیو میں مصدقہ — عوامی اسٹریمنگ پراکزی/ہوسٹنگ زیرِ منظوری
+              <i class="fas fa-shield-alt"></i> مجاز اصل آڈیو ڈرائیو آرکائیو میں مصدقہ — لائیو آڈیو اسٹریمنگ انجن منتظر
             </div>
             <div>
               <h3 style="margin:4px 0; font-size:1.18rem; color:#fff;">${esc(item.title)}</h3>
@@ -2602,7 +2956,7 @@
             <div style="font-size:0.86rem; color:#e2e8f0; max-width:560px; line-height:1.85; background:rgba(255,255,255,0.08); padding:12px 16px; border-radius:12px;">
               <div><strong>مصدقہ اصل فائل:</strong> ${esc((trAudio && trAudio.filename) || 'MP3')} ${mb ? `(${urNum(mb)})` : ''}</div>
               <div style="margin-top:6px; color:#fde68a;">
-                اصل Google Drive فولڈر نجی (Private) ہونے کے باعث براہِ راست عوامی لنک سے براؤزر میں 403/CORS رکاوٹ آتی ہے؛ سیکیورٹی اصولوں کے تحت ڈرائیو کی شیئرنگ تبدیل نہیں کی گئی۔ جیسے ہی مجاز آڈیو سرور/CDN فعال ہوگا، یہاں براہِ راست آڈیو اور موبائل بیک گراؤنڈ پلے بیک خودکار کھل جائے گا۔
+                اصل Google Drive فولڈر نجی (Private) رکھا گیا ہے؛ جب مقامی ڈرائیو اسٹریمنگ سرور (<code>node scripts/local-staging-server.js</code>) یا Cloudflare Drive Audio Worker فعال ہو تو یہی درس بغیر کسی ڈاؤن لوڈ کے براہِ راست گوگل ڈرائیو سے فرفر پلے ہوتا ہے۔
               </div>
             </div>
             <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
@@ -2615,11 +2969,18 @@
       }
     } else {
       const aud = document.getElementById('jtAuthorizedAudioEl');
-      const resumeAt = aud ? Math.floor(aud.currentTime || 0) : curSec;
+      const resumeAt = aud ? Math.floor(aud.currentTime || 0) : Math.floor(curSec);
+      state.lastObservedTimeSec = resumeAt;
       if (aud) {
         try { aud.pause(); } catch (_) {}
       }
-      if (c && c.remountMainVideoAt) c.remountMainVideoAt(resumeAt);
+      if (c && c.remountMainVideoAt) {
+        c.remountMainVideoAt(resumeAt);
+        setTimeout(() => {
+          const ifr = findMainStageYoutubeIframe();
+          if (ifr) ensureYoutubeIframeApiOriginAndHandshake(ifr, 'itubeMain');
+        }, 40);
+      }
     }
   };
 
@@ -2654,7 +3015,7 @@
     const relPfx = window.__SJAHM_REL_PREFIX__ || '.';
     let loaded = null;
 
-    if (ytId) {
+    if (ytId && item.hasTranscript) {
       for (const candidateUrl of [
         `${relPfx}/api/jamiat-tube/transcripts/${encodeURIComponent(ytId)}.json`,
         `/api/jamiat-tube/transcripts/${encodeURIComponent(ytId)}.json`
@@ -2843,13 +3204,15 @@
         : '';
 
       if (segHasTs) {
+        const exactStart = Number(seg.start_time);
         return `
           <div
             class="jt-transcript-seg"
             data-seg-idx="${origIdx}"
             data-start-sec="${startSec}"
+            data-exact-start-sec="${exactStart}"
             data-end-sec="${endSec}"
-            onclick="seekFromTranscriptSegment(${startSec})"
+            onclick="seekFromTranscriptSegment(${exactStart})"
             title="اس مقام (${ts}) سے درس سننے کے لیے کلک کریں"
           >
             <span class="jt-seg-time">${esc(ts)}</span>
@@ -2872,7 +3235,7 @@
 
     let footnotesHtml = '';
     if (Array.isArray(state.transcript.footnotes) && state.transcript.footnotes.length) {
-      const fnItems = state.transcript.footnotes.map((fn, idx) => {
+      const fnItems = state.transcript.footnotes.map((fn) => {
         const fnText = typeof fn === 'string' ? fn : (fn.text || fn.content || '');
         if (!fnText) return '';
         return `<li>${highlightTranscriptText(fnText, q)}</li>`;
@@ -2887,26 +3250,91 @@
       }
     }
 
-    box.innerHTML = noticeHtml + rowsHtml + footnotesHtml;
+    const resumePillHtml = hasTs
+      ? `<div id="jtTrAutoScrollResumeBar" style="display:none; position:sticky; top:4px; z-index:8; margin:0 0 8px 0; text-align:center;">
+           <button type="button" class="jt-pill-btn" onclick="resumeJtTranscriptAutoScrollNow()" style="background:var(--yt-emerald, #0a5c36); color:#fff; border:none; box-shadow:0 4px 14px rgba(0,0,0,0.22); font-size:0.78rem; padding:4px 14px;">
+             ▶️ خودکار ہم آہنگ اسکرول فوری بحال کریں
+           </button>
+         </div>`
+      : '';
+
+    box.innerHTML = resumePillHtml + noticeHtml + rowsHtml + footnotesHtml;
+    bindTranscriptBoxManualScrollCooldown(box);
+    if (hasTs && state.lastObservedTimeSec > 0) {
+      syncActiveTranscriptAndSubtitleCue(state.lastObservedTimeSec);
+    }
   }
+
+  function bindTranscriptBoxManualScrollCooldown(box) {
+    if (!box || box.dataset.jtManualScrollBound) return;
+    box.dataset.jtManualScrollBound = '1';
+    const pauseAutoScrollBriefly = () => {
+      if (state.isProgrammaticTranscriptScroll || !state.transcriptAutoScroll) return;
+      state.manualScrollCooldownUntil = Date.now() + 8000;
+      const bar = document.getElementById('jtTrAutoScrollResumeBar');
+      if (bar) bar.style.display = 'block';
+    };
+    box.addEventListener('wheel', pauseAutoScrollBriefly, { passive: true });
+    box.addEventListener('touchmove', pauseAutoScrollBriefly, { passive: true });
+    box.addEventListener('pointerdown', ev => {
+      // Detect user grabbing the scrollbar track
+      const rect = box.getBoundingClientRect();
+      if (ev.clientX <= rect.left + 20 || ev.clientX >= rect.right - 20) {
+        pauseAutoScrollBriefly();
+      }
+    }, { passive: true });
+  }
+
+  window.resumeJtTranscriptAutoScrollNow = function () {
+    state.manualScrollCooldownUntil = 0;
+    state.transcriptAutoScroll = true;
+    const btn = document.getElementById('jtTrAutoScrollBtn');
+    if (btn) btn.classList.add('active');
+    const bar = document.getElementById('jtTrAutoScrollResumeBar');
+    if (bar) bar.style.display = 'none';
+    syncActiveTranscriptAndSubtitleCue(state.lastObservedTimeSec || 0, true);
+  };
 
   window.seekFromTranscriptSegment = function (sec) {
     if (sec === null || sec === undefined || !Number.isFinite(Number(sec))) return;
+    const targetSec = Math.max(0, Number(sec));
     const c = core();
+    state.lastObservedTimeSec = targetSec;
+    _ytBaseCurSec = targetSec;
+    _ytBasePerfMs = performance.now();
     if (state.audioOnlyActive) {
       const aud = document.getElementById('jtAuthorizedAudioEl');
-      if (aud) aud.currentTime = sec;
+      if (aud) aud.currentTime = targetSec;
     } else if (c && c.seekMainPlayerTo) {
-      c.seekMainPlayerTo(sec);
+      c.seekMainPlayerTo(targetSec);
+    } else {
+      const mainIfr = findMainStageYoutubeIframe();
+      if (mainIfr) postYtWidgetMsg(mainIfr, { event: 'command', func: 'seekTo', args: [targetSec, true] });
     }
-    syncActiveTranscriptAndSubtitleCue(sec);
-    toast(`⏩ درس کے مقام ${formatMmSs(sec, true)} پر منتقل ہو گیا`);
+    syncActiveTranscriptAndSubtitleCue(targetSec, true);
+    toast(`⏩ درس کے مقام ${formatMmSs(targetSec, true)} پر منتقل ہو گیا`);
   };
 
-  function syncActiveTranscriptAndSubtitleCue(curSec) {
-    if (!state.transcript || !transcriptHasVerifiedTimestamps(state.transcript)) return;
-    const segs = state.transcript.segments;
-    let activeSeg = null;
+  function scrollRowInsideContainerOnly(box, row) {
+    if (!box || !row) return;
+    const boxRect = box.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const relativeTop = rowRect.top - boxRect.top + box.scrollTop;
+    const targetScrollTop = Math.max(0, relativeTop - box.clientHeight * 0.30);
+    state.isProgrammaticTranscriptScroll = true;
+    if (typeof box.scrollTo === 'function') {
+      box.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+    } else {
+      box.scrollTop = targetScrollTop;
+    }
+    if (_progScrollClearTimer) clearTimeout(_progScrollClearTimer);
+    _progScrollClearTimer = setTimeout(() => {
+      state.isProgrammaticTranscriptScroll = false;
+    }, 480);
+  }
+
+  function findActiveSegmentIndex(segs, curSec) {
+    if (!Array.isArray(segs) || !segs.length) return -1;
     for (let i = 0; i < segs.length; i++) {
       const rawSt = segs[i].start_time !== undefined ? segs[i].start_time : segs[i].start_sec;
       if (rawSt === null || rawSt === undefined || !Number.isFinite(Number(rawSt))) continue;
@@ -2916,10 +3344,17 @@
         ? Number(rawEn)
         : ((i + 1 < segs.length && Number.isFinite(Number(segs[i + 1].start_time))) ? Number(segs[i + 1].start_time) : (st + 12));
       if (curSec >= st && curSec < nextSt) {
-        activeSeg = segs[i];
-        break;
+        return i;
       }
     }
+    return -1;
+  }
+
+  function syncActiveTranscriptAndSubtitleCue(curSec, forceScroll) {
+    if (!state.transcript || !transcriptHasVerifiedTimestamps(state.transcript)) return;
+    const segs = state.transcript.segments;
+    const activeIdx = findActiveSegmentIndex(segs, curSec);
+    const activeSeg = activeIdx >= 0 ? segs[activeIdx] : null;
 
     // Update live CC subtitle bar
     const bar = document.getElementById('jtSubtitleCaptionBar');
@@ -2935,20 +3370,141 @@
       }
     }
 
-    // Highlight active segment row in transcript panel
+    // Highlight active segment row in left-side transcript panel by exact `data-seg-idx` (sub-second safe!)
     const box = document.getElementById('jtTranscriptListBox');
-    if (!box || !activeSeg) return;
-    const activeStart = Math.floor(Number(activeSeg.start_time !== undefined ? activeSeg.start_time : activeSeg.start_sec) || 0);
-    const rows = box.querySelectorAll('.jt-transcript-seg[data-start-sec]');
+    if (!box || activeIdx < 0) return;
+
+    const now = Date.now();
+    const inCooldown = !forceScroll && state.manualScrollCooldownUntil > now;
+    const resumeBar = document.getElementById('jtTrAutoScrollResumeBar');
+    if (resumeBar && !inCooldown && resumeBar.style.display !== 'none') {
+      resumeBar.style.display = 'none';
+    }
+
+    const rows = box.querySelectorAll('.jt-transcript-seg[data-seg-idx]');
+    let newlyActivated = null;
     rows.forEach(row => {
-      const rStart = Number(row.getAttribute('data-start-sec'));
-      const isMatch = rStart === activeStart;
+      const rIdx = Number(row.getAttribute('data-seg-idx'));
+      const isMatch = rIdx === activeIdx;
       const wasActive = row.classList.contains('active-cue');
       row.classList.toggle('active-cue', isMatch);
-      if (isMatch && !wasActive && state.transcriptAutoScroll && !state.transcriptQuery) {
-        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (isMatch && (!wasActive || forceScroll)) {
+        newlyActivated = row;
       }
     });
+
+    if (newlyActivated && state.transcriptAutoScroll && !state.transcriptQuery && !inCooldown) {
+      scrollRowInsideContainerOnly(box, newlyActivated);
+    }
+  }
+
+  // Shorts / Reels `#shortSidePanel` (`تفریغ` tab) Live Synced Transcript Integration
+  window.seekJtActiveShortTo = function (sec) {
+    const target = Math.max(0, Number(sec) || 0);
+    _shortCurSec = target;
+    const shortModal = document.getElementById('ytReelsModal') || document.querySelector('.shorts-stage, #shortsStage, body.shorts-mode');
+    if (shortModal) {
+      const iframes = shortModal.querySelectorAll('iframe[src*="youtube.com/embed"], iframe[src*="youtube-nocookie.com/embed"]');
+      iframes.forEach(ifr => postYtWidgetMsg(ifr, { event: 'command', func: 'seekTo', args: [target, true] }));
+    }
+    syncActiveShortTranscriptCue(target);
+  };
+
+  function syncActiveShortTranscriptCue(curSec) {
+    if (!state.shortTranscript || !transcriptHasVerifiedTimestamps(state.shortTranscript)) return;
+    const box = document.getElementById('jtShortTranscriptListBox');
+    if (!box) return;
+    const activeIdx = findActiveSegmentIndex(state.shortTranscript.segments, curSec);
+    if (activeIdx < 0) return;
+    let newlyActivated = null;
+    box.querySelectorAll('.jt-transcript-seg[data-seg-idx]').forEach(row => {
+      const isMatch = Number(row.getAttribute('data-seg-idx')) === activeIdx;
+      const wasActive = row.classList.contains('active-cue');
+      row.classList.toggle('active-cue', isMatch);
+      if (isMatch && !wasActive) newlyActivated = row;
+    });
+    if (newlyActivated) scrollRowInsideContainerOnly(box, newlyActivated);
+  }
+
+  window.loadAndRenderJtShortTranscript = async function (videoOrYoutubeId, mountEl) {
+    const yid = extractCleanYoutubeIdFromItem(videoOrYoutubeId);
+    const targetBox =
+      mountEl ||
+      document.getElementById('shortTranscriptMount') ||
+      document.querySelector('#shortSidePanel [data-short-pane="transcript"], #shortSidePanel .short-transcript-body');
+    if (!targetBox || !yid) return;
+    if (targetBox.dataset.renderedYtId === yid && state.shortYoutubeId === yid) return;
+    targetBox.dataset.renderedYtId = yid;
+    state.shortYoutubeId = yid;
+    targetBox.innerHTML = '<div style="padding:16px; text-align:center; color:var(--yt-text-muted);">تفریغ لوڈ ہو رہی ہے...</div>';
+
+    const c = core();
+    const matchedItem =
+      typeof videoOrYoutubeId === 'object' && videoOrYoutubeId
+        ? videoOrYoutubeId
+        : c && c.getAllItems
+        ? c.getAllItems().find(x => x && (x.youtubeId === yid || x.id === videoOrYoutubeId))
+        : null;
+    const relPfx = window.__SJAHM_REL_PREFIX__ || '.';
+    let loaded = null;
+    if (!matchedItem || matchedItem.hasTranscript) {
+      for (const u of [
+        `${relPfx}/api/jamiat-tube/transcripts/${encodeURIComponent(yid)}.json`,
+        `/api/jamiat-tube/transcripts/${encodeURIComponent(yid)}.json`
+      ]) {
+        try {
+          const r = await fetch(u);
+          if (r.ok) {
+            loaded = await r.json();
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+    state.shortTranscript = loaded;
+    if (!loaded || !Array.isArray(loaded.segments) || !loaded.segments.length) {
+      targetBox.innerHTML = '<div style="padding:18px; text-align:center; color:var(--yt-text-muted);">اس شارٹ/ریل کی تفریغ ابھی منسلک نہیں ہے۔</div>';
+      return;
+    }
+    const hasTs = transcriptHasVerifiedTimestamps(loaded);
+    const rows = loaded.segments
+      .map((seg, idx) => {
+        const txt = esc(seg.content_ur || seg.content || seg.content_ar || '');
+        if (hasTs && seg.start_time !== null && seg.start_time !== undefined && Number.isFinite(Number(seg.start_time))) {
+          const st = Number(seg.start_time);
+          const ts = esc(seg.formatted_timestamp || formatMmSs(st, false));
+          return `<div class="jt-transcript-seg" data-seg-idx="${idx}" onclick="seekJtActiveShortTo(${st})" style="cursor:pointer;">
+            <span class="jt-seg-time">${ts}</span>
+            <div style="flex:1; line-height:1.9;">${txt}</div>
+          </div>`;
+        }
+        return `<div class="jt-transcript-seg untimed-block" data-seg-idx="${idx}">
+          <span class="jt-seg-time untimed-pill">پیرا ${urNum(idx + 1)}</span>
+          <div style="flex:1; line-height:1.9;">${txt}</div>
+        </div>`;
+      })
+      .join('');
+    targetBox.innerHTML = `<div id="jtShortTranscriptListBox" style="max-height:calc(100dvh - 180px); overflow-y:auto; position:relative; padding:6px;">${rows}</div>`;
+
+    // Ensure active Short iframe has `listening` handshake attached so live time sync flows!
+    document
+      .querySelectorAll('#ytReelsModal iframe[src*="youtube"], .shorts-stage iframe[src*="youtube"], body.shorts-mode iframe[src*="youtube"]')
+      .forEach((ifr, i) => ensureYoutubeIframeApiOriginAndHandshake(ifr, `itubeShort_${i}`));
+  };
+
+  function maybeHydrateOpenShortSideTranscript() {
+    const panel = document.getElementById('shortSidePanel');
+    if (!panel || (!panel.classList.contains('open') && panel.style.display === 'none')) return;
+    const mount =
+      document.getElementById('shortTranscriptMount') ||
+      panel.querySelector('[data-short-pane="transcript"], .short-transcript-body');
+    if (!mount) return;
+    const yid =
+      panel.getAttribute('data-yt-id') ||
+      panel.getAttribute('data-video-id') ||
+      mount.getAttribute('data-yt-id') ||
+      '';
+    if (yid) window.loadAndRenderJtShortTranscript(yid, mount);
   }
 
   window.downloadCurrentTranscriptVtt = function () {

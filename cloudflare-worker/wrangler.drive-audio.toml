@@ -1,0 +1,15 @@
+# Jamiat Tube — 24/7 Serverless Google Drive Audio Streaming Worker ($0/month Free Tier)
+# Keeps Google Drive folders 100% private using a read-only GCP Service Account Secret.
+#
+# Deploy steps:
+#   npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON --config cloudflare-worker/wrangler.drive-audio.toml
+#   npx wrangler deploy --config cloudflare-worker/wrangler.drive-audio.toml
+
+name = "jamiat-tube-drive-audio"
+main = "drive-audio-worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+CATALOG_JSON_URL = "https://abusufyaan93.github.io/subai-jamiat-portal/api/jamiat-tube/authorized-audio-catalog.json"
+ALLOWED_ORIGINS = "https://abusufyaan93.github.io,http://localhost:8787,http://127.0.0.1:8787,http://127.0.0.1:8788,http://127.0.0.1:8791"

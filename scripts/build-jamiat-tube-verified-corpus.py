@@ -769,18 +769,21 @@ def build(portal_root: Path, scratch_root: Path, buckets_count: int = 64):
             html,
             count=1,
         )
-        # 2. Update stale hardcoded ۸۴۳ / ۱۰٬۴۶۸ transcript labels & make inline Enter IME-safe
-        next_html = next_html.replace(
-            "۸۴۳ تفریغ شدہ دروس کے متن میں تلاش:",
+        # 2. Update hardcoded transcript count labels idempotently & make inline Enter IME-safe
+        next_html = re.sub(
+            r"[۰-۹٬,]+\s*(?:مصدقہ\s+)?تفریغ شدہ دروس کے (?:مکمل\s+)?متن میں تلاش:",
             f"{vf_ur} مصدقہ تفریغ شدہ دروس کے مکمل متن میں تلاش:",
+            next_html,
         )
-        next_html = next_html.replace(
-            "📜 تفریغ شدہ دروس (۸۴۳)",
-            f"📜 تفریغ شدہ دروس ({vf_ur})",
+        next_html = re.sub(
+            r"(📜\s*)?تفریغ شدہ دروس \([۰-۹٬,]+\)",
+            lambda m: f"{m.group(1) or ''}تفریغ شدہ دروس ({vf_ur})",
+            next_html,
         )
-        next_html = next_html.replace(
-            "کسی بھی آیت، حدیث، فقہی مسئلے یا علمی اصطلاح کو ۱۰٬۴۶۸ ملفوظ عبارات میں تلاش کریں اور سیدھے اسی لمحے [MM:SS] پر پہنچیں...",
+        next_html = re.sub(
+            r"کسی بھی آیت، حدیث، فقہی مسئلے یا (?:علمی اصطلاح کو [۰-۹٬,]+ ملفوظ عبارات|لفظ کو [۰-۹٬,]+ مصدقہ دروس کے مکمل متن) میں تلاش کریں[^\"]*",
             f"کسی بھی آیت، حدیث، فقہی مسئلے یا لفظ کو {vf_ur} مصدقہ دروس کے مکمل متن میں تلاش کریں...",
+            next_html,
         )
         next_html = next_html.replace(
             "onkeydown=\"if(event.key==='Enter'){event.preventDefault();runGlobalTranscriptSearchNow();}\"",
@@ -802,11 +805,11 @@ def build(portal_root: Path, scratch_root: Path, buckets_count: int = 64):
             atomic_write_text(fp, next_html)
             updated_html_files.append(rel)
 
-    # Bump Service Worker cache version to v30 so browsers fetch updated JS/CSS/search-index cleanly
+    # Bump Service Worker cache version to v31 so browsers fetch updated JS/CSS/search-index cleanly
     sw_path = portal_root / "sw.js"
     if sw_path.exists():
         sw_txt = sw_path.read_text(encoding="utf-8")
-        sw_new = re.sub(r"sjahm-ilmi-pwa-v\d+", "sjahm-ilmi-pwa-v30", sw_txt)
+        sw_new = re.sub(r"sjahm-ilmi-pwa-v\d+", "sjahm-ilmi-pwa-v31", sw_txt)
         # Ensure search-index & authorized-audio-catalog static JSONs are also treated as static cacheable JSONs
         if "/api/jamiat-tube/transcripts" in sw_new and "/api/jamiat-tube/search-index" not in sw_new:
             sw_new = sw_new.replace(

@@ -1,13 +1,13 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
   "handle": "@SubaiJamiatAhleHadeesMumbai",
-  "updatedAt": "2027-01-02T09:55:13Z",
-  "count": 1928,
-  "verifiedFullCount": 1534,
-  "timedCount": 1531,
+  "updatedAt": "2027-01-02T10:43:05Z",
+  "count": 1971,
+  "verifiedFullCount": 1584,
+  "timedCount": 1574,
   "untimedCount": 397,
-  "chapterOutlineCount": 394,
-  "totalSegments": 463724,
+  "chapterOutlineCount": 387,
+  "totalSegments": 475737,
   "transcripts": {
     "--YYmyWdbmE": {
       "title": "اجتماعیت کی ضرورت اور اس کے اصول",
@@ -170,6 +170,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 980,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "-XjupiS-DXM": {
+      "title": "درس 21 سلفی دعوت کے اصول — اصول 8 (حصہ 3) غیر مسلم ممالک میں دعوتِ توحید، جہاد کی شرائط اور خوارج کا رد — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 312,
       "availableLanguages": [
         "ur"
       ]
@@ -789,6 +804,21 @@
         "ur"
       ]
     },
+    "14WNsIQn8L0": {
+      "title": "مختصر کلپ منہجِ سلف کی اہمیت اور اس سے غفلت کا انجام — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 20,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "14b7BwqzCJQ": {
       "title": "درس 11 شرح مسائل الجاہلیۃ — مسئلہ پنجم اکثریت کو حق کی دلیل بنانا اور اقلیت کو باطل سمجھنا — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -835,16 +865,16 @@
       ]
     },
     "16URN9-58RU": {
-      "title": "عقیدہ ۵ — صحابہ کے بارے میں تان و تشنی جیز نہیں",
+      "title": "حصہ 06 (عقیدہ 5) صحابۂ کرام پر طعن و تشنیع جائز نہیں — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
       "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
       "category": "حدیث و علومِ سنت",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 5,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 278,
       "availableLanguages": [
         "ur"
       ]
@@ -1145,6 +1175,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 240,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "1oNItTsQ5Rg": {
+      "title": "مختصر کلپ جس مسجد میں قبر ہو وہاں نماز پڑھنے کا حکم — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "فقہ، عبادات و معاملات",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 21,
       "availableLanguages": [
         "ur"
       ]
@@ -2019,6 +2064,21 @@
         "ur"
       ]
     },
+    "444O43uFiNE": {
+      "title": "اتحادِ امت کا مفہوم اور سب جماعتوں سے مل کر کام کرنے کا حکم — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 176,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "46bkJgrucvA": {
       "title": "مسلم لدکیون میں ایرتدد کی لہر: اسباب و ایلج",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -2755,16 +2815,16 @@
       ]
     },
     "5gqKhsYQT3I": {
-      "title": "ہکم اے وقت کی ایتات اور اس کے خلف بغوت نہ کرنے کا حکم - ۴ — سلف کے اقوال",
+      "title": "درس 32 حاکمِ وقت کی اطاعت اور بغاوت نہ کرنے کا حکم (حصہ چہارم) — اقوالِ سلف — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 10,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 754,
       "availableLanguages": [
         "ur"
       ]
@@ -2900,6 +2960,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 65,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "62OIxQl32IQ": {
+      "title": "حصہ 11 (عقیدہ 10) بادشاہِ وقت کے لیے دعا کرنا مطلوب ہے — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 121,
       "availableLanguages": [
         "ur"
       ]
@@ -4299,6 +4374,21 @@
         "ur"
       ]
     },
+    "8vv8Ml2bDmw": {
+      "title": "مختصر کلپ کیا دینی کورسز اور مدرسے میں پڑھنے والے طلبہ کی صلاحیت برابر ہو سکتی ہے؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 125,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "8w4gBYnAR3w": {
       "title": "کلمہ کی فکر ضروری کیوں (مختصر کلپ)",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -4610,6 +4700,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 130,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "9StHbV3aVUs": {
+      "title": "مختصر کلپ انجینئر علی مرزا کی صدیقِ اکبرؓ پر گستاخی کا علمی رد — سلفی منہج کی حقیقت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 64,
       "availableLanguages": [
         "ur"
       ]
@@ -5199,6 +5304,21 @@
         "ur"
       ]
     },
+    "AgKLratoo1w": {
+      "title": "حصہ 07 (عقیدہ 6) بدعت اور بدعتی سے اجتناب ضروری ہے — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 184,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "Ah3Mz54ij6s": {
       "title": "درس 32 ہر بدعت گمراہی ہے (ربیع الاول سیریز — قسط 6) — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -5380,16 +5500,16 @@
       ]
     },
     "B0kgA_Um85s": {
-      "title": "ہکم اے وقت کی ایتات اور اس کے خلف بغوت نہ کرنے کا حکم - ۲ — سلف کے اقوال",
-      "speaker": "علمائے صوبائی جمعیت اہل حدیث ممبئی",
+      "title": "درس 30 حاکمِ وقت کی اطاعت اور بغاوت نہ کرنے کا حکم (حصہ دوم) — اقوالِ سلف — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 15,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 847,
       "availableLanguages": [
         "ur"
       ]
@@ -7494,6 +7614,21 @@
         "ur"
       ]
     },
+    "F8K0xFG9oBE": {
+      "title": "سوال و جواب عامی کے لیے تقلید کا مسئلہ؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 54,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "FB4lOb6qVTs": {
       "title": "تحفظِ عقیدہ و منہج میں علمائے اہلِ حدیث کا کردار اور ہماری ذمہ داریاں — شیخ عبد الحکیم عبد المعبود مدنی",
       "speaker": "فضیلۃ الشیخ عبد الحکیم مدنی حفظہ اللہ",
@@ -7685,6 +7820,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 54,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "FdPxRemT9Es": {
+      "title": "حصہ 09 (عقیدہ 8) حکمرانوں کے خلاف خروج و بغاوت جائز نہیں — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 252,
       "availableLanguages": [
         "ur"
       ]
@@ -7895,6 +8045,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": false,
       "segmentsCount": 11,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "G8fedAIdYUk": {
+      "title": "مختصر کلپ دعوت کے میدان میں کام کرنے والے بردرز کی اصلاح کے لیے ان کو قریب کیسے کریں؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "تزکیہ، اخلاق و اصلاحِ معاشرہ",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 73,
       "availableLanguages": [
         "ur"
       ]
@@ -8559,6 +8724,21 @@
         "ur"
       ]
     },
+    "Hhm8MHh40PM": {
+      "title": "حصہ 08 (عقیدہ 7) منہجِ سلف کی اتباع ضروری ہے — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 92,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "HjKf7i2v-fo": {
       "title": "درس 21 یومِ عرفہ یعنی 9 ذی الحجہ کے فضائل و اعمال (سلسلہ عشرۂ ذی الحجہ، حصہ ہشتم) — شیخ ظفر الحسن مدنی",
       "speaker": "فضیلۃ الشیخ ظفر الحسن مدنی حفظہ اللہ",
@@ -8765,6 +8945,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 171,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "ISTTiEOTbgM": {
+      "title": "سوال و جواب کیا کوئی پندرہ روزہ درس سن کر داعی اور مدرس بن سکتا ہے؟ (نیز اہلِ بدعت کے فتنے کی سنگینی) — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 138,
       "availableLanguages": [
         "ur"
       ]
@@ -10404,6 +10599,21 @@
         "ur"
       ]
     },
+    "MEbNkcltEl8": {
+      "title": "حرام اور مشتبہ کمائی کا انجام — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 699,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "MHoOmguFffs": {
       "title": "درس 5 صحابہ کرام کے بارے میں قرآن کی تعلیم (سلسلہ عظمتِ صحابہ، حصہ اول) — ڈاکٹر فاروق عبد اللہ مدنی",
       "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
@@ -10745,6 +10955,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 718,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "N-wv3DNiZE0": {
+      "title": "حصہ 01 (تمہید و عقیدہ 1) امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — دین قول و فعل ہے — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 409,
       "availableLanguages": [
         "ur"
       ]
@@ -11330,6 +11555,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 69,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "Nzeo755Rfvk": {
+      "title": "مختصر کلپ سلفیت، اخوانیت اور سروریت کا فرق اور ان کی سازشوں سے بچاؤ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 16,
       "availableLanguages": [
         "ur"
       ]
@@ -12519,6 +12759,21 @@
         "ur"
       ]
     },
+    "QQpEXFma67Y": {
+      "title": "حصہ 03 (عقیدہ 2) قرآن اللہ کا کلام ہے، مخلوق نہیں — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "تفسیر و علومِ قرآن",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 506,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "QRev5hPu8W8": {
       "title": "درس 02 کامیابی کے چار بنیادی اصول، تین اہم مسائل، حنیفیت اور پہلے اصول (معرفتِ رب) کا بیان — شیخ عنایت اللہ مدنی — 2026-08-23",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -12605,6 +12860,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 603,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "Qbpx0g3Qe6Y": {
+      "title": "مولانا مودودی کی چند بنیادی غلطیاں اور ڈاکٹر اسرار احمد کا عقیدہ و منہج — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 87,
       "availableLanguages": [
         "ur"
       ]
@@ -13375,16 +13645,16 @@
       ]
     },
     "STo-WU60SPg": {
-      "title": "سلف کے اقوال",
+      "title": "درس 41 حاکم کے ظلم پر صبر اور اسے برا نہ کہنے کا حکم (1) — اقوالِ سلف — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 14,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 914,
       "availableLanguages": [
         "ur"
       ]
@@ -14214,6 +14484,21 @@
         "ur"
       ]
     },
+    "U35D1ZL64yo": {
+      "title": "درس 01 سلفی دعوت کے اصول — تمہید، اصول و وسائل میں فرق اور دعوتِ سلفیہ کے چار مقاصد — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 701,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "U38woAu3ejU": {
       "title": "اصلاح معاشرہ کے بنیادی اصول - صدارتی خطاب",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -14529,6 +14814,21 @@
         "ur"
       ]
     },
+    "UvVx-b-nnjg": {
+      "title": "مختصر کلپ جدید مناہج کے ائمہ اور دعاۃ کی حقیقت — حدیثِ حذیفہؓ کی روشنی میں — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 71,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "UyRZSBaEuVY": {
       "title": "توحید پر ثابت قدم رہنا (مختصر کلپ)",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -14660,6 +14960,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": false,
       "segmentsCount": 8,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "VWqkOM5Ehz0": {
+      "title": "مختصر کلپ شیخ محمد بن رمزان الہاجری کا کتاب “جدید مناہج کی حقیقت” کو مدارس میں پڑھانے کا مطالبہ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 60,
       "availableLanguages": [
         "ur"
       ]
@@ -16405,16 +16720,16 @@
       ]
     },
     "Z62LaPaxH1g": {
-      "title": "ہکم اے وقت کی ایتات اور اس کی ایزت اور تکریم کا حکم - ۷ — سلف کے اقوال",
-      "speaker": "علمائے صوبائی جمعیت اہل حدیث ممبئی",
+      "title": "درس 35 حاکمِ وقت کی اطاعت و تکریم (حصہ 7) — اقوالِ سلف — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 9,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 573,
       "availableLanguages": [
         "ur"
       ]
@@ -16675,16 +16990,16 @@
       ]
     },
     "ZXOfo1nWzlY": {
-      "title": "ہکم اے وقت کی ایتات اور اس کے خلف بغوت نہ کرنے کا حکم - ۳ — سلف کے اقوال",
+      "title": "درس 31 حاکمِ وقت کی اطاعت اور بغاوت نہ کرنے کا حکم (حصہ سوم) — اقوالِ سلف — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 8,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 815,
       "availableLanguages": [
         "ur"
       ]
@@ -17335,16 +17650,16 @@
       ]
     },
     "a5hEhWkcBZc": {
-      "title": "مسلمنون کی جمت کو لزم پکدنہ-۵ — سلف کے اقوال",
+      "title": "درس 27 جماعت و امام کی اطاعت اور مفارقتِ جماعت کی وعید — اقوالِ سلف — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
       "language": "ur",
-      "source": "portal_existing",
-      "type": "chapter_outline",
-      "reviewed": false,
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
       "hasTimestamps": true,
-      "hasAuthorizedAudio": false,
-      "segmentsCount": 13,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 747,
       "availableLanguages": [
         "ur"
       ]
@@ -19449,6 +19764,21 @@
         "ur"
       ]
     },
+    "e9i5OQryWl8": {
+      "title": "سوال و جواب کیا زندگی میں صرف ایک ہی بار زکوٰۃ فرض ہے؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "رمضان، زکوٰۃ و صدقات",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 14,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "eF4pa-3TRk8": {
       "title": "اللہ کی عبادت اور بندگی کا صحیح تصور",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -20154,6 +20484,21 @@
         "ur"
       ]
     },
+    "fs1Zz4aGeMw": {
+      "title": "مسلمانوں کی اصلاحِ عقیدہ کی اولویت اور قبر پرستی میں علماء کا ملوث ہونا — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 151,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "fzn-RRtwNow": {
       "title": "درس 3 بابُ التوحید (حصہ دوم) — شرح کتاب التوحید — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -20469,6 +20814,21 @@
         "ur"
       ]
     },
+    "gR5xikfaDsQ": {
+      "title": "مختصر کلپ سیرت النبی اور میلاد النبی کے جلسوں کی دعوت میں کھانا کھانے کا حکم — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 41,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "gRgwm0yVb1I": {
       "title": "اخلاص اور منہجِ سلف (صدارتی خطاب — مرکز امام بخاری تلولی) — شیخ عبد السلام سلفی — 2026-12-27",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -20634,6 +20994,21 @@
         "ur"
       ]
     },
+    "gfepgVqoKoU": {
+      "title": "سلف کا لغوی و اصطلاحی معنی اور لفظِ سلف کا قدیم استعمال — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 293,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "ggSxBiqtxhY": {
       "title": "درس 22 روزے کو توڑ دینے والے اعمال — حصہ چہارم (رمضان درس 8) — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -20660,6 +21035,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": false,
       "segmentsCount": 9,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "giNNJktItks": {
+      "title": "سوال و جواب خلافت کے نام سے گمراہ کرنے والی تنظیموں سے کیسے بچیں؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 23,
       "availableLanguages": [
         "ur"
       ]
@@ -20750,6 +21140,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 69,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "gwae5IV2KYM": {
+      "title": "مختصر کلپ جماعتِ اہلِ حدیث اور جمعیتِ اہلِ حدیث میں کیا فرق ہے؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "حدیث و علومِ سنت",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 70,
       "availableLanguages": [
         "ur"
       ]
@@ -20979,6 +21384,21 @@
         "ur"
       ]
     },
+    "hMYa1_hn1z0": {
+      "title": "مختصر کلپ سورۂ فاتحہ کے بغیر کیا نماز ہو جاتی ہے؟ (مسبوق اور رکوع پانے کا حکم) — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "تفسیر و علومِ قرآن",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 62,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "hNguxNaxP1E": {
       "title": "درس 25 خلع کا شرعی مسئلہ، اس کے آداب اور تفریقِ زوجین میں شیطانی سازش — شیخ عبد الرشید سلفی",
       "speaker": "فضیلۃ الشیخ عبد الرشید سلفی حفظہ اللہ",
@@ -21065,6 +21485,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 368,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "hPvFgtwKlhI": {
+      "title": "حصہ 05 (عقیدہ 4) کسی بھی گناہ کی وجہ سے کسی کو کافر قرار نہ دینا — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 147,
       "availableLanguages": [
         "ur"
       ]
@@ -21399,6 +21834,21 @@
         "ur"
       ]
     },
+    "i6QSYHibyZQ": {
+      "title": "کیا سلف کے ہاں عقیدے کے مسائل میں اختلاف تھا اور ولاء و براء کا منہج — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "فقہ، عبادات و معاملات",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 193,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "i9ZA2El0TS4": {
       "title": "درس 29 تجارت کی فضیلت اور مثالی تاجر — شیخ عبد الرشید سلفی",
       "speaker": "فضیلۃ الشیخ عبد الرشید سلفی حفظہ اللہ",
@@ -21425,6 +21875,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 73,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "iDTAhPSiD5w": {
+      "title": "سوال و جواب بعض اہلِ حدیث اخوانیت کا ساتھ دیتے ہیں، کیا یہ منہجِ سلف ہے؟ — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "حدیث و علومِ سنت",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 70,
       "availableLanguages": [
         "ur"
       ]
@@ -21515,6 +21980,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 184,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "iO2lpj-P15I": {
+      "title": "وتر کی نماز میں دعائے قنوت پڑھنے کا حکم اور علامہ البانی رحمہ اللہ کا خلاصۂ تحقیق — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 38,
       "availableLanguages": [
         "ur"
       ]
@@ -21939,6 +22419,21 @@
         "ur"
       ]
     },
+    "jOaajd9Pma4": {
+      "title": "حصہ 04 (عقیدہ 3) ہر چیز مقدر ہے چاہے اچھی ہو یا بری — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 104,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "jPGpADGwURM": {
       "title": "مقصد حیات اور مومن کی بلند سوچ",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -22235,6 +22730,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 670,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "k1PKlfoRVXs": {
+      "title": "تہتر فرقوں سے کیا مراد ہے اور تقلیدِ جامد کی حقیقت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 156,
       "availableLanguages": [
         "ur"
       ]
@@ -22854,6 +23364,21 @@
         "ur"
       ]
     },
+    "lGDIK22OTHU": {
+      "title": "مختصر کلپ اسلام کی نظر میں وطن پرستی (نیشنلزم) اور ملکی قانون کی حیثیت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 49,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "lHtAGRcUDhs": {
       "title": "اسلام میں عورت کا مقام — سودگر موہلہ بھیونڈی — ۲۴-۱۱-۲۴",
       "speaker": "فضیلۃ الشیخ ابو زید ضمیر حفظہ اللہ",
@@ -23255,6 +23780,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 61,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "m6L6Ag7Zuuk": {
+      "title": "حصہ 02 (عقیدہ 1) دین قول و عمل کا نام ہے — مرجئہ اور خوارج و معتزلہ کا رد — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 339,
       "availableLanguages": [
         "ur"
       ]
@@ -24339,6 +24879,21 @@
         "ur"
       ]
     },
+    "ojDMhEIGudw": {
+      "title": "مختصر کلپ تدفین کے بعد اجتماعی دعا کی شرعی حیثیت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 37,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "okQPOV2hQtU": {
       "title": "درس 82 حج میں توحید و سنت کے مظاہر — شیخ عنایت اللہ مدنی",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -24380,6 +24935,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 43,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "opQCC6ICx2E": {
+      "title": "درس 05 سلفی دعوت کے اصول — مقدمۂ مصنف کتاب کی تالیف کے دو اسباب، سلفیت کے نام پر دھوکے اور اخوان المسلمون کا منہج — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 497,
       "availableLanguages": [
         "ur"
       ]
@@ -25490,6 +26060,21 @@
       "hasTimestamps": false,
       "hasAuthorizedAudio": true,
       "segmentsCount": 59,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "rU0D8DSChgo": {
+      "title": "درس ۸ فرضِ عین و فرضِ کفایہ علم، شریعت میں معتبر دلائل اور کشف و خواب کی حقیقت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 294,
       "availableLanguages": [
         "ur"
       ]
@@ -27114,6 +27699,21 @@
         "ur"
       ]
     },
+    "un_bMCZpwbA": {
+      "title": "مختصر کلپ “بردرز” سے علم حاصل کرنے کا مسئلہ اور ماہرینِ فن علماء سے رجوع — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 17,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "unbUjr7X-yY": {
       "title": "ایمان کی پختگی اصلاح معاشرہ کی بنیاد",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
@@ -28119,6 +28719,21 @@
         "ur"
       ]
     },
+    "xcJT5jVVVsI": {
+      "title": "مختصر کلپ مسلم حکمران کے خلاف خروج پر اکسانا کیسا ہے؟ — جدید مناہج کی حقیقت — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 8,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "xePuD1697TE": {
       "title": "درس 45 حجِ بیت اللہ اور تزکیۂ نفس (حج تربیتی پروگرام ۲۰۲۶ء) — شیخ شمیم مدنی — 2026-04-11",
       "speaker": "فضیلۃ الشیخ شمیم احمد مدنی حفظہ اللہ",
@@ -28704,6 +29319,21 @@
         "ur"
       ]
     },
+    "zKFyXlofZ6Y": {
+      "title": "اہلِ حدیث منہج میں بڑی غلطی پر رد کا صحیح طریقہ اور سلف کا منہج — شیخ عنایت اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
+      "category": "حدیث و علومِ سنت",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 269,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
     "zQLb6bbTuIo": {
       "title": "سلف کے اقوال",
       "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
@@ -28805,6 +29435,21 @@
       "hasTimestamps": true,
       "hasAuthorizedAudio": true,
       "segmentsCount": 160,
+      "availableLanguages": [
+        "ur"
+      ]
+    },
+    "zdIlrWLIhR8": {
+      "title": "حصہ 10 (عقیدہ 9) مسلمانوں کا خون حرام ہے — امام بخاری اور ان کے سلفی اساتذہ کا متفقہ عقیدہ — ڈاکٹر فاروق عبد اللہ مدنی",
+      "speaker": "فضیلۃ الشیخ ڈاکٹر فاروق عبد اللہ مدنی حفظہ اللہ",
+      "category": "عقیدہ و منہجِ سلف",
+      "language": "ur",
+      "source": "drive_folder1_youtube_tafreegh",
+      "type": "verified_final_timed",
+      "reviewed": true,
+      "hasTimestamps": true,
+      "hasAuthorizedAudio": true,
+      "segmentsCount": 106,
       "availableLanguages": [
         "ur"
       ]
