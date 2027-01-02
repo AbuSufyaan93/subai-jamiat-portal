@@ -9,3 +9,6 @@ rust-jamiat-tube/private_vault/
 *.db-wal
 node_modules/
 /tmp/
+.staging_audio/
+__pycache__/
+

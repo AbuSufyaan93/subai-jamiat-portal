@@ -118,16 +118,56 @@
     } catch (_) {}
   }
 
-  // Diacritic-insensitive & diacritic-exact Urdu/Arabic normalizer
+  // Diacritic-insensitive, ZWNJ-aware & Urdu/Arabic orthographic variant normalizer
+  const AL_KEEP_SET = new Set(['اللہ', 'الہ', 'الہی', 'الا', 'الی', 'التی', 'الذی', 'الذین', 'الایمان']);
+  const ORTHO_ALIAS_MAP = {
+    'سورت': 'سورہ',
+    'زکات': 'زکوہ',
+    'زکوۃ': 'زکوہ',
+    'زکوت': 'زکوہ',
+    'صلات': 'صلاہ',
+    'صلوہ': 'صلاہ',
+    'صلوۃ': 'صلاہ',
+    'حیات': 'حیاہ',
+    'توریہ': 'توراہ',
+    'الہجرات': 'الحجرات',
+    'ہجرات': 'حجرات',
+    'ابدسلم': 'عبدالسلام',
+    'ادسلم': 'عبدالسلام',
+    'اینیتلہ': 'عنایت'
+  };
+
+  function canonicalizeUrduArabicToken(tok) {
+    if (!tok) return '';
+    return ORTHO_ALIAS_MAP[tok] || tok;
+  }
+
+  function expandTokenVariants(tok) {
+    const canon = canonicalizeUrduArabicToken(tok);
+    const out = [canon];
+    if (canon !== tok) out.push(tok);
+    // Definite-article ال tolerance: الحجرات <-> حجرات, التوحید <-> توحید (never strip اللہ / الہ / الذین)
+    if (canon.length >= 4 && canon.startsWith('ال') && !AL_KEEP_SET.has(canon)) {
+      const stripped = canonicalizeUrduArabicToken(canon.slice(2));
+      if (stripped.length >= 2 && !out.includes(stripped)) out.push(stripped);
+    } else if (canon.length >= 3 && /^[\u0600-\u06FF]+$/.test(canon) && !canon.startsWith('ال')) {
+      const withAl = 'ال' + canon;
+      if (!out.includes(withAl)) out.push(withAl);
+    }
+    return out;
+  }
+
   function normalizeSearch(input) {
-    if (window.normalizeUrduArabicSearch) return window.normalizeUrduArabicSearch(input);
-    return String(input || '')
+    const raw = String(input || '')
       .replace(/ﷲ/g, 'اللہ')
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0610-\u061A\u0640\u200B-\u200F\uFEFF]/g, '')
+      .replace(/ﷺ/g, ' صلی اللہ علیہ وسلم ')
+      .replace(/[ﻻﻼﻷﻸﻹﻺﻵﻶ]/g, 'لا')
+      .replace(/\u200C/g, ' ')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0610-\u061A\u0640\u200B\u200D-\u200F\u202A-\u202E\uFEFF]/g, '')
       .replace(/[أإآٱٲٳ]/g, 'ا')
-      .replace(/[يىےئې]/g, 'ی')
-      .replace(/[كڪ]/g, 'ک')
-      .replace(/[ةهھۀۃ]/g, 'ہ')
+      .replace(/[يىےئېۍێ]/g, 'ی')
+      .replace(/[كڪګ]/g, 'ک')
+      .replace(/[ةهھۀۃۂ]/g, 'ہ')
       .replace(/ؤ/g, 'و')
       .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
       .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
@@ -135,13 +175,32 @@
       .replace(/[^\u0600-\u06FFa-z0-9\s]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+    if (!raw) return '';
+    return raw.split(' ').map(canonicalizeUrduArabicToken).join(' ');
   }
+
+  // Upgrade global normalizer used by video-gallery.html inline filterListByQuery too
+  window.normalizeUrduArabicSearch = normalizeSearch;
+  window.expandUrduArabicTokenVariants = expandTokenVariants;
 
   function matchesDiacriticAware(haystack, query) {
     const qNorm = normalizeSearch(query);
     if (!qNorm) return true;
     const hNorm = normalizeSearch(haystack);
-    return qNorm.split(' ').every(tok => hNorm.includes(tok));
+    if (!hNorm) return false;
+    const hWords = hNorm.split(' ');
+    const hSet = new Set(hWords);
+    // Also index ال-stripped words of haystack for fast token matching
+    hWords.forEach(w => {
+      if (w.length >= 4 && w.startsWith('ال') && !AL_KEEP_SET.has(w)) {
+        hSet.add(canonicalizeUrduArabicToken(w.slice(2)));
+      }
+    });
+    return qNorm.split(' ').every(tok => {
+      if (hNorm.includes(tok)) return true;
+      const variants = expandTokenVariants(tok);
+      return variants.some(v => hSet.has(v) || hNorm.includes(v));
+    });
   }
 
   function formatMmSs(sec, urdu) {
@@ -2317,52 +2376,132 @@
     }
   }
 
+  // Media Session API helper for Mobile Lock-Screen & Background Audio Playback
+  function syncMediaSessionForAudio(audioEl, item) {
+    if (!audioEl || !('mediaSession' in navigator) || !navigator.mediaSession) return;
+    const title = (item && item.title) || 'جمعیت ٹیوب — علمی درس';
+    const artist = (item && item.speaker) || 'صوبائی جمعیت اہل حدیث ممبئی';
+    const thumb = (item && (item.thumbnailUrl || item.thumbnail)) ||
+      (item && item.youtubeId ? `https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg` : './images/youtube-channel-logo.jpg');
+    try {
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist,
+          album: 'جمعیت ٹیوب • صوبائی جمعیت اہلِ حدیث ممبئی',
+          artwork: [
+            { src: thumb, sizes: '480x360', type: 'image/jpeg' },
+            { src: './images/youtube-channel-logo.jpg', sizes: '512x512', type: 'image/jpeg' }
+          ]
+        });
+      }
+      const safeSetHandler = (act, fn) => {
+        try { navigator.mediaSession.setActionHandler(act, fn); } catch (_) {}
+      };
+      safeSetHandler('play', () => { audioEl.play().catch(() => {}); });
+      safeSetHandler('pause', () => { audioEl.pause(); });
+      safeSetHandler('seekbackward', (det) => {
+        const step = (det && det.seekOffset) || 10;
+        audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - step);
+      });
+      safeSetHandler('seekforward', (det) => {
+        const step = (det && det.seekOffset) || 10;
+        audioEl.currentTime = Math.min(audioEl.duration || 99999, (audioEl.currentTime || 0) + step);
+      });
+      safeSetHandler('seekto', (det) => {
+        if (det && typeof det.seekTime === 'number' && Number.isFinite(det.seekTime)) {
+          audioEl.currentTime = Math.max(0, Math.min(audioEl.duration || det.seekTime, det.seekTime));
+        }
+      });
+      safeSetHandler('stop', () => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        navigator.mediaSession.playbackState = 'none';
+      });
+    } catch (_) {}
+
+    const syncPos = () => {
+      try {
+        navigator.mediaSession.playbackState = audioEl.paused ? 'paused' : 'playing';
+        if (navigator.mediaSession.setPositionState && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          navigator.mediaSession.setPositionState({
+            duration: audioEl.duration,
+            playbackRate: audioEl.playbackRate || 1,
+            position: Math.min(audioEl.duration, Math.max(0, audioEl.currentTime || 0))
+          });
+        }
+      } catch (_) {}
+    };
+    audioEl.addEventListener('play', syncPos);
+    audioEl.addEventListener('pause', syncPos);
+    audioEl.addEventListener('loadedmetadata', syncPos);
+    audioEl.addEventListener('ratechange', syncPos);
+    audioEl.addEventListener('seeked', syncPos);
+    audioEl.addEventListener('ended', () => {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    });
+  }
+
+  function resolveVerifiedAudioInfo(item) {
+    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
+    const trAudio = (state.transcript && state.transcript.authorizedAudio) || (item && item.authorizedAudioMeta) || null;
+    const isPlayable = Boolean(authUrl);
+    const hasArchiveAudio = Boolean(trAudio && (trAudio.availableOnDrive || trAudio.driveFileId));
+    return { authUrl, trAudio, isPlayable, hasArchiveAudio };
+  }
+
   // STRICT «صرف آڈیو» («Audio-Only») Legal & Technical Rule:
   // Plays ONLY from a separate authorized original audio file (`item.authorizedAudioUrl` or server-attached audio).
   // NEVER extracts audio from YouTube stream and NEVER hides/dims the YouTube player!
   function updateAudioOnlyButtonState(item) {
     const btn = document.getElementById('jtAudioOnlyBtn');
     const attachBtn = document.getElementById('jtAttachAuthorizedAudioBtn');
-    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
-    const hasAuthAudio = Boolean(authUrl);
+    const { authUrl, trAudio, isPlayable, hasArchiveAudio } = resolveVerifiedAudioInfo(item);
 
     if (attachBtn) {
       const canAttach = !state.user || state.user.role === 'media_admin' ||
         (state.user.role === 'scholar' && state.user.verification_status === 'verified' && state.user.can_attach_audio !== false);
       attachBtn.style.display = canAttach ? 'inline-flex' : 'none';
-      attachBtn.innerHTML = hasAuthAudio
+      attachBtn.innerHTML = isPlayable
         ? '<i class="fas fa-sync-alt" style="color:var(--yt-emerald);"></i> مجاز آڈیو تبدیل کریں'
         : '<i class="fas fa-plus-circle" style="color:var(--yt-emerald);"></i> + مجاز آڈیو';
     }
 
     if (!btn) return;
-    if (!hasAuthAudio) {
-      btn.disabled = true;
-      btn.setAttribute('aria-disabled', 'true');
-      btn.classList.remove('active');
-      btn.innerHTML = '<i class="fas fa-headphones"></i> صرف آڈیو (الگ آڈیو غیر میسر)';
-      btn.title = 'اس درس کی الگ مجاز اصل آڈیو فائل میسر نہیں ہے؛ ضابطے کے مطابق یوٹیوب اسٹریم سے آواز الگ کرنے یا پلیئر چھپانے کی اجازت نہیں۔ ساتھ موجود «+ مجاز آڈیو» بٹن سے مجاز آڈیو فائل منسلک کی جا سکتی ہے۔';
-    } else {
+    if (isPlayable) {
       if (item && !item.authorizedAudioUrl) item.authorizedAudioUrl = authUrl;
       btn.disabled = false;
       btn.removeAttribute('aria-disabled');
       btn.classList.toggle('active', state.audioOnlyActive);
       btn.innerHTML = state.audioOnlyActive
         ? '<i class="fas fa-video"></i> ویڈیو پلیئر پر واپس جائیں'
-        : '<i class="fas fa-headphones"></i> صرف آڈیو (مجاز اصل آڈیو)';
-      btn.title = 'اس منظور شدہ درس کی الگ مجاز اصل آڈیو فائل ویو فارم پلیئر میں سنیں';
+        : '<i class="fas fa-headphones"></i> صرف آڈیو (مجاز اصل آڈیو • بیک گراؤنڈ)';
+      btn.title = 'اس منظور شدہ درس کی الگ مجاز اصل آڈیو فائل ویو فارم پلیئر اور موبائل بیک گراؤنڈ پلے بیک (Media Session) میں سنیں';
+    } else if (hasArchiveAudio) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      btn.classList.toggle('active', state.audioOnlyActive);
+      btn.innerHTML = state.audioOnlyActive
+        ? '<i class="fas fa-video"></i> ویڈیو پلیئر پر واپس جائیں'
+        : '<i class="fas fa-headphones"></i> الگ آڈیو معلومات (ڈرائیو محفوظ)';
+      btn.title = `اس درس کی مجاز اصل آڈیو فائل (${(trAudio && trAudio.filename) || 'MP3'}) ڈرائیو آرکائیو میں تصدیق شدہ ہے؛ عوامی اسٹریمنگ کے لیے مجاز آڈیو سرور یا ہوسٹنگ درکار ہے۔`;
+    } else {
+      btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.classList.remove('active');
+      btn.innerHTML = '<i class="fas fa-headphones"></i> صرف آڈیو (الگ آڈیو غیر میسر)';
+      btn.title = 'اس درس کی الگ مجاز اصل آڈیو فائل میسر نہیں ہے؛ ضابطے کے مطابق یوٹیوب اسٹریم سے آواز الگ کرنے یا پلیئر چھپانے کی اجازت نہیں۔';
     }
   }
 
   window.toggleJtAuthorizedAudioOnly = function () {
     const c = core();
     const item = c && c.getCurrentPlayingItem ? c.getCurrentPlayingItem() : null;
-    const authUrl = (item && item.authorizedAudioUrl) || (state.videoExtras && state.videoExtras.authorizedAudioUrl) || '';
-    if (!item || !authUrl) {
-      toast('⚠️ الگ مجاز اصل آڈیو میسر نہ ہونے کے باعث «صرف آڈیو» غیر فعال ہے — مجاز عالم یا ایڈمن «+ مجاز آڈیو» سے فائل منسلک کر سکتے ہیں');
+    const { authUrl, trAudio, isPlayable, hasArchiveAudio } = resolveVerifiedAudioInfo(item);
+    if (!item || (!isPlayable && !hasArchiveAudio)) {
+      toast('⚠️ الگ مجاز اصل آڈیو میسر نہ ہونے کے باعث «صرف آڈیو» غیر فعال ہے');
       return;
     }
-    item.authorizedAudioUrl = authUrl;
 
     const stage = document.getElementById('ytMainPlayerStage');
     if (!stage) return;
@@ -2372,7 +2511,7 @@
     updateAudioOnlyButtonState(item);
 
     if (state.audioOnlyActive) {
-      // Cleanly detach YouTube iframe before unmounting (never hide/dim a running YouTube stream!) and play separate authorized audio file
+      // Cleanly detach YouTube iframe before unmounting (never hide/dim a running YouTube stream!)
       const oldIframe = document.getElementById('itubeMainIframe');
       if (oldIframe) {
         try { oldIframe.src = 'about:blank'; } catch (_) {}
@@ -2383,56 +2522,108 @@
         return `<span class="jt-wave-bar" style="height:${h}%; animation-delay:${delay}s;"></span>`;
       }).join('');
 
-      stage.innerHTML = `
-        <div id="jtWaveformAudioStage" class="jt-waveform-audio-stage">
-          <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.55); color:#fde68a; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
-            <i class="fas fa-headphones-alt"></i> جمعیت ٹیوب • فقیہ ٹیوب مجاز اصل آڈیو ویو فارم اسٹڈی پلیئر
+      if (isPlayable) {
+        item.authorizedAudioUrl = authUrl;
+        stage.innerHTML = `
+          <div id="jtWaveformAudioStage" class="jt-waveform-stage">
+            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.55); color:#fde68a; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
+              <i class="fas fa-headphones-alt"></i> جمعیت ٹیوب • مجاز اصل آڈیو پلیئر (موبائل بیک گراؤنڈ و لاک اسکرین سپورٹ)
+            </div>
+            <div>
+              <h3 style="margin:4px 0; font-size:1.22rem; color:#fff;">${esc(item.title)}</h3>
+              <div style="font-size:0.9rem; color:#a7f3d0;">🎙️ ${esc(item.speaker || '')}</div>
+            </div>
+            <div id="jtWaveBarsRow" class="jt-wave-bars" aria-hidden="true">${barsHtml}</div>
+            <audio id="jtAuthorizedAudioEl" controls playsinline preload="metadata" crossorigin="anonymous" src="${esc(authUrl)}" style="width:min(560px, 94%);"></audio>
+            <div id="jtAudioErrorBanner" style="display:none; color:#fecaca; background:rgba(153,27,27,0.38); border:1px solid rgba(248,113,113,0.45); padding:8px 14px; border-radius:10px; font-size:0.84rem; max-width:560px;"></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px;">
+              <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.max(0,a.currentTime-10);">
+                <i class="fas fa-undo-alt"></i> ۱۰ سیکنڈ پیچھے
+              </button>
+              <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.min(a.duration||99999,a.currentTime+10);">
+                ۱۰ سیکنڈ آگے <i class="fas fa-redo-alt"></i>
+              </button>
+              <a href="${esc(authUrl)}" download class="jt-pill-btn" style="background:linear-gradient(135deg,#c9a84c,#f3d27a); color:#042214; text-decoration:none; border:none;">
+                <i class="fas fa-download"></i> مجاز آڈیو ڈاؤن لوڈ
+              </a>
+              <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="toggleJtAuthorizedAudioOnly()">
+                <i class="fas fa-video"></i> ویڈیو دیکھیں
+              </button>
+            </div>
+            <div class="jt-bg-audio-note">
+              <i class="fas fa-mobile-alt"></i> یہ الگ HTML5 مجاز اصل آڈیو فائل ہے (یوٹیوب iframe نہیں)؛ معاون موبائل براؤزرز (Android Chrome / iOS Safari) میں Media Session لاک اسکرین کنٹرولز اور اسکرین بند ہونے پر بیک گراؤنڈ پلے بیک ممکن ہے (آپریٹنگ سسٹم کے بیٹری/آٹو پلے ضوابط کے تحت)۔
+            </div>
           </div>
-          <div>
-            <h3 style="margin:4px 0; font-size:1.22rem; color:#fff;">${esc(item.title)}</h3>
-            <div style="font-size:0.9rem; color:#a7f3d0;">🎙️ ${esc(item.speaker || '')}</div>
+        `;
+        const stageCard = document.getElementById('jtWaveformAudioStage');
+        const aud = document.getElementById('jtAuthorizedAudioEl');
+        const errBanner = document.getElementById('jtAudioErrorBanner');
+        if (aud) {
+          const spdSel = document.getElementById('jtSpeedSelect');
+          if (spdSel && Number(spdSel.value)) aud.playbackRate = Number(spdSel.value);
+          syncMediaSessionForAudio(aud, item);
+          aud.addEventListener('play', () => {
+            if (stageCard) stageCard.classList.add('is-playing');
+            if (errBanner) errBanner.style.display = 'none';
+          });
+          aud.addEventListener('pause', () => { if (stageCard) stageCard.classList.remove('is-playing'); });
+          aud.addEventListener('ended', () => { if (stageCard) stageCard.classList.remove('is-playing'); });
+          aud.addEventListener('error', () => {
+            if (stageCard) stageCard.classList.remove('is-playing');
+            if (errBanner) {
+              errBanner.style.display = 'block';
+              errBanner.innerHTML = '⚠️ مجاز آڈیو فائل اس وقت اسٹریم نہیں ہو سکی (سرور یا نیٹ ورک/اجازت کی جانچ کریں)۔ آپ «ویڈیو دیکھیں» بٹن سے اصل ویڈیو اور مکمل تفریغ بدستور ملاحظہ کر سکتے ہیں۔';
+            }
+          });
+          aud.addEventListener('loadedmetadata', () => {
+            if (curSec > 1 && Number.isFinite(aud.duration) && curSec < aud.duration) aud.currentTime = curSec;
+          }, { once: true });
+          aud.addEventListener('timeupdate', () => {
+            if (state.abLoop.active && state.abLoop.a !== null && state.abLoop.b !== null && aud.currentTime >= state.abLoop.b) {
+              aud.currentTime = state.abLoop.a;
+            }
+            window.onJamiatTubeTimeTick(aud.currentTime, aud.duration || 0);
+          });
+          // Explicit user click initiated toggleJtAuthorizedAudioOnly -> safe to call play()
+          aud.play().catch(() => {});
+        }
+      } else {
+        // Honest verified-archive state when original Drive audio is private & no public media proxy/host is active
+        const mb = trAudio && trAudio.sizeBytes ? `${(trAudio.sizeBytes / (1024 * 1024)).toFixed(1)} MB` : '';
+        stage.innerHTML = `
+          <div id="jtWaveformAudioStage" class="jt-waveform-stage">
+            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(245,158,11,0.22); border:1px solid rgba(251,191,36,0.6); color:#fef3c7; padding:4px 14px; border-radius:999px; font-size:0.8rem; font-weight:700;">
+              <i class="fas fa-shield-alt"></i> مجاز اصل آڈیو ڈرائیو آرکائیو میں مصدقہ — عوامی اسٹریمنگ پراکزی/ہوسٹنگ زیرِ منظوری
+            </div>
+            <div>
+              <h3 style="margin:4px 0; font-size:1.18rem; color:#fff;">${esc(item.title)}</h3>
+              <div style="font-size:0.9rem; color:#a7f3d0;">🎙️ ${esc(item.speaker || '')}</div>
+            </div>
+            <div style="font-size:0.86rem; color:#e2e8f0; max-width:560px; line-height:1.85; background:rgba(255,255,255,0.08); padding:12px 16px; border-radius:12px;">
+              <div><strong>مصدقہ اصل فائل:</strong> ${esc((trAudio && trAudio.filename) || 'MP3')} ${mb ? `(${urNum(mb)})` : ''}</div>
+              <div style="margin-top:6px; color:#fde68a;">
+                اصل Google Drive فولڈر نجی (Private) ہونے کے باعث براہِ راست عوامی لنک سے براؤزر میں 403/CORS رکاوٹ آتی ہے؛ سیکیورٹی اصولوں کے تحت ڈرائیو کی شیئرنگ تبدیل نہیں کی گئی۔ جیسے ہی مجاز آڈیو سرور/CDN فعال ہوگا، یہاں براہِ راست آڈیو اور موبائل بیک گراؤنڈ پلے بیک خودکار کھل جائے گا۔
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+              <button type="button" class="jt-pill-btn" style="background:linear-gradient(135deg,#c9a84c,#f3d27a); color:#042214; border:none; font-weight:800;" onclick="toggleJtAuthorizedAudioOnly()">
+                <i class="fas fa-video"></i> اصل ویڈیو پلیئر پر واپس جائیں
+              </button>
+            </div>
           </div>
-          <div id="jtWaveBarsRow" class="jt-waveform-bars paused" aria-hidden="true">${barsHtml}</div>
-          <audio id="jtAuthorizedAudioEl" controls autoplay preload="metadata" src="${esc(authUrl)}" style="width:min(560px, 94%);"></audio>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px;">
-            <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.max(0,a.currentTime-10);">
-              <i class="fas fa-undo-alt"></i> ۱۰ سیکنڈ پیچھے
-            </button>
-            <button type="button" class="jt-pill-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="const a=document.getElementById('jtAuthorizedAudioEl'); if(a) a.currentTime=Math.min(a.duration||99999,a.currentTime+10);">
-              ۱۰ سیکنڈ آگے <i class="fas fa-redo-alt"></i>
-            </button>
-            <a href="${esc(authUrl)}" download class="jt-pill-btn" style="background:linear-gradient(135deg,#c9a84c,#f3d27a); color:#042214; text-decoration:none; border:none;">
-              <i class="fas fa-download"></i> مجاز آڈیو ڈاؤن لوڈ
-            </a>
-          </div>
-        </div>
-      `;
-      const aud = document.getElementById('jtAuthorizedAudioEl');
-      const barsEl = document.getElementById('jtWaveBarsRow');
-      if (aud) {
-        const spdSel = document.getElementById('jtSpeedSelect');
-        if (spdSel && Number(spdSel.value)) aud.playbackRate = Number(spdSel.value);
-        aud.addEventListener('play', () => { if (barsEl) barsEl.classList.remove('paused'); });
-        aud.addEventListener('pause', () => { if (barsEl) barsEl.classList.add('paused'); });
-        aud.addEventListener('ended', () => { if (barsEl) barsEl.classList.add('paused'); });
-        aud.addEventListener('loadedmetadata', () => {
-          if (curSec > 1 && curSec < aud.duration) aud.currentTime = curSec;
-        }, { once: true });
-        aud.addEventListener('timeupdate', () => {
-          if (state.abLoop.active && state.abLoop.a !== null && state.abLoop.b !== null && aud.currentTime >= state.abLoop.b) {
-            aud.currentTime = state.abLoop.a;
-          }
-          window.onJamiatTubeTimeTick(aud.currentTime, aud.duration || 0);
-        });
+        `;
       }
     } else {
       const aud = document.getElementById('jtAuthorizedAudioEl');
       const resumeAt = aud ? Math.floor(aud.currentTime || 0) : curSec;
+      if (aud) {
+        try { aud.pause(); } catch (_) {}
+      }
       if (c && c.remountMainVideoAt) c.remountMainVideoAt(resumeAt);
     }
   };
 
-  // Subtitles (`CC` Urdu / Arabic) & Time-Synced Transcript
+  // Subtitles (`CC` Urdu / Arabic) & Time-Synced / Scholarly Transcript
   window.setJtSubtitlesMode = function (mode) {
     state.subtitlesMode = mode; // off | ur | ar
     const bar = document.getElementById('jtSubtitleCaptionBar');
@@ -2447,6 +2638,12 @@
       }
     }
   };
+
+  function transcriptHasVerifiedTimestamps(tr) {
+    if (!tr || !Array.isArray(tr.segments) || !tr.segments.length) return false;
+    if (tr.hasTimestamps === false || tr.timingVerified === false) return false;
+    return tr.segments.some(s => s && s.start_time !== null && s.start_time !== undefined && Number.isFinite(Number(s.start_time)));
+  }
 
   async function loadTranscriptForVideo(item) {
     const box = document.getElementById('jtTranscriptListBox');
@@ -2473,10 +2670,24 @@
     }
 
     state.transcript = loaded;
+    if (loaded && loaded.authorizedAudio && item && !item.authorizedAudioMeta) {
+      item.authorizedAudioMeta = loaded.authorizedAudio;
+    }
+    updateAudioOnlyButtonState(item);
+
     if (metaEl) {
-      metaEl.textContent = loaded && Array.isArray(loaded.segments)
-        ? `${urNum(loaded.segments.length)} ہم آہنگ عبارات`
-        : 'تفریغ غیر دستیاب';
+      if (loaded && Array.isArray(loaded.segments) && loaded.segments.length) {
+        const hasTs = transcriptHasVerifiedTimestamps(loaded);
+        if (loaded.transcriptType === 'chapter_outline') {
+          metaEl.textContent = `${urNum(loaded.segments.length)} موضوعاتی نکات (چیپٹر فہرست)`;
+        } else if (hasTs) {
+          metaEl.textContent = `${urNum(loaded.segments.length)} وقت کے ساتھ ہم آہنگ عبارات`;
+        } else {
+          metaEl.textContent = `${urNum(loaded.segments.length)} مستند پیراگراف (کتابی متن • بغیر وقت نشان)`;
+        }
+      } else {
+        metaEl.textContent = 'تفریغ غیر دستیاب';
+      }
     }
     renderTranscriptSegments();
   }
@@ -2513,23 +2724,35 @@
     renderTranscriptSegments();
   };
 
+  window.scrollToFirstTranscriptMatch = function () {
+    const box = document.getElementById('jtTranscriptListBox');
+    if (!box) return;
+    const firstMark = box.querySelector('mark') || box.querySelector('.jt-transcript-seg');
+    if (firstMark && typeof firstMark.scrollIntoView === 'function') {
+      firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   function highlightTranscriptText(text, query) {
     const safe = esc(text);
     const q = (query || '').trim();
     if (!q) return safe;
-    // Direct substring highlight if exact match exists; otherwise highlight matching words via normalized comparison
     if (text.includes(q)) {
       const escQ = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return safe.replace(new RegExp(escQ, 'gi'), m => `<mark>${m}</mark>`);
     }
     const qTokens = normalizeSearch(q).split(' ').filter(Boolean);
     if (!qTokens.length) return safe;
+    const expanded = [];
+    qTokens.forEach(t => expandTokenVariants(t).forEach(v => { if (!expanded.includes(v)) expanded.push(v); }));
     return text
       .split(/(\s+)/)
       .map(word => {
         if (/^\s+$/.test(word)) return word;
         const wNorm = normalizeSearch(word);
-        if (wNorm && qTokens.some(t => wNorm.includes(t))) {
+        if (!wNorm) return esc(word);
+        const wVars = expandTokenVariants(wNorm);
+        if (expanded.some(t => wNorm.includes(t) || wVars.includes(t))) {
           return `<mark>${esc(word)}</mark>`;
         }
         return esc(word);
@@ -2546,7 +2769,7 @@
       if (countEl) countEl.textContent = '';
       box.innerHTML = `
         <div style="padding:24px; text-align:center; color:var(--yt-text-muted);">
-          اس درس کی وقت کے ساتھ ہم آہنگ تفریغ (Transcript) ابھی منسلک نہیں ہے۔ جن دروس کے ساتھ اردو و عربی تفریغ موجود ہے ان میں یہاں عبارت پر کلک کر کے مطلوبہ مقام تک رسائی اور متن میں تلاش کی سہولت فعال رہتی ہے۔
+          اس درس کی تفریغ (Transcript) ابھی منسلک نہیں ہے۔ جن دروس کے ساتھ مصدقہ تفریغ موجود ہے ان میں یہاں مطالعہ، متن میں تلاش، اور درست وقت نشان ہونے پر متعلقہ مقام تک رسائی فعال رہتی ہے۔
         </div>
       `;
       return;
@@ -2555,67 +2778,120 @@
     const q = state.transcriptQuery.trim();
     const tag = state.transcriptTagFilter;
     const isAdmin = Boolean(state.user && state.user.role === 'media_admin');
+    const hasTs = transcriptHasVerifiedTimestamps(state.transcript);
     const filtered = [];
     state.transcript.segments.forEach((seg, origIdx) => {
       const ur = seg.content_ur || seg.content || '';
       const ar = seg.content_ar || '';
       const combined = `${ur} ${ar}`;
-      if (tag === 'quran' && !seg.is_quran && !/قرآن|آیت|سورۃ|سورہ|قال الله|تبارك وتعالى/.test(combined)) return;
-      if (tag === 'hadith' && !seg.is_hadith && !/حدیث|نبی|رسول|ﷺ|صلى الله عليه وسلم|بخاری|مسلم|روایت/.test(combined)) return;
+      if (tag === 'quran' && !seg.is_quran && seg.block_type !== 'quran_verse' && !/قرآن|آیت|سورۃ|سورہ|قال الله|تبارك وتعالى|﴿/.test(combined)) return;
+      if (tag === 'hadith' && !seg.is_hadith && !/حدیث|نبی|رسول|ﷺ|صلى الله عليه وسلم|بخاری|مسلم|روایت|سنن/.test(combined)) return;
       if (q && !matchesDiacriticAware(combined, q)) return;
       filtered.push({ seg, origIdx });
     });
 
     if (countEl) {
-      countEl.textContent = q ? `${urNum(filtered.length)} نتائج ملے` : `${urNum(filtered.length)} عبارات`;
+      countEl.textContent = q ? `${urNum(filtered.length)} نتائج ملے` : `${urNum(filtered.length)} ${hasTs ? 'عبارات' : 'پیراگراف'}`;
+    }
+
+    let noticeHtml = '';
+    if (state.transcript.transcriptType === 'verified_booklet_untimed' || !hasTs) {
+      noticeHtml = `
+        <div class="jt-transcript-notice">
+          <span><i class="fas fa-book-open" style="color:var(--yt-emerald);"></i> <strong>مصدقہ علمی کتابی متن (بغیر وقت نشان):</strong> اس درس کا مکمل مستند متن سننے/دیکھنے کے ساتھ پڑھا اور اس کے اندر ہر لفظ تلاش کیا جا سکتا ہے۔ علمی امانت کے تحت فرضی وقت نشان (timestamps) شامل نہیں کیے گئے۔</span>
+        </div>
+      `;
+    } else if (state.transcript.transcriptType === 'chapter_outline') {
+      noticeHtml = `
+        <div class="jt-transcript-notice" style="background:rgba(245,158,11,0.09); border-color:rgba(245,158,11,0.3);">
+          <span><i class="fas fa-list-ul" style="color:#b45309;"></i> <strong>موضوعاتی فہرست (Chapter Outline):</strong> یہ فی الحال صرف موضوعاتی عنوانات ہیں؛ اس درس کی مکمل لفظی تفریغ آئندہ مرحلے میں شامل ہوگی۔</span>
+        </div>
+      `;
     }
 
     if (!filtered.length) {
-      box.innerHTML = `<div style="padding:22px; text-align:center; color:var(--yt-text-muted);">تلاش کے مطابق کوئی عبارت نہیں ملی۔</div>`;
+      box.innerHTML = `${noticeHtml}<div style="padding:22px; text-align:center; color:var(--yt-text-muted);">تلاش «${esc(q)}» کے مطابق اس درس کے متن میں کوئی عبارت نہیں ملی۔</div>`;
       return;
     }
 
-    box.innerHTML = filtered.map(({ seg, origIdx }) => {
-      const startSec = Math.floor(Number(seg.start_time !== undefined ? seg.start_time : seg.start_sec) || 0);
-      const endSec = Math.floor(Number(seg.end_time !== undefined ? seg.end_time : (startSec + 10)) || (startSec + 10));
-      const ts = seg.formatted_timestamp || formatMmSs(startSec, false);
+    const rowsHtml = filtered.map(({ seg, origIdx }) => {
+      const segHasTs = hasTs && seg.start_time !== null && seg.start_time !== undefined && Number.isFinite(Number(seg.start_time));
+      const startSec = segHasTs ? Math.floor(Number(seg.start_time)) : null;
+      const endSec = segHasTs ? Math.floor(Number(seg.end_time !== undefined && seg.end_time !== null ? seg.end_time : (startSec + 10))) : null;
+      const ts = segHasTs ? (seg.formatted_timestamp || formatMmSs(startSec, false)) : '';
       const ur = seg.content_ur || seg.content || '';
       const ar = seg.content_ar || ur;
+      const bType = seg.block_type || '';
 
       let bodyHtml = '';
       if (state.transcriptTrack === 'ar') {
-        bodyHtml = `<div lang="ar" style="font-family:'Amiri',serif; font-size:${state.transcriptFontPx + 1}px; line-height:1.9;">${highlightTranscriptText(ar, q)}</div>`;
-      } else if (state.transcriptTrack === 'both') {
+        bodyHtml = `<div lang="ar" style="font-family:'Amiri',serif; font-size:${state.transcriptFontPx + 1}px; line-height:1.95;">${highlightTranscriptText(ar, q)}</div>`;
+      } else if (state.transcriptTrack === 'both' && seg.content_ar && seg.content_ar !== ur) {
         bodyHtml = `
-          <div style="font-size:${state.transcriptFontPx}px; line-height:1.9;">${highlightTranscriptText(ur, q)}</div>
-          <div lang="ar" style="font-family:'Amiri',serif; font-size:${state.transcriptFontPx}px; color:var(--yt-text-sub); margin-top:3px; line-height:1.8;">${highlightTranscriptText(ar, q)}</div>
+          <div style="font-size:${state.transcriptFontPx}px; line-height:1.95;">${highlightTranscriptText(ur, q)}</div>
+          <div lang="ar" style="font-family:'Amiri',serif; font-size:${state.transcriptFontPx}px; color:var(--yt-text-sub); margin-top:3px; line-height:1.85;">${highlightTranscriptText(ar, q)}</div>
         `;
       } else {
-        bodyHtml = `<div style="font-size:${state.transcriptFontPx}px; line-height:1.9;">${highlightTranscriptText(ur, q)}</div>`;
+        const extraStyle = bType === 'quran_verse'
+          ? `font-family:'Amiri',serif; font-size:${state.transcriptFontPx + 2}px; line-height:2.05;`
+          : (bType === 'subheading' ? `font-size:${state.transcriptFontPx + 1}px; font-weight:800; line-height:1.75;` : `font-size:${state.transcriptFontPx}px; line-height:1.95;`);
+        bodyHtml = `<div style="${extraStyle}">${highlightTranscriptText(ur, q)}</div>`;
       }
 
       const editBtnHtml = isAdmin
         ? `<button type="button" class="jt-pill-btn" style="padding:2px 8px; font-size:0.74rem; flex-shrink:0;" onclick="event.stopPropagation(); openAdminSegmentProofreader(${origIdx})" title="اس عبارت کی تصحیح کریں">✏️ تصحیح</button>`
         : '';
 
+      if (segHasTs) {
+        return `
+          <div
+            class="jt-transcript-seg"
+            data-seg-idx="${origIdx}"
+            data-start-sec="${startSec}"
+            data-end-sec="${endSec}"
+            onclick="seekFromTranscriptSegment(${startSec})"
+            title="اس مقام (${ts}) سے درس سننے کے لیے کلک کریں"
+          >
+            <span class="jt-seg-time">${esc(ts)}</span>
+            <div style="flex:1;">${bodyHtml}</div>
+            ${editBtnHtml}
+          </div>
+        `;
+      }
+
+      const extraClass = bType === 'subheading' ? ' untimed-subheading' : (bType === 'quran_verse' ? ' untimed-quran' : '');
+      const pillLabel = bType === 'subheading' ? 'عنوان' : (bType === 'quran_verse' ? 'آیت' : `پیرا ${urNum(origIdx + 1)}`);
       return `
-        <div
-          class="jt-transcript-seg"
-          data-seg-idx="${origIdx}"
-          data-start-sec="${startSec}"
-          data-end-sec="${endSec}"
-          onclick="seekFromTranscriptSegment(${startSec})"
-          title="اس مقام (${ts}) سے درس سننے کے لیے کلک کریں"
-        >
-          <span class="jt-seg-time">${esc(ts)}</span>
+        <div class="jt-transcript-seg untimed-block${extraClass}" data-seg-idx="${origIdx}">
+          <span class="jt-seg-time untimed-pill">${pillLabel}</span>
           <div style="flex:1;">${bodyHtml}</div>
           ${editBtnHtml}
         </div>
       `;
     }).join('');
+
+    let footnotesHtml = '';
+    if (Array.isArray(state.transcript.footnotes) && state.transcript.footnotes.length) {
+      const fnItems = state.transcript.footnotes.map((fn, idx) => {
+        const fnText = typeof fn === 'string' ? fn : (fn.text || fn.content || '');
+        if (!fnText) return '';
+        return `<li>${highlightTranscriptText(fnText, q)}</li>`;
+      }).filter(Boolean).join('');
+      if (fnItems) {
+        footnotesHtml = `
+          <details class="jt-footnotes-box">
+            <summary>📚 علمی حواشی و تخریج (${urNum(state.transcript.footnotes.length)} حوالہ جات)</summary>
+            <ol class="jt-footnotes-list">${fnItems}</ol>
+          </details>
+        `;
+      }
+    }
+
+    box.innerHTML = noticeHtml + rowsHtml + footnotesHtml;
   }
 
   window.seekFromTranscriptSegment = function (sec) {
+    if (sec === null || sec === undefined || !Number.isFinite(Number(sec))) return;
     const c = core();
     if (state.audioOnlyActive) {
       const aud = document.getElementById('jtAuthorizedAudioEl');
@@ -2628,14 +2904,17 @@
   };
 
   function syncActiveTranscriptAndSubtitleCue(curSec) {
-    if (!state.transcript || !Array.isArray(state.transcript.segments)) return;
+    if (!state.transcript || !transcriptHasVerifiedTimestamps(state.transcript)) return;
     const segs = state.transcript.segments;
     let activeSeg = null;
     for (let i = 0; i < segs.length; i++) {
-      const st = Number(segs[i].start_time !== undefined ? segs[i].start_time : segs[i].start_sec) || 0;
-      const nextSt = (i + 1 < segs.length)
-        ? (Number(segs[i + 1].start_time !== undefined ? segs[i + 1].start_time : segs[i + 1].start_sec) || (st + 12))
-        : (st + 15);
+      const rawSt = segs[i].start_time !== undefined ? segs[i].start_time : segs[i].start_sec;
+      if (rawSt === null || rawSt === undefined || !Number.isFinite(Number(rawSt))) continue;
+      const st = Number(rawSt);
+      const rawEn = segs[i].end_time !== undefined ? segs[i].end_time : null;
+      const nextSt = (rawEn !== null && Number.isFinite(Number(rawEn)) && Number(rawEn) > st)
+        ? Number(rawEn)
+        : ((i + 1 < segs.length && Number.isFinite(Number(segs[i + 1].start_time))) ? Number(segs[i + 1].start_time) : (st + 12));
       if (curSec >= st && curSec < nextSt) {
         activeSeg = segs[i];
         break;
@@ -2660,7 +2939,7 @@
     const box = document.getElementById('jtTranscriptListBox');
     if (!box || !activeSeg) return;
     const activeStart = Math.floor(Number(activeSeg.start_time !== undefined ? activeSeg.start_time : activeSeg.start_sec) || 0);
-    const rows = box.querySelectorAll('.jt-transcript-seg');
+    const rows = box.querySelectorAll('.jt-transcript-seg[data-start-sec]');
     rows.forEach(row => {
       const rStart = Number(row.getAttribute('data-start-sec'));
       const isMatch = rStart === activeStart;
@@ -2673,8 +2952,12 @@
   }
 
   window.downloadCurrentTranscriptVtt = function () {
-    if (!state.transcript || !Array.isArray(state.transcript.segments)) {
+    if (!state.transcript || !Array.isArray(state.transcript.segments) || !state.transcript.segments.length) {
       toast('اس درس کی تفریغ دستیاب نہیں');
+      return;
+    }
+    if (!transcriptHasVerifiedTimestamps(state.transcript)) {
+      toast('⚠️ اس درس کے متن میں مصدقہ وقت نشان (timestamps) موجود نہیں؛ فرضی VTT بنانے کے بجائے TXT یا MD ڈاؤن لوڈ کریں');
       return;
     }
     const toVttTime = s => {
@@ -2682,12 +2965,14 @@
       const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
       const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const ss = String(Math.floor(sec % 60)).padStart(2, '0');
-      return `${hh}:${mm}:${ss}.000`;
+      const ms = String(Math.round((sec - Math.floor(sec)) * 1000)).padStart(3, '0');
+      return `${hh}:${mm}:${ss}.${ms}`;
     };
     const lines = ['WEBVTT\n'];
     state.transcript.segments.forEach((seg, idx) => {
+      if (seg.start_time === null || seg.start_time === undefined) return;
       const st = Number(seg.start_time || 0);
-      const en = Number(seg.end_time || (st + 8));
+      const en = Number(seg.end_time || (st + 6));
       const txt = state.transcriptTrack === 'ar'
         ? (seg.content_ar || seg.content_ur || seg.content || '')
         : (seg.content_ur || seg.content || '');
@@ -3240,7 +3525,11 @@
     readLocal,
     writeLocal,
     normalizeSearch,
+    expandTokenVariants,
     matchesDiacriticAware,
+    syncMediaSessionForAudio,
+    transcriptHasVerifiedTimestamps,
+    resolveVerifiedAudioInfo,
     setAfterLoginCallback: function (cb) { _afterLoginCallback = typeof cb === 'function' ? cb : null; },
     consumeAfterLoginCallback: function () {
       const cb = _afterLoginCallback;
@@ -3254,6 +3543,18 @@
     window.renderJtLiveBroadcastsTab();
     window.renderJtLearningTracksTab();
     renderLibraryBookmarksSection();
+    const trInp = document.getElementById('jtTranscriptSearchInput');
+    if (trInp && !trInp.dataset.imeBound) {
+      trInp.dataset.imeBound = '1';
+      trInp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
+          window.onJtTranscriptSearchInput(trInp.value);
+          window.scrollToFirstTranscriptMatch();
+        }
+      });
+    }
     loadServerHealthAndSession().then(() => {
       if (window.onJamiatTubeEngineBooted) {
         window.onJamiatTubeEngineBooted();

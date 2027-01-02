@@ -64,7 +64,7 @@ pub async fn api_transcript_fts_search(
         Err(e) => return json_err(StatusCode::INTERNAL_SERVER_ERROR, "DB_ERROR", e.to_string()),
     };
 
-    // Build safe FTS5 prefix expression over normalized tokens
+    // Build safe FTS5 prefix expression over normalized tokens (including ال-stripped variants)
     let fts_tokens: Vec<String> = q_norm
         .split_whitespace()
         .filter(|t| !t.is_empty())
@@ -73,6 +73,15 @@ pub async fn api_transcript_fts_search(
                 .chars()
                 .filter(|c| c.is_alphanumeric() || ('\u{0600}'..='\u{06FF}').contains(c))
                 .collect();
+            if clean.chars().count() >= 4
+                && clean.starts_with("ال")
+                && !matches!(clean.as_str(), "اللہ" | "الہ" | "الہی" | "الا" | "الی" | "التی" | "الذی" | "الذین" | "الایمان")
+            {
+                let stripped = &clean["ال".len()..];
+                if stripped.chars().count() >= 2 {
+                    return format!("(\"{clean}\"* OR \"{stripped}\"*)");
+                }
+            }
             format!("\"{clean}\"*")
         })
         .filter(|t| t.len() > 3)
@@ -111,12 +120,14 @@ pub async fn api_transcript_fts_search(
                     {
                         continue;
                     }
+                    let has_ts = start_sec >= 0 && !ts.is_empty();
                     matches.push(json!({
                         "youtubeId": yid,
                         "videoId": format!("yt-auto-vid-{yid}"),
                         "segmentIndex": seg_idx,
-                        "startSec": start_sec,
-                        "timestamp": ts,
+                        "hasTimestamps": has_ts,
+                        "startSec": if has_ts { json!(start_sec) } else { json!(null) },
+                        "timestamp": if has_ts { ts } else { String::new() },
                         "videoTitle": vtitle,
                         "speaker": spk,
                         "category": cat,

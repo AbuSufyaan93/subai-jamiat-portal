@@ -944,42 +944,427 @@
     }
   };
 
-  async function searchStaticSpokenSegmentsFallback(q) {
-    if (!_staticSpokenSegmentsCache) {
-      const pfx = window.__SJAHM_REL_PREFIX__ || '.';
-      for (const u of [`${pfx}/api/jamiat-tube/spoken-segments-index.json`, '/api/jamiat-tube/spoken-segments-index.json']) {
-        try {
-          const r = await fetch(u);
-          if (r.ok) {
-            const j = await r.json();
-            _staticSpokenSegmentsCache = Array.isArray(j.segments) ? j.segments : [];
+  let _shardedManifestCache = null;
+  let _shardedVocabCache = null;
+  const _shardedBucketCache = new Map();
+  const _lessonTranscriptCache = new Map();
+  let _globalSearchScope = 'all'; // all | verified | timed | salafi_booklets
+
+  function fnv1a32Utf8(str) {
+    const s = String(str || '');
+    let bytes;
+    if (typeof TextEncoder !== 'undefined') {
+      bytes = new TextEncoder().encode(s);
+    } else {
+      const utf8 = unescape(encodeURIComponent(s));
+      bytes = new Uint8Array(utf8.length);
+      for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
+    }
+    let h = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  async function fetchPortalJsonFirst(relPath) {
+    const pfx = window.__SJAHM_REL_PREFIX__ || '.';
+    const clean = relPath.replace(/^\/+/, '');
+    const candidates = [`${pfx}/${clean}`, `/${clean}`];
+    for (const u of candidates) {
+      try {
+        const r = await fetch(u);
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function loadShardedSearchManifest() {
+    if (_shardedManifestCache) return _shardedManifestCache;
+    const j = await fetchPortalJsonFirst('api/jamiat-tube/search-index/manifest.json');
+    if (j && Array.isArray(j.lessons)) {
+      _shardedManifestCache = j;
+      return j;
+    }
+    return null;
+  }
+
+  async function loadShardedVocab() {
+    if (_shardedVocabCache) return _shardedVocabCache;
+    const j = await fetchPortalJsonFirst('api/jamiat-tube/search-index/vocab.json');
+    if (Array.isArray(j)) {
+      _shardedVocabCache = j;
+      return j;
+    }
+    if (j && Array.isArray(j.tokens)) {
+      _shardedVocabCache = j.tokens;
+      return j.tokens;
+    }
+    return null;
+  }
+
+  async function loadShardedBucket(bucketIdx) {
+    if (_shardedBucketCache.has(bucketIdx)) return _shardedBucketCache.get(bucketIdx);
+    const pad = String(bucketIdx).padStart(2, '0');
+    const j = await fetchPortalJsonFirst(`api/jamiat-tube/search-index/b-${pad}.json`);
+    const obj = (j && typeof j === 'object') ? j : {};
+    _shardedBucketCache.set(bucketIdx, obj);
+    return obj;
+  }
+
+  async function fetchLessonTranscriptCached(youtubeId) {
+    if (!youtubeId) return null;
+    if (_lessonTranscriptCache.has(youtubeId)) return _lessonTranscriptCache.get(youtubeId);
+    const j = await fetchPortalJsonFirst(`api/jamiat-tube/transcripts/${encodeURIComponent(youtubeId)}.json`);
+    if (j) _lessonTranscriptCache.set(youtubeId, j);
+    return j;
+  }
+
+  function normQuery(q) {
+    const e = eng();
+    if (e && e.normalizeSearch) return e.normalizeSearch(q);
+    if (window.normalizeUrduArabicSearch) return window.normalizeUrduArabicSearch(q);
+    return String(q || '').toLowerCase().trim();
+  }
+
+  function tokenVariants(tok) {
+    const e = eng();
+    if (e && e.expandTokenVariants) return e.expandTokenVariants(tok);
+    if (window.expandUrduArabicTokenVariants) return window.expandUrduArabicTokenVariants(tok);
+    return [tok];
+  }
+
+  function extractHighlightedSnippet(text, q, maxLen) {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return '';
+    const limit = maxLen || 240;
+    const e = eng();
+    const normQ = normQuery(q);
+    const qToks = normQ.split(' ').filter(Boolean);
+    const expanded = [];
+    qToks.forEach(t => tokenVariants(t).forEach(v => { if (!expanded.includes(v)) expanded.push(v); }));
+
+    let slice = raw;
+    if (raw.length > limit) {
+      const words = raw.split(/\s+/);
+      let hitWordIdx = -1;
+      for (let i = 0; i < words.length; i++) {
+        const wn = normQuery(words[i]);
+        if (wn && expanded.some(t => wn.includes(t) || tokenVariants(wn).includes(t))) {
+          hitWordIdx = i;
+          break;
+        }
+      }
+      if (hitWordIdx >= 0) {
+        const startW = Math.max(0, hitWordIdx - 12);
+        const endW = Math.min(words.length, hitWordIdx + 24);
+        slice = (startW > 0 ? '… ' : '') + words.slice(startW, endW).join(' ') + (endW < words.length ? ' …' : '');
+      } else {
+        slice = raw.slice(0, limit) + '…';
+      }
+    }
+
+    const safe = esc(slice);
+    if (!qToks.length) return safe;
+    return slice.split(/(\s+)/).map(w => {
+      if (/^\s+$/.test(w)) return w;
+      const wn = normQuery(w);
+      if (!wn) return esc(w);
+      const wv = tokenVariants(wn);
+      if (expanded.some(t => wn.includes(t) || wv.includes(t))) {
+        return `<mark>${esc(w)}</mark>`;
+      }
+      return esc(w);
+    }).join('');
+  }
+
+  async function searchShardedTranscriptIndex(q, opts) {
+    const options = opts || {};
+    const limit = options.limit || 40;
+    const scope = options.scope || _globalSearchScope || 'all';
+    const onlyYoutubeIds = options.onlyYoutubeIds || null;
+
+    const manifest = await loadShardedSearchManifest();
+    if (!manifest || !Array.isArray(manifest.lessons) || !manifest.buckets) {
+      return null;
+    }
+
+    const norm = normQuery(q);
+    const qToks = norm.split(' ').filter(Boolean);
+    if (!qToks.length) return { matches: [], totalLessonsMatched: 0, manifest, engineLabel: 'Sharded Full-Text Index' };
+
+    const vocab = await loadShardedVocab();
+    const vocabSet = vocab ? new Set(vocab) : null;
+    const bucketsCount = Number(manifest.buckets) || 64;
+
+    // For each query token, build its candidate index keys (exact + ال variants + conservative prefix for >=3 char tokens)
+    const tokenKeyGroups = qToks.map(tok => {
+      const variants = tokenVariants(tok);
+      const keys = new Set();
+      variants.forEach(v => {
+        if (!vocabSet || vocabSet.has(v)) keys.add(v);
+      });
+      // Prefix expansion ONLY when no exact/orthographic/ال variant matched (keeps common queries like اللہ to 1 bucket!)
+      if (vocab && tok.length >= 3 && keys.size === 0) {
+        let added = 0;
+        for (let i = 0; i < vocab.length && added < 8; i++) {
+          const w = vocab[i];
+          if (w.length > tok.length && w.startsWith(tok) && !keys.has(w)) {
+            keys.add(w);
+            added++;
+          }
+        }
+      }
+      return Array.from(keys);
+    });
+
+    if (tokenKeyGroups.some(grp => grp.length === 0)) {
+      return { matches: [], totalLessonsMatched: 0, manifest, engineLabel: 'Sharded Full-Text Index' };
+    }
+
+    // Fetch only required buckets in parallel
+    const neededBuckets = new Set();
+    tokenKeyGroups.forEach(grp => {
+      grp.forEach(k => neededBuckets.add(fnv1a32Utf8(k) % bucketsCount));
+    });
+    const bucketEntries = await Promise.all(
+      Array.from(neededBuckets).map(async bIdx => [bIdx, await loadShardedBucket(bIdx)])
+    );
+    const bucketMap = new Map(bucketEntries);
+
+    // Collect doc -> Map(segIdx -> score/startSec) per token group, then intersect strictly across ALL query tokens
+    const groupDocMaps = tokenKeyGroups.map(grp => {
+      const docMap = new Map();
+      grp.forEach((k, kOrder) => {
+        const bData = bucketMap.get(fnv1a32Utf8(k) % bucketsCount);
+        const postings = bData && bData[k];
+        if (!Array.isArray(postings)) return;
+        const isExact = kOrder === 0;
+        for (let i = 0; i < postings.length; i++) {
+          const p = postings[i];
+          const docId = p[0];
+          const segIdx = p[1];
+          const startSec = p[2]; // -1 for untimed
+          let entry = docMap.get(docId);
+          if (!entry) {
+            entry = { segs: new Map(), exactHit: false };
+            docMap.set(docId, entry);
+          }
+          if (isExact) entry.exactHit = true;
+          if (!entry.segs.has(segIdx)) entry.segs.set(segIdx, startSec);
+        }
+      });
+      return docMap;
+    });
+
+    // Sort token groups smallest-first for fastest intersection
+    groupDocMaps.sort((a, b) => a.size - b.size);
+    const baseDocs = groupDocMaps[0];
+    const scoredDocs = [];
+
+    baseDocs.forEach((baseInfo, docId) => {
+      for (let g = 1; g < groupDocMaps.length; g++) {
+        if (!groupDocMaps[g].has(docId)) return;
+      }
+      const meta = manifest.lessons[docId];
+      if (!meta) return;
+      const [yid, title, speaker, category, trType, hasTsFlag, hasAudioFlag, durStr] = meta;
+      if (onlyYoutubeIds && !onlyYoutubeIds.has(yid)) return;
+      if (scope === 'verified' && trType === 'chapter_outline') return;
+      if (scope === 'timed' && !hasTsFlag) return;
+      if (scope === 'salafi_booklets' && !String(trType || '').startsWith('verified_booklet')) return;
+
+      // Prefer exact co-occurrence in the SAME segment/passage (or within +/-2 adjacent cues)
+      let bestSegIdx = -1;
+      let bestStartSec = -1;
+      let sameSegHit = false;
+      let nearSegHit = false;
+
+      if (groupDocMaps.length === 1) {
+        const firstPair = baseInfo.segs.entries().next().value;
+        if (firstPair) {
+          bestSegIdx = firstPair[0];
+          bestStartSec = firstPair[1];
+          sameSegHit = true;
+        }
+      } else {
+        for (const [segIdx, st] of baseInfo.segs.entries()) {
+          let allSame = true;
+          let allNear = true;
+          for (let g = 1; g < groupDocMaps.length; g++) {
+            const gSegs = groupDocMaps[g].get(docId).segs;
+            if (!gSegs.has(segIdx)) {
+              allSame = false;
+              let foundNear = false;
+              for (let d = -2; d <= 2; d++) {
+                if (gSegs.has(segIdx + d)) { foundNear = true; break; }
+              }
+              if (!foundNear) { allNear = false; break; }
+            }
+          }
+          if (allSame) {
+            bestSegIdx = segIdx;
+            bestStartSec = st;
+            sameSegHit = true;
             break;
           }
-        } catch (_) {}
+          if (allNear && bestSegIdx === -1) {
+            bestSegIdx = segIdx;
+            bestStartSec = st;
+            nearSegHit = true;
+          }
+        }
+        if (bestSegIdx === -1) {
+          const firstPair = baseInfo.segs.entries().next().value;
+          if (firstPair) {
+            bestSegIdx = firstPair[0];
+            bestStartSec = firstPair[1];
+          }
+        }
       }
+
+      // Rank verified full transcripts above chapter outlines, same-segment co-occurrence highest
+      let score = 0;
+      if (trType !== 'chapter_outline') score += 50;
+      if (sameSegHit) score += 40;
+      else if (nearSegHit) score += 20;
+      if (groupDocMaps.every(m => m.get(docId).exactHit)) score += 15;
+      if (normQuery(title).includes(norm)) score += 25;
+      if (hasTsFlag) score += 5;
+
+      scoredDocs.push({
+        docId, yid, title, speaker, category, trType,
+        hasTimestamps: Boolean(hasTsFlag),
+        hasAudio: Boolean(hasAudioFlag),
+        durationStr: durStr || '',
+        bestSegIdx,
+        bestStartSec,
+        sameSegHit,
+        score
+      });
+    });
+
+    scoredDocs.sort((a, b) => b.score - a.score);
+    const totalLessonsMatched = scoredDocs.length;
+    const topSlice = scoredDocs.slice(0, limit);
+
+    // Fetch verbatim excerpts from the top matched lesson JSONs in parallel (tiny ~25KB files)
+    const e = eng();
+    const hydrated = await Promise.all(topSlice.map(async doc => {
+      const tr = await fetchLessonTranscriptCached(doc.yid);
+      let excerptRaw = '';
+      let segStart = doc.hasTimestamps && doc.bestStartSec >= 0 ? doc.bestStartSec : null;
+      let segTs = '';
+      let matchedSegIdx = doc.bestSegIdx;
+
+      if (tr && Array.isArray(tr.segments) && tr.segments.length) {
+        const segs = tr.segments;
+        // Try the indexed segment first, then scan for the sharpest full-query match in this lesson
+        let chosen = (matchedSegIdx >= 0 && segs[matchedSegIdx]) ? segs[matchedSegIdx] : null;
+        const textOf = s => (s && (s.content_ur || s.content || '')) || '';
+        const matchesAll = s => (e && e.matchesDiacriticAware) ? e.matchesDiacriticAware(textOf(s), q) : normQuery(textOf(s)).includes(norm);
+
+        if (!chosen || !matchesAll(chosen)) {
+          for (let i = 0; i < segs.length; i++) {
+            if (matchesAll(segs[i])) {
+              chosen = segs[i];
+              matchedSegIdx = i;
+              break;
+            }
+          }
+        }
+        // For short 3-6s VTT cues, join immediate +/-1 neighbor cues into a coherent readable snippet while preserving the matched cue's exact timestamp
+        if (chosen) {
+          const hasSt = tr.hasTimestamps !== false && chosen.start_time !== null && chosen.start_time !== undefined && Number.isFinite(Number(chosen.start_time));
+          segStart = hasSt ? Math.max(0, Math.floor(Number(chosen.start_time))) : null;
+          segTs = hasSt ? (chosen.formatted_timestamp || fmtTime(segStart, false)) : '';
+          const txt = textOf(chosen);
+          if (hasSt && txt.length < 120 && segs.length > 1) {
+            const parts = [];
+            if (matchedSegIdx > 0) parts.push(textOf(segs[matchedSegIdx - 1]));
+            parts.push(txt);
+            if (matchedSegIdx + 1 < segs.length) parts.push(textOf(segs[matchedSegIdx + 1]));
+            excerptRaw = parts.filter(Boolean).join(' ');
+          } else {
+            excerptRaw = txt;
+          }
+        }
+      }
+
+      return {
+        youtubeId: doc.yid,
+        videoId: `yt-auto-vid-${doc.yid}`,
+        videoTitle: doc.title,
+        speaker: doc.speaker,
+        category: doc.category,
+        transcriptType: doc.trType,
+        hasTimestamps: doc.hasTimestamps && segStart !== null,
+        hasAudio: doc.hasAudio,
+        startSec: segStart,
+        timestamp: segTs,
+        excerptUr: excerptRaw || doc.title,
+        excerptHtml: extractHighlightedSnippet(excerptRaw || doc.title, q, 240)
+      };
+    }));
+
+    return {
+      matches: hydrated,
+      totalLessonsMatched,
+      manifest,
+      engineLabel: 'Sharded Full-Text Index'
+    };
+  }
+
+  // Fixed legacy fallback over spoken-segments-index.json (reads row.u + row.r instead of timestamp row.t!)
+  async function searchStaticSpokenSegmentsFallback(q) {
+    if (!_staticSpokenSegmentsCache) {
+      const j = await fetchPortalJsonFirst('api/jamiat-tube/spoken-segments-index.json');
+      _staticSpokenSegmentsCache = (j && Array.isArray(j.segments)) ? j.segments : [];
     }
     const list = _staticSpokenSegmentsCache || [];
     const e = eng();
-    const norm = e && e.normalizeSearch ? e.normalizeSearch(q) : q.toLowerCase().trim();
-    const toks = norm.split(/\s+/).filter(Boolean);
+    const c = core();
+    const allItems = (c && c.getAllItems) ? c.getAllItems() : [];
+    const byYid = new Map();
+    allItems.forEach(x => { if (x && x.youtubeId && !byYid.has(x.youtubeId)) byYid.set(x.youtubeId, x); });
+
     const hits = [];
-    for (let i = 0; i < list.length && hits.length < 30; i++) {
+    for (let i = 0; i < list.length && hits.length < 40; i++) {
       const row = list[i];
-      const hay = e && e.normalizeSearch ? e.normalizeSearch(`${row.t || ''} ${row.title || ''}`) : `${row.t || ''}`.toLowerCase();
-      if (toks.every(tk => hay.includes(tk))) {
+      const itemMeta = byYid.get(row.y);
+      const bodyText = row.u || row.text || '';
+      const romanText = row.r || '';
+      const titleText = (itemMeta && itemMeta.title) || row.title || '';
+      const hay = `${bodyText} ${romanText} ${titleText}`;
+      const matched = (e && e.matchesDiacriticAware)
+        ? e.matchesDiacriticAware(hay, q)
+        : normQuery(hay).includes(normQuery(q));
+      if (matched) {
+        const hasTs = row.s !== null && row.s !== undefined && Number(row.s) >= 0 && row.t !== '';
+        const sec = hasTs ? Number(row.s) : null;
         hits.push({
           youtubeId: row.y,
-          videoId: `yt-auto-vid-${row.y}`,
-          videoTitle: row.title || '',
-          speaker: row.speaker || '',
-          startSec: Number(row.s || 0),
-          timestamp: fmtTime(row.s || 0, false),
-          excerptUr: row.t || ''
+          videoId: (itemMeta && itemMeta.id) || `yt-auto-vid-${row.y}`,
+          videoTitle: titleText,
+          speaker: (itemMeta && itemMeta.speaker) || row.speaker || '',
+          transcriptType: row.k || 'verified_final_timed',
+          hasTimestamps: hasTs,
+          startSec: sec,
+          timestamp: hasTs ? (row.t || fmtTime(sec, false)) : '',
+          excerptUr: bodyText,
+          excerptHtml: extractHighlightedSnippet(bodyText, q, 240)
         });
       }
     }
     return hits;
   }
+
+  window.setGlobalTranscriptSearchScope = function (scope) {
+    _globalSearchScope = scope || 'all';
+    window.runGlobalTranscriptSearchNow();
+  };
 
   window.runGlobalTranscriptSearchNow = async function () {
     const inp = document.getElementById('jtGlobalTranscriptSearchInput');
@@ -991,26 +1376,45 @@
       return;
     }
 
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     panel.classList.add('open');
-    panel.innerHTML = '<div style="padding:14px; text-align:center; color:var(--yt-text-muted);"><i class="fas fa-spinner fa-spin"></i> ۸۴۳ تفریغ شدہ دروس کے ۱۰٬۴۶۸ ملفوظات میں تلاش جاری ہے...</div>';
+    panel.innerHTML = '<div style="padding:14px; text-align:center; color:var(--yt-text-muted);"><i class="fas fa-spinner fa-spin"></i> مصدقہ تفریغات کے مکمل متن میں تلاش جاری ہے...</div>';
 
     let results = [];
-    let engineLabel = 'Rust SQLite FTS5';
+    let totalMatched = 0;
+    let engineLabel = 'Sharded Full-Text Index';
+
     try {
-      const res = await apiJson(`/api/jamiat-tube/transcripts/search?q=${encodeURIComponent(q)}&limit=30`);
-      if (res.ok && Array.isArray(res.data.matches)) {
-        results = res.data.matches;
+      // Primary: lightning-fast client-side sharded inverted full-text index (100% static-compatible, zero dead-tunnel latency!)
+      const sharded = await searchShardedTranscriptIndex(q, { limit: 24, scope: _globalSearchScope });
+      if (sharded) {
+        results = sharded.matches;
+        totalMatched = sharded.totalLessonsMatched;
+        engineLabel = 'مکمل تفریغی انڈیکس';
       } else {
         engineLabel = 'Static Spoken Index';
         results = await searchStaticSpokenSegmentsFallback(q);
+        totalMatched = results.length;
       }
     } catch (_) {
       engineLabel = 'Static Spoken Index';
       results = await searchStaticSpokenSegmentsFallback(q);
+      totalMatched = results.length;
     }
 
+    const elapsedMs = Math.max(1, Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0));
+
+    const scopeBarHtml = `
+      <div class="jt-search-scope-row" role="group" aria-label="تلاش کی قسم">
+        <button type="button" class="jt-search-scope-chip ${_globalSearchScope === 'all' ? 'active' : ''}" onclick="setGlobalTranscriptSearchScope('all')">تمام تفریغات</button>
+        <button type="button" class="jt-search-scope-chip ${_globalSearchScope === 'verified' ? 'active' : ''}" onclick="setGlobalTranscriptSearchScope('verified')">✅ مصدقہ مکمل تفریغات</button>
+        <button type="button" class="jt-search-scope-chip ${_globalSearchScope === 'timed' ? 'active' : ''}" onclick="setGlobalTranscriptSearchScope('timed')">⏱️ وقت نشان والے دروس</button>
+        <button type="button" class="jt-search-scope-chip ${_globalSearchScope === 'salafi_booklets' ? 'active' : ''}" onclick="setGlobalTranscriptSearchScope('salafi_booklets')">📚 خطبات و دروس شیخ عبد السلام سلفی حفظہ اللہ</button>
+      </div>
+    `;
+
     if (!results.length) {
-      panel.innerHTML = `<div style="padding:16px; text-align:center; color:var(--yt-text-muted);">«${esc(q)}» کے مطابق تفریغ شدہ دروس میں کوئی ملفوظ نہیں ملا۔</div>`;
+      panel.innerHTML = `${scopeBarHtml}<div style="padding:16px; text-align:center; color:var(--yt-text-muted);">«${esc(q)}» کے مطابق تفریغ شدہ دروس کے متن میں کوئی نتیجہ نہیں ملا۔</div>`;
       return;
     }
 
@@ -1018,41 +1422,56 @@
     const allItems = (c && c.getAllItems) ? c.getAllItems() : [];
 
     panel.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.82rem; color:var(--yt-text-sub);">
-        <span><strong>${urNum(results.length)}</strong> ملفوظی مقامات ملے (${esc(engineLabel)}) — کسی بھی عبارت پر کلک کر کے عین اسی سیکنڈ سے درس سنیں</span>
+      ${scopeBarHtml}
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; font-size:0.82rem; color:var(--yt-text-sub);">
+        <span><strong>${urNum(totalMatched)}</strong> دروس میں «<strong>${esc(q)}</strong>» ملا (ابتدائی ${urNum(results.length)} نتائج • ${urNum(elapsedMs)} ms • ${esc(engineLabel)})</span>
         <button type="button" class="jt-pill-btn" style="padding:2px 9px;" onclick="clearGlobalTranscriptSearch()">بند کریں</button>
       </div>
       ${results.map(hit => {
         const matchedItem = allItems.find(x => x.youtubeId === hit.youtubeId || x.id === hit.videoId);
         const playId = matchedItem ? matchedItem.id : hit.videoId;
-        const sec = Math.max(0, Math.floor(Number(hit.startSec || 0)));
-        const excerpt = esc(hit.excerptUr || hit.snippetUr || '');
+        const hasTs = Boolean(hit.hasTimestamps && hit.startSec !== null && hit.startSec !== undefined);
+        const secArg = hasTs ? Math.max(0, Math.floor(Number(hit.startSec))) : -1;
+        const badgeHtml = hasTs
+          ? `<span class="jt-seg-time">${esc(hit.timestamp || fmtTime(secArg, false))}</span>`
+          : `<span class="jt-seg-time untimed-pill">📜 کتابی متن (بغیر وقت نشان)</span>`;
+        const typeTag = hit.transcriptType === 'chapter_outline'
+          ? '<span style="font-size:0.72rem; color:#b45309; margin-right:6px;">[فہرستِ مضامین]</span>'
+          : '';
+        const excerptHtml = hit.excerptHtml || esc(hit.excerptUr || hit.snippetUr || '');
+        const safeQAttr = esc(q).replace(/'/g, '&#39;');
         return `
-          <div class="jt-gts-hit jt-fts-hit-card" onclick="openFtsTranscriptHit('${esc(playId)}', ${sec}, '${esc(q)}')">
+          <div class="jt-gts-hit jt-fts-hit-card" data-yt-id="${esc(hit.youtubeId)}" data-has-ts="${hasTs ? '1' : '0'}" onclick="openFtsTranscriptHit('${esc(playId)}', ${secArg}, '${safeQAttr}', ${hasTs ? 'true' : 'false'})">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div style="font-weight:800; color:var(--yt-emerald); font-size:0.95rem;">
-                <span class="jt-seg-time">${esc(hit.timestamp || fmtTime(sec, false))}</span>
+                ${badgeHtml}
                 <span style="margin-right:7px;">${esc((matchedItem && matchedItem.title) || hit.videoTitle || hit.title || hit.youtubeId)}</span>
+                ${typeTag}
               </div>
               <span style="font-size:0.78rem; color:var(--yt-text-sub);">🎙️ ${esc((matchedItem && matchedItem.speaker) || hit.speaker || '')}</span>
             </div>
-            <div style="margin-top:5px; font-size:0.92rem; line-height:1.8;">${excerpt}</div>
+            <div style="margin-top:5px; font-size:0.92rem; line-height:1.85;">${excerptHtml}</div>
           </div>
         `;
       }).join('')}
     `;
   };
 
-  window.openFtsTranscriptHit = function (videoId, startSec, queryText) {
+  window.openFtsTranscriptHit = function (videoId, startSec, queryText, hasTimestamp) {
+    const validTs = hasTimestamp !== false && startSec !== null && startSec !== undefined && Number(startSec) >= 0;
     if (window.playYtItem) {
-      window.playYtItem(videoId, startSec);
+      window.playYtItem(videoId, validTs ? Math.floor(Number(startSec)) : 0);
       setTimeout(() => {
+        if (window.switchJtWorkspaceTab) window.switchJtWorkspaceTab('transcript');
         const inLessonInp = document.getElementById('jtTranscriptSearchInput');
         if (inLessonInp && queryText) {
           inLessonInp.value = queryText;
           if (window.onJtTranscriptSearchInput) window.onJtTranscriptSearchInput(queryText);
+          setTimeout(() => {
+            if (window.scrollToFirstTranscriptMatch) window.scrollToFirstTranscriptMatch();
+          }, 260);
         }
-      }, 600);
+      }, 650);
     }
   };
 
@@ -1071,6 +1490,15 @@
       return;
     }
 
+    const hasTs = e && e.transcriptHasVerifiedTimestamps
+      ? e.transcriptHasVerifiedTimestamps(tr)
+      : (tr.hasTimestamps !== false && tr.segments.some(s => s && s.start_time !== null && s.start_time !== undefined));
+
+    if (fmt === 'srt' && !hasTs) {
+      toast('⚠️ اس درس میں مصدقہ وقت نشان (timestamps) موجود نہیں؛ فرضی SRT کے بجائے MD یا TXT ڈاؤن لوڈ کریں');
+      return;
+    }
+
     const title = (item && item.title) || tr.title || 'درس جمعیت ٹیوب';
     const speaker = (item && item.speaker) || tr.speaker || 'صوبائی جمعیت اہل حدیث ممبئی';
     const ytId = (item && item.youtubeId) || tr.youtubeId || 'lesson';
@@ -1078,7 +1506,7 @@
 
     const pickText = seg => track === 'ar'
       ? (seg.content_ar || seg.content_ur || seg.content || '')
-      : (track === 'both'
+      : (track === 'both' && seg.content_ar && seg.content_ar !== (seg.content_ur || seg.content)
           ? `${seg.content_ur || seg.content || ''}\n${seg.content_ar || ''}`.trim()
           : (seg.content_ur || seg.content || ''));
 
@@ -1087,7 +1515,8 @@
       const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
       const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const ss = String(Math.floor(sec % 60)).padStart(2, '0');
-      return `${hh}:${mm}:${ss},000`;
+      const ms = String(Math.round((sec - Math.floor(sec)) * 1000)).padStart(3, '0');
+      return `${hh}:${mm}:${ss},${ms}`;
     };
 
     if (fmt === 'print') {
@@ -1097,8 +1526,9 @@
         return;
       }
       const rows = tr.segments.map(seg => {
-        const st = Math.floor(Number(seg.start_time || 0));
-        return `<p style="margin:0 0 12px 0; line-height:2;"><strong style="color:#0a5c36; font-family:monospace;">[${fmtTime(st, false)}]</strong> ${esc(pickText(seg))}</p>`;
+        const segHasTs = hasTs && seg.start_time !== null && seg.start_time !== undefined;
+        const prefix = segHasTs ? `<strong style="color:#0a5c36; font-family:monospace;">[${fmtTime(Math.floor(Number(seg.start_time)), false)}]</strong> ` : '';
+        return `<p style="margin:0 0 12px 0; line-height:2;">${prefix}${esc(pickText(seg))}</p>`;
       }).join('');
       win.document.write(`<!DOCTYPE html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} — کتابی تفریغ</title></head><body style="font-family:'Noto Nastaliq Urdu','Amiri',serif; max-width:820px; margin:32px auto; padding:24px; color:#1c1917;"><div style="border-bottom:3px double #0a5c36; padding-bottom:14px; margin-bottom:20px;"><div style="color:#0a5c36; font-weight:700;">جمعیت ٹیوب • صوبائی جمعیت اہلِ حدیث ممبئی (@SubaiJamiatAhleHadeesMumbai)</div><h1 style="margin:8px 0; font-size:1.55rem;">${esc(title)}</h1><div>🎙️ مقرر: <strong>${esc(speaker)}</strong></div></div>${rows}<script>setTimeout(()=>window.print(),350);<\/script></body></html>`);
       win.document.close();
@@ -1110,15 +1540,18 @@
     let ext = fmt;
 
     if (fmt === 'srt') {
-      content = tr.segments.map((seg, i) => {
+      content = tr.segments.filter(s => s.start_time !== null && s.start_time !== undefined).map((seg, i) => {
         const st = Number(seg.start_time || 0);
-        const en = Number(seg.end_time || (st + 8));
+        const en = Number(seg.end_time || (st + 6));
         return `${i + 1}\n${toSrtTime(st)} --> ${toSrtTime(en)}\n${pickText(seg)}\n`;
       }).join('\n');
       mime = 'application/x-subrip;charset=utf-8';
     } else if (fmt === 'md') {
       const header = `# ${title}\n\n- **مقرر:** ${speaker}\n- **ناشر:** جمعیت ٹیوب — صوبائی جمعیت اہلِ حدیث ممبئی (@SubaiJamiatAhleHadeesMumbai)\n- **ربط:** https://www.youtube.com/watch?v=${ytId}\n\n---\n\n`;
-      content = header + tr.segments.map(seg => `**[${fmtTime(seg.start_time || 0, false)}]** ${pickText(seg)}`).join('\n\n');
+      content = header + tr.segments.map(seg => {
+        const segHasTs = hasTs && seg.start_time !== null && seg.start_time !== undefined;
+        return segHasTs ? `**[${fmtTime(seg.start_time, false)}]** ${pickText(seg)}` : pickText(seg);
+      }).join('\n\n');
       mime = 'text/markdown;charset=utf-8';
     } else if (fmt === 'json') {
       content = JSON.stringify(tr, null, 2);
@@ -1126,7 +1559,10 @@
     } else {
       ext = 'txt';
       content = `${title}\nمقرر: ${speaker}\nجمعیت ٹیوب (@SubaiJamiatAhleHadeesMumbai)\n\n` +
-        tr.segments.map(seg => `[${fmtTime(seg.start_time || 0, false)}] ${pickText(seg)}`).join('\n');
+        tr.segments.map(seg => {
+          const segHasTs = hasTs && seg.start_time !== null && seg.start_time !== undefined;
+          return segHasTs ? `[${fmtTime(seg.start_time, false)}] ${pickText(seg)}` : pickText(seg);
+        }).join('\n');
     }
 
     const blob = new Blob([content], { type: mime });
@@ -1309,20 +1745,78 @@
     }
   };
 
-  async function hydrateAuthorizedAudioCatalog() {
+  let _audioCatalogCache = [];
+  let _audioHubQuery = '';
+  let _audioHubSourceFilter = 'all'; // all | playable | drive_folder1 | drive_folder2
+  let _audioHubRenderLimit = 24;
+  let _audioHubSearchDebounce = null;
+  let _audioHubLiveStreamBase = null;
+
+  async function hydrateAuthorizedAudioCatalog(forceRefresh) {
+    if (_audioCatalogCache.length && !forceRefresh) return _audioCatalogCache;
+    const byYt = new Map();
+
+    // 1. Load verified static authorized audio catalog (always available on GitHub Pages & local staging!)
+    const staticCat = await fetchPortalJsonFirst('api/jamiat-tube/authorized-audio-catalog.json');
+    if (staticCat && Array.isArray(staticCat.items)) {
+      if (staticCat.liveStreamBase) _audioHubLiveStreamBase = String(staticCat.liveStreamBase).replace(/\/+$/, '');
+      staticCat.items.forEach(a => {
+        if (!a || !a.youtubeId) return;
+        byYt.set(a.youtubeId, Object.assign({}, a));
+      });
+    }
+
+    // 2. Also probe same-origin / live server authorized audio catalog (e.g. local staging or active Rust backend)
     try {
       const res = await apiJson('/api/jamiat-tube/public/authorized-audio-catalog');
-      const items = (res.ok && Array.isArray(res.data.items)) ? res.data.items : [];
-      const badge = document.getElementById('tabBadgeAudio');
-      if (badge) badge.textContent = urNum(items.length);
-      const c = core();
-      if (c && c.setAuthorizedAudioMap && items.length) {
-        c.setAuthorizedAudioMap(items);
+      if (res.ok && Array.isArray(res.data.items)) {
+        res.data.items.forEach(a => {
+          const yid = a.youtubeId || (a.videoId || '').replace(/^yt-auto-vid-/, '');
+          const prev = yid ? (byYt.get(yid) || {}) : {};
+          const merged = Object.assign({}, prev, a, {
+            youtubeId: yid || prev.youtubeId || '',
+            playableStream: Boolean(a.authorizedAudioUrl || a.audioStreamUrl),
+            authorizedAudioUrl: a.authorizedAudioUrl || a.audioStreamUrl || prev.authorizedAudioUrl || ''
+          });
+          if (merged.youtubeId) byYt.set(merged.youtubeId, merged);
+        });
       }
-      return items;
-    } catch (_) {
-      return [];
+    } catch (_) {}
+
+    const items = Array.from(byYt.values());
+    _audioCatalogCache = items;
+
+    const badge = document.getElementById('tabBadgeAudio');
+    if (badge) badge.textContent = urNum(items.length);
+
+    const c = core();
+    const playableRows = items.filter(x => Boolean(x.authorizedAudioUrl));
+    if (c && c.setAuthorizedAudioMap && playableRows.length) {
+      c.setAuthorizedAudioMap(playableRows);
     }
+    // Also attach verified Drive audio metadata to catalog items so Watch Theater reflects exact verified status
+    if (c && c.getAllItems) {
+      const all = c.getAllItems();
+      all.forEach(v => {
+        if (!v || !v.youtubeId) return;
+        const m = byYt.get(v.youtubeId);
+        if (m) {
+          v.authorizedAudioMeta = {
+            availableOnDrive: Boolean(m.driveFileId || m.availableOnDrive),
+            driveFileId: m.driveFileId || '',
+            filename: m.filename || '',
+            mimeType: m.mimeType || 'audio/mpeg',
+            sizeBytes: m.sizeBytes || 0,
+            accessStatus: m.accessStatus || 'private_drive_requires_authorized_host_or_proxy'
+          };
+          if (m.authorizedAudioUrl) {
+            v.authorizedAudioUrl = m.authorizedAudioUrl;
+            v.hasAuthorizedAudio = true;
+          }
+        }
+      });
+    }
+    return items;
   }
 
   window.playLessonDirectlyInAudioMode = function (videoId) {
@@ -1333,73 +1827,256 @@
       if (e && !e.state.audioOnlyActive && window.toggleJtAuthorizedAudioOnly) {
         window.toggleJtAuthorizedAudioOnly();
       }
-    }, 350);
+    }, 400);
   };
 
-  window.renderJtAudioHubTab = async function () {
+  window.onJtAudioHubSearchInput = function (val) {
+    _audioHubQuery = String(val || '');
+    _audioHubRenderLimit = 24;
+    clearTimeout(_audioHubSearchDebounce);
+    _audioHubSearchDebounce = setTimeout(() => {
+      window.renderJtAudioHubTab(true);
+    }, 200);
+  };
+
+  window.setJtAudioHubSourceFilter = function (flt) {
+    _audioHubSourceFilter = flt || 'all';
+    _audioHubRenderLimit = 24;
+    window.renderJtAudioHubTab(true);
+  };
+
+  window.loadMoreJtAudioHubCards = function () {
+    _audioHubRenderLimit += 24;
+    window.renderJtAudioHubTab(true);
+  };
+
+  function bindAudioHubMediaSessionAndExclusivity(containerEl, itemsByYt) {
+    if (!containerEl) return;
+    const e = eng();
+    containerEl.querySelectorAll('audio[data-jt-yt-id]').forEach(aud => {
+      if (aud.dataset.msBound) return;
+      aud.dataset.msBound = '1';
+      const yid = aud.getAttribute('data-jt-yt-id');
+      const item = itemsByYt.get(yid);
+      if (e && e.syncMediaSessionForAudio && item) {
+        e.syncMediaSessionForAudio(aud, item);
+      }
+      aud.addEventListener('play', () => {
+        document.querySelectorAll('audio').forEach(other => {
+          if (other !== aud && !other.paused) {
+            try { other.pause(); } catch (_) {}
+          }
+        });
+      });
+    });
+  }
+
+  let _lastSyncedTopSearch = '';
+
+  window.renderJtAudioHubTab = async function (fromAudioSearch) {
     const box = document.getElementById('jtAudioHubContainer');
     if (!box) return;
     const items = await hydrateAuthorizedAudioCatalog();
     const c = core();
     const allLessons = (c && c.getAllItems ? c.getAllItems() : []).filter(x => !x.isReel && x.type !== 'playlist_item');
 
-    const attachBarHtml = `
-      <div style="padding:14px 18px; background:var(--yt-surface); border:1px solid var(--yt-border); border-radius:16px; margin-bottom:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="font-size:0.9rem;">
-          <strong style="color:var(--yt-emerald);"><i class="fas fa-plus-circle"></i> کسی موجودہ درس کی الگ مجاز اصل آڈیو فائل شامل کریں:</strong>
-          <span style="color:var(--yt-text-sub);"> (تصدیق شدہ علمائے کرام اور میڈیا ایڈمن کے لیے)</span>
+    // Sync with top gallery search query whenever #ytSearchInput changes
+    const topSearchEl = document.getElementById('ytSearchInput');
+    if (!fromAudioSearch && topSearchEl) {
+      const topVal = topSearchEl.value || '';
+      if (topVal !== _lastSyncedTopSearch) {
+        _lastSyncedTopSearch = topVal;
+        _audioHubQuery = topVal;
+      }
+    }
+
+    const q = (_audioHubQuery || '').trim();
+    const e = eng();
+    const audioYtSet = new Set(items.map(x => x.youtubeId).filter(Boolean));
+    const itemsByYt = new Map(items.map(x => [x.youtubeId, x]));
+
+    let filtered = items.slice();
+    if (_audioHubSourceFilter === 'playable') {
+      filtered = filtered.filter(a => Boolean(a.authorizedAudioUrl));
+    } else if (_audioHubSourceFilter === 'drive_folder1') {
+      filtered = filtered.filter(a => a.source === 'drive_folder1_youtube_tafreegh');
+    } else if (_audioHubSourceFilter === 'drive_folder2') {
+      filtered = filtered.filter(a => a.source === 'drive_folder2_sheikh_salafi');
+    }
+
+    let matchedExcerptsByYt = new Map();
+    if (q.length >= 2) {
+      // 1. Metadata match (title, speaker, category, filename)
+      const metaHitIds = new Set();
+      filtered.forEach(a => {
+        const hay = `${a.title || ''} ${a.speaker || ''} ${a.category || ''} ${a.filename || ''}`;
+        const ok = (e && e.matchesDiacriticAware) ? e.matchesDiacriticAware(hay, q) : normQuery(hay).includes(normQuery(q));
+        if (ok) metaHitIds.add(a.youtubeId);
+      });
+      // 2. Full-text transcript match restricted to lessons in the Audio Hub!
+      try {
+        const trSearch = await searchShardedTranscriptIndex(q, { limit: 60, scope: 'all', onlyYoutubeIds: audioYtSet });
+        if (trSearch && Array.isArray(trSearch.matches)) {
+          trSearch.matches.forEach(m => {
+            if (m && m.youtubeId) {
+              metaHitIds.add(m.youtubeId);
+              matchedExcerptsByYt.set(m.youtubeId, m);
+            }
+          });
+        }
+      } catch (_) {}
+      filtered = filtered.filter(a => metaHitIds.has(a.youtubeId));
+      // Put lessons with direct transcript text hits or title hits first
+      filtered.sort((a, b) => (matchedExcerptsByYt.has(b.youtubeId) ? 1 : 0) - (matchedExcerptsByYt.has(a.youtubeId) ? 1 : 0));
+    }
+
+    const playableCount = items.filter(a => Boolean(a.authorizedAudioUrl)).length;
+    const f1Count = items.filter(a => a.source === 'drive_folder1_youtube_tafreegh').length;
+    const f2Count = items.filter(a => a.source === 'drive_folder2_sheikh_salafi').length;
+
+    const toolbarHtml = `
+      <div class="jt-audio-hub-toolbar">
+        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:240px;">
+          <label for="jtAudioHubSearchInput" class="sr-only">صوتی دروس اور تفریغی متن میں تلاش</label>
+          <input
+            type="search"
+            id="jtAudioHubSearchInput"
+            class="jt-audio-hub-search-input"
+            value="${esc(_audioHubQuery)}"
+            placeholder="صوتی دروس کے عنوان، مقرر یا مکمل تفریغی متن میں تلاش کریں (مثلاً: اللہ، سورۃ الحجرات، توحید)..."
+            oninput="onJtAudioHubSearchInput(this.value)"
+          />
+          ${q ? `<button type="button" class="jt-pill-btn" onclick="onJtAudioHubSearchInput('')">صاف کریں</button>` : ''}
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:260px; justify-content:flex-end;">
-          <select id="jtPublicPickAudioLessonSel" class="yt-select" style="max-width:380px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'all' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('all')">کل مصدقہ (${urNum(items.length)})</button>
+          ${playableCount > 0 ? `<button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'playable' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('playable')">▶️ فوری پلے ایبل (${urNum(playableCount)})</button>` : ''}
+          <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'drive_folder1' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('drive_folder1')">🎙️ جمعیت یوٹیوب تفریغ (${urNum(f1Count)})</button>
+          <button type="button" class="jt-search-scope-chip ${_audioHubSourceFilter === 'drive_folder2' ? 'active' : ''}" onclick="setJtAudioHubSourceFilter('drive_folder2')">📚 شیخ عبد السلام سلفی (${urNum(f2Count)})</button>
+        </div>
+      </div>
+    `;
+
+    const archiveNoticeHtml = playableCount === 0 && items.length > 0 ? `
+      <div class="jt-transcript-notice" style="background:rgba(245,158,11,0.09); border-color:rgba(245,158,11,0.32); margin-bottom:14px;">
+        <span><i class="fas fa-info-circle" style="color:#b45309;"></i> <strong>آڈیو رسائی کی مصدقہ صورتحال:</strong> تمام ${urNum(items.length)} دروس کی مجاز اصل آڈیو فائلیں (MP3) گوگل ڈرائیو آرکائیو میں شناخت و تصدیق کے ساتھ محفوظ ہیں۔ چونکہ اصل ڈرائیو فولڈرز نجی (Private) ہیں، عوامی ویب سائٹ سے براہِ راست آڈیو چلانے کے لیے مجاز آڈیو سرور/CDN کی منظوری درکار ہے (اسٹیجنگ سرور پر مجاز آڈیو پلے بیک و موبائل بیک گراؤنڈ پلے بیک مکمل طور پر فعال ہے)۔ فی الوقت ہر درس کی ویڈیو اور مکمل مصدقہ تفریغ فوری کھولی اور تلاش کی جا سکتی ہے۔</span>
+      </div>
+    ` : '';
+
+    const attachBarHtml = `
+      <div style="padding:12px 16px; background:var(--yt-surface); border:1px solid var(--yt-border); border-radius:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="font-size:0.86rem;">
+          <strong style="color:var(--yt-emerald);"><i class="fas fa-plus-circle"></i> کسی موجودہ درس کی الگ مجاز اصل آڈیو فائل منسلک کریں:</strong>
+          <span style="color:var(--yt-text-sub);"> (تصدیق شدہ علمائے کرام اور میڈیا ایڈمن)</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:240px; justify-content:flex-end;">
+          <select id="jtPublicPickAudioLessonSel" class="yt-select" style="max-width:340px;">
             ${allLessons.slice(0, 80).map(v => `<option value="${esc(v.id)}">${esc(v.title)} — ${esc(v.speaker || '')}</option>`).join('')}
           </select>
-          <button type="button" class="yt-create-btn" style="padding:7px 16px; font-size:0.86rem;" onclick="openAttachAuthorizedAudioModal(document.getElementById('jtPublicPickAudioLessonSel').value)">
-            <i class="fas fa-headphones-alt"></i> + مجاز آڈیو منسلک کریں
+          <button type="button" class="yt-create-btn" style="padding:7px 14px; font-size:0.84rem;" onclick="openAttachAuthorizedAudioModal(document.getElementById('jtPublicPickAudioLessonSel').value)">
+            <i class="fas fa-headphones-alt"></i> + مجاز آڈیو
           </button>
         </div>
       </div>
     `;
 
-    if (!items.length) {
+    if (!filtered.length) {
       box.innerHTML = `
-        ${attachBarHtml}
+        ${toolbarHtml}
+        ${archiveNoticeHtml}
         <div style="padding:36px; text-align:center; background:var(--yt-surface); border:1px dashed var(--yt-border); border-radius:18px; color:var(--yt-text-sub);">
-          <i class="fas fa-headphones-alt" style="font-size:2.2rem; color:var(--yt-emerald); margin-bottom:10px; display:block;"></i>
-          <h3 style="margin:0 0 6px 0; color:var(--yt-text);">الگ مجاز اصل آڈیو ذخیرہ</h3>
-          <p style="max-width:640px; margin:0 auto; line-height:1.85;">
-            یوٹیوب کی شرائطِ استعمال کی مکمل پاسداری کے تحت جمعیت ٹیوب کبھی بھی یوٹیوب ویڈیو اسٹریم سے غیر مجاز آڈیو الگ نہیں کرتا۔ جیسے ہی تصدیق شدہ علمائے کرام یا میڈیا ایڈمن کسی درس کے ساتھ اس کی الگ اصل آڈیو ریکارڈنگ (.mp3 / .m4a / .ogg / .wav) منسلک کرتے ہیں، وہ یہاں اور درس کے «صرف آڈیو» ویو فارم پلیئر میں فوراً دستیاب ہو جاتی ہے۔
+          <i class="fas fa-search" style="font-size:2rem; color:var(--yt-emerald); margin-bottom:10px; display:block;"></i>
+          <h3 style="margin:0 0 6px 0; color:var(--yt-text);">${q ? `«${esc(q)}» کے مطابق کوئی صوتی درس یا تفریغی حوالہ نہیں ملا` : 'الگ مجاز اصل آڈیو ذخیرہ'}</h3>
+          <p style="max-width:620px; margin:0 auto; line-height:1.85;">
+            ${q ? 'کوئی دوسرا لفظ یا املا آزمائیں، یا فلٹر کو «کل مصدقہ» پر تبدیل کریں۔' : 'کوئی صوتی ریکارڈ دستیاب نہیں۔'}
           </p>
         </div>
       `;
+      bindAudioHubInputIme();
       return;
     }
 
+    const slice = filtered.slice(0, _audioHubRenderLimit);
+    const remaining = filtered.length - slice.length;
+
     box.innerHTML = `
+      ${toolbarHtml}
+      ${archiveNoticeHtml}
       ${attachBarHtml}
+      <div style="margin-bottom:10px; font-size:0.85rem; color:var(--yt-text-sub);">
+        ${q ? `«<strong>${esc(q)}</strong>» کے لیے <strong>${urNum(filtered.length)}</strong> صوتی دروس/تفریغات ملیں` : `کل <strong>${urNum(filtered.length)}</strong> مصدقہ صوتی دروس`} (نمائش: ${urNum(slice.length)})
+      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;">
-        ${items.map(a => {
-          const streamUrl = a.authorizedAudioUrl || a.audioStreamUrl || `/api/jamiat-tube/public/lesson-audio/${encodeURIComponent(a.videoId)}`;
+        ${slice.map(a => {
+          const streamUrl = a.authorizedAudioUrl || '';
+          const isPlayable = Boolean(streamUrl);
+          const mb = a.sizeBytes ? `${(a.sizeBytes / (1024 * 1024)).toFixed(1)} MB` : '';
+          const hitInfo = matchedExcerptsByYt.get(a.youtubeId);
+          const excerptBox = hitInfo ? `
+            <div style="padding:8px 10px; border-radius:10px; background:rgba(10,92,54,0.06); border-right:3px solid var(--yt-emerald); font-size:0.84rem; line-height:1.75;">
+              ${hitInfo.hasTimestamps && hitInfo.timestamp ? `<span class="jt-seg-time" style="margin-left:6px;">${esc(hitInfo.timestamp)}</span>` : ''}
+              ${hitInfo.excerptHtml || esc(hitInfo.excerptUr || '')}
+            </div>
+          ` : '';
+          const openSecArg = hitInfo && hitInfo.hasTimestamps && hitInfo.startSec !== null ? hitInfo.startSec : 0;
+          const safeQAttr = esc(q).replace(/'/g, '&#39;');
+          const statusPill = isPlayable
+            ? '<span class="jt-audio-status-pill playable"><i class="fas fa-headphones-alt"></i> مجاز اصل آڈیو فعال</span>'
+            : `<span class="jt-audio-status-pill archive-only"><i class="fas fa-archive"></i> مصدقہ ڈرائیو آڈیو ${mb ? `• ${urNum(mb)}` : ''}</span>`;
           return `
-            <div style="padding:16px; background:var(--yt-surface); border:1.5px solid rgba(10,92,54,0.28); border-radius:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 22px rgba(10,92,54,0.06);">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="jt-badge published"><i class="fas fa-headphones-alt"></i> مجاز اصل آڈیو</span>
+            <div style="padding:16px; background:var(--yt-surface); border:1.5px solid rgba(10,92,54,0.24); border-radius:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 22px rgba(10,92,54,0.06);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${statusPill}
                 ${a.duration ? `<span style="font-size:0.8rem; color:var(--yt-text-muted);">${urNum(a.duration)}</span>` : ''}
               </div>
-              <h3 style="margin:0; font-size:1.06rem; line-height:1.6;">${esc(a.title)}</h3>
+              <h3 style="margin:0; font-size:1.04rem; line-height:1.6;">${esc(a.title)}</h3>
               <div style="font-size:0.86rem; color:var(--yt-emerald); font-weight:700;">🎙️ ${esc(a.speaker || 'صوبائی جمعیت اہل حدیث ممبئی')}</div>
-              <audio controls preload="none" src="${esc(streamUrl)}" style="width:100%; height:38px;"></audio>
-              <div style="display:flex; justify-content:space-between; gap:8px;">
-                <button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="playLessonDirectlyInAudioMode('${esc(a.videoId)}')">
-                  <i class="fas fa-wave-square"></i> ویو فارم اسٹڈی پلیئر میں کھولیں
-                </button>
-                <a href="${esc(streamUrl)}" download class="jt-pill-btn" style="text-decoration:none;"><i class="fas fa-download"></i></a>
+              ${excerptBox}
+              ${isPlayable
+                ? `<audio controls loading="lazy" playsinline preload="none" crossorigin="anonymous" data-jt-yt-id="${esc(a.youtubeId)}" src="${esc(streamUrl)}" style="width:100%; height:38px;"></audio>`
+                : ''
+              }
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-top:auto;">
+                ${isPlayable
+                  ? `<button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="playLessonDirectlyInAudioMode('${esc(a.videoId)}')">
+                       <i class="fas fa-wave-square"></i> آڈیو + تفریغ اسٹڈی پلیئر
+                     </button>
+                     <a href="${esc(streamUrl)}" download class="jt-pill-btn" style="text-decoration:none;" title="مجاز آڈیو ڈاؤن لوڈ"><i class="fas fa-download"></i></a>`
+                  : `<button type="button" class="yt-create-btn" style="flex:1; justify-content:center; padding:7px 12px; font-size:0.84rem;" onclick="openFtsTranscriptHit('${esc(a.videoId)}', ${openSecArg}, '${safeQAttr}', ${hitInfo && hitInfo.hasTimestamps ? 'true' : 'false'})">
+                       <i class="fas fa-book-reader"></i> درس + مکمل تفریغ کھولیں
+                     </button>`
+                }
               </div>
             </div>
           `;
         }).join('')}
       </div>
+      ${remaining > 0 ? `
+        <div style="text-align:center; margin-top:18px;">
+          <button type="button" class="yt-create-btn" onclick="loadMoreJtAudioHubCards()" style="padding:9px 24px;">
+            مزید صوتی دروس لوڈ کریں (${urNum(remaining)} باقی)
+          </button>
+        </div>
+      ` : ''}
     `;
+    bindAudioHubInputIme();
+    bindAudioHubMediaSessionAndExclusivity(box, itemsByYt);
   };
+
+  function bindAudioHubInputIme() {
+    const inp = document.getElementById('jtAudioHubSearchInput');
+    if (inp && !inp.dataset.imeBound) {
+      inp.dataset.imeBound = '1';
+      inp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
+          _audioHubQuery = inp.value;
+          window.renderJtAudioHubTab(true);
+        }
+      });
+    }
+  }
 
   // ==========================================================================
   // 7. SLEEP TIMER, STUDY FOCUS MODE, CLIP CUTTER, FAWA'ID, ISTIFTA,
@@ -2281,8 +2958,51 @@
     loadLessonIstiftaAndFawaid(videoId);
   };
 
+  async function hydrateDynamicTranscriptCountsAndIme() {
+    const gtsInp = document.getElementById('jtGlobalTranscriptSearchInput');
+    if (gtsInp && !gtsInp.dataset.imeBound && !gtsInp.getAttribute('onkeydown')) {
+      gtsInp.dataset.imeBound = '1';
+      gtsInp.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
+          window.runGlobalTranscriptSearchNow();
+        }
+      });
+    }
+    const manifest = await loadShardedSearchManifest();
+    if (!manifest) return;
+    const totalCount = Number(manifest.lessonCount || 0);
+    const verifiedFull = Number(manifest.verifiedFullCount || 0);
+    const timedCount = Number(manifest.timedLessonCount || 0);
+    if (totalCount > 0) {
+      const labelSpan = document.querySelector('.jt-gts-bar span:not([data-ft-icon])');
+      if (labelSpan && /تفریغ شدہ دروس/.test(labelSpan.textContent || '')) {
+        labelSpan.textContent = `${urNum(verifiedFull || totalCount)} مصدقہ تفریغ شدہ دروس کے مکمل متن میں تلاش:`;
+      }
+      document.querySelectorAll('.yt-chip').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        if (oc.includes('__transcribed__')) {
+          btn.textContent = `📜 تفریغ شدہ دروس (${urNum(verifiedFull || totalCount)})`;
+        }
+      });
+      if (gtsInp) {
+        gtsInp.placeholder = `کسی بھی آیت، حدیث، فقہی مسئلے یا لفظ کو ${urNum(verifiedFull || totalCount)} مصدقہ دروس (${urNum(timedCount)} وقت نشان + کتابی متون) کے مکمل متن میں تلاش کریں...`;
+      }
+    }
+  }
+
+  window.JamiatTubeSearchAPI = {
+    fnv1a32Utf8,
+    searchShardedTranscriptIndex,
+    searchStaticSpokenSegmentsFallback,
+    hydrateAuthorizedAudioCatalog,
+    loadShardedSearchManifest
+  };
+
   window.onJamiatTubeEngineBooted = function () {
     syncPauseHistoryUi();
+    hydrateDynamicTranscriptCountsAndIme();
     hydrateAuthorizedAudioCatalog();
     loadAndRenderCoursesWithQuizzes();
     window.renderJtCommunityTab();

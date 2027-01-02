@@ -5,6 +5,27 @@ pub const OFFICIAL_CHANNEL_ID: &str = "UCa1cAEfNGnpPnaIqNa_-BJw";
 pub const OFFICIAL_CHANNEL_HANDLE: &str = "@SubaiJamiatAhleHadeesMumbai";
 pub const OFFICIAL_CHANNEL_NAME_UR: &str = "صوبائی جمعیت اہل حدیث ممبئی";
 
+fn canonicalize_token(tok: &str) -> &str {
+    match tok {
+        "سورت" => "سورہ",
+        "زکات" | "زکوت" => "زکوہ",
+        "صلات" | "صلوہ" => "صلاہ",
+        "حیات" => "حیاہ",
+        "الہجرات" => "الحجرات",
+        "ہجرات" => "حجرات",
+        "ابدسلم" | "ادسلم" => "عبدالسلام",
+        "اینیتلہ" => "عنایت",
+        other => other,
+    }
+}
+
+fn is_al_keep_word(tok: &str) -> bool {
+    matches!(
+        tok,
+        "اللہ" | "الہ" | "الہی" | "الا" | "الی" | "التی" | "الذی" | "الذین" | "الایمان"
+    )
+}
+
 /// Normalizes Urdu, Arabic, and Latin text so searches work reliably both WITH and WITHOUT
 /// diacritics (اعراب / تشکیل) and across common Arabic/Urdu letter variants.
 pub fn normalize_search_text(input: &str) -> String {
@@ -13,19 +34,30 @@ pub fn normalize_search_text(input: &str) -> String {
     }
     let replaced = input
         .replace('ﷲ', "اللہ")
+        .replace('ﷺ', " صلی اللہ علیہ وسلم ")
         .replace(['ﻻ', 'ﻼ', 'ﻷ', 'ﻸ', 'ﻹ', 'ﻺ', 'ﻵ', 'ﻶ'], "لا");
 
     let mut out = String::with_capacity(replaced.len());
     let mut prev_space = true;
 
     for ch in replaced.chars() {
+        // ZWNJ acts as a word boundary in Urdu compounds (e.g., سورۃ‌الحجرات -> سورہ الحجرات)
+        if ch == '\u{200C}' {
+            if !prev_space {
+                out.push(' ');
+                prev_space = true;
+            }
+            continue;
+        }
         // Strip Arabic/Urdu harakat, tashkeel, Quranic marks, tatweel, zero-width chars
         if ('\u{064B}'..='\u{065F}').contains(&ch)
             || ch == '\u{0670}'
             || ('\u{06D6}'..='\u{06ED}').contains(&ch)
             || ('\u{0610}'..='\u{061A}').contains(&ch)
             || ch == '\u{0640}'
-            || ('\u{200B}'..='\u{200F}').contains(&ch)
+            || ch == '\u{200B}'
+            || ('\u{200D}'..='\u{200F}').contains(&ch)
+            || ('\u{202A}'..='\u{202E}').contains(&ch)
             || ch == '\u{FEFF}'
         {
             continue;
@@ -33,9 +65,9 @@ pub fn normalize_search_text(input: &str) -> String {
 
         let mapped = match ch {
             'أ' | 'إ' | 'آ' | 'ٱ' | 'ٲ' | 'ٳ' => 'ا',
-            'ي' | 'ى' | 'ے' | 'ئ' | 'ې' => 'ی',
-            'ك' | 'ڪ' => 'ک',
-            'ة' | 'ه' | 'ھ' | 'ۀ' | 'ۃ' => 'ہ',
+            'ي' | 'ى' | 'ے' | 'ئ' | 'ې' | 'ۍ' | 'ێ' => 'ی',
+            'ك' | 'ڪ' | 'ګ' => 'ک',
+            'ة' | 'ه' | 'ھ' | 'ۀ' | 'ۃ' | 'ۂ' => 'ہ',
             'ؤ' => 'و',
             '۰' | '٠' => '0',
             '۱' | '١' => '1',
@@ -48,7 +80,8 @@ pub fn normalize_search_text(input: &str) -> String {
             '۸' | '٨' => '8',
             '۹' | '٩' => '9',
             '،' | '؛' | '؟' | '۔' | ',' | ';' | '?' | '.' | ':' | '!' | '(' | ')' | '['
-            | ']' | '{' | '}' | '"' | '\'' | '«' | '»' | '—' | '–' | '-' | '/' | '|' => ' ',
+            | ']' | '{' | '}' | '"' | '\'' | '«' | '»' | '﴿' | '﴾' | '—' | '–' | '-' | '/'
+            | '|' => ' ',
             other => other.to_lowercase().next().unwrap_or(other),
         };
 
@@ -63,18 +96,56 @@ pub fn normalize_search_text(input: &str) -> String {
         }
     }
 
-    out.trim().to_string()
+    out.trim()
+        .split_whitespace()
+        .map(canonicalize_token)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Expands indexed text with definite-article `ال`-stripped stems so FTS5 queries like
+/// `سورۃ الحجرات` match `سورہ حجرات` and vice versa without losing precision.
+pub fn normalize_for_fts_index(input: &str) -> String {
+    let base = normalize_search_text(input);
+    if base.is_empty() {
+        return base;
+    }
+    let mut extras: Vec<String> = Vec::new();
+    for tok in base.split_whitespace() {
+        if tok.chars().count() >= 4 && tok.starts_with("ال") && !is_al_keep_word(tok) {
+            let stripped = canonicalize_token(&tok["ال".len()..]);
+            if stripped.chars().count() >= 2 {
+                extras.push(stripped.to_string());
+            }
+        }
+    }
+    if extras.is_empty() {
+        base
+    } else {
+        format!("{base} {}", extras.join(" "))
+    }
 }
 
 /// Checks if every normalized token in `query` matches `haystack` (full or partial match,
-/// diacritic-insensitive and diacritic-tolerant).
+/// diacritic-insensitive, orthographic-variant and definite-article tolerant).
 pub fn matches_query_diacritic_aware(haystack: &str, query: &str) -> bool {
     let nq = normalize_search_text(query);
     if nq.is_empty() {
         return true;
     }
-    let nh = normalize_search_text(haystack);
-    nq.split_whitespace().all(|tok| nh.contains(tok))
+    let nh = normalize_for_fts_index(haystack);
+    nq.split_whitespace().all(|tok| {
+        if nh.contains(tok) {
+            return true;
+        }
+        if tok.chars().count() >= 4 && tok.starts_with("ال") && !is_al_keep_word(tok) {
+            let stripped = canonicalize_token(&tok["ال".len()..]);
+            if stripped.chars().count() >= 2 && nh.contains(stripped) {
+                return true;
+            }
+        }
+        false
+    })
 }
 
 pub fn is_excluded_speaker_content(text: &str) -> bool {
@@ -133,6 +204,20 @@ mod tests {
         assert!(matches_query_diacritic_aware(vocalized, "عنایت اللہ مدنی"));
         assert!(matches_query_diacritic_aware(vocalized, "شیخ عنایت"));
         assert!(!matches_query_diacritic_aware(vocalized, "غیر متعلقہ عنوان"));
+    }
+
+    #[test]
+    fn test_urdu_arabic_orthographic_and_definite_article_variants() {
+        let hujurat = "تفسیر سورۃ الحجرات آیت 1 — اللہ اور اس کے رسول ﷺ سے آگے نہ بڑھنے کا حکم";
+        assert!(matches_query_diacritic_aware(hujurat, "سورۃ الحجرات"));
+        assert!(matches_query_diacritic_aware(hujurat, "سورة الحجرات"));
+        assert!(matches_query_diacritic_aware(hujurat, "سورہ حجرات"));
+        assert!(matches_query_diacritic_aware(hujurat, "سورت الحجرات"));
+        assert!(matches_query_diacritic_aware(hujurat, "سورۃ\u{200C}الحجرات"));
+        assert!(matches_query_diacritic_aware(hujurat, "الله"));
+        assert!(matches_query_diacritic_aware(hujurat, "اللہ"));
+        assert!(matches_query_diacritic_aware("زکوٰۃ کے مسائل اور صلاۃ کا حکم", "زکات صلات"));
+        assert!(!matches_query_diacritic_aware(hujurat, "زرتشت فرضی کلمہ"));
     }
 
     #[test]

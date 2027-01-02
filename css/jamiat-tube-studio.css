@@ -993,4 +993,159 @@ body.jt-study-focus-mode .yt-queue-panel {
   .jt-onboard-tabs {
     grid-template-columns: 1fr;
   }
+  .jt-waveform-stage {
+    padding: 18px 12px;
+    min-height: 250px;
+  }
+  .jt-audio-hub-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
+
+/* Verified Untimed Scholarly Prose Transcript Blocks (Sheikh Abdus Salam Salafi v3 & Booklets) */
+.jt-transcript-notice {
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(10, 92, 54, 0.08);
+  border: 1px solid rgba(10, 92, 54, 0.24);
+  color: var(--yt-text, #0f172a);
+  font-size: 0.85rem;
+  line-height: 1.75;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jt-transcript-seg.untimed-block {
+  cursor: default;
+  align-items: flex-start;
+  border-right: 3px solid rgba(201, 168, 76, 0.55);
+}
+.jt-transcript-seg.untimed-block:hover {
+  background: rgba(10, 92, 54, 0.03);
+}
+.jt-transcript-seg.untimed-subheading {
+  background: rgba(10, 92, 54, 0.07);
+  border-right: 4px solid var(--yt-emerald, #0a5c36);
+  font-weight: 800;
+  color: var(--yt-emerald, #0a5c36);
+}
+.jt-transcript-seg.untimed-quran {
+  background: rgba(201, 168, 76, 0.1);
+  border-right: 4px solid #c9a84c;
+  font-family: 'Amiri', serif;
+}
+.jt-seg-time.untimed-pill {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--yt-text-sub, #475569);
+  font-family: inherit;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+.jt-footnotes-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--yt-surface-2, #f8fafc);
+  border: 1px solid var(--yt-border, #e2e8f0);
+}
+.jt-footnotes-box summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--yt-emerald, #0a5c36);
+  font-size: 0.9rem;
+}
+.jt-footnotes-list {
+  margin: 10px 0 0;
+  padding-right: 20px;
+  font-size: 0.85rem;
+  line-height: 1.85;
+  color: var(--yt-text-sub, #334155);
+}
+.jt-footnotes-list li {
+  margin-bottom: 6px;
+}
+
+/* Audio Hub Search Toolbar & Honest Source Availability Pills */
+.jt-audio-hub-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--yt-surface, #fff);
+  border: 1.5px solid rgba(10, 92, 54, 0.22);
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.jt-audio-hub-search-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--yt-border, #cbd5e1);
+  background: var(--yt-surface-2, #f8fafc);
+  color: var(--yt-text, #0f172a);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.jt-audio-hub-search-input:focus {
+  outline: none;
+  border-color: var(--yt-emerald, #0a5c36);
+  box-shadow: 0 0 0 3px rgba(10, 92, 54, 0.14);
+}
+.jt-audio-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.jt-audio-status-pill.playable {
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.jt-audio-status-pill.archive-only {
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.jt-search-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.jt-search-scope-chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--yt-border, #cbd5e1);
+  background: var(--yt-surface, #fff);
+  color: var(--yt-text-sub, #475569);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jt-search-scope-chip.active {
+  background: var(--yt-emerald, #0a5c36);
+  color: #fff;
+  border-color: var(--yt-emerald, #0a5c36);
+}
+.jt-bg-audio-note {
+  font-size: 0.8rem;
+  color: #d1fae5;
+  max-width: 560px;
+  line-height: 1.7;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
