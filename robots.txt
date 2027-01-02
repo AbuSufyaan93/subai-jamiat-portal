@@ -1,8 +1,45 @@
-User-agent: *
+# Subai Jamiat Ahle Hadees Mumbai — RFC 9309 Verified Crawler Policy (2027-01)
+# Note: robots.txt is crawl guidance, never a substitute for server-side authentication.
+
+# 1. Search & AI Discovery Crawlers — Public Approved Content Allowed, Admin/Private Paths Blocked
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 Disallow: /dashboard
 Disallow: /adminLogin
 Disallow: /api/admin
+Disallow: /fatawa-question-admin
+Disallow: /fatawa-answers-list
+Disallow: /__demo/
+Disallow: /__v112/
 
-Sitemap: http://127.0.0.1:5000/sitemap.xml
+# 2. Bulk AI Model-Training Crawlers — Disallowed by Default (Owner Configurable)
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: CCBot
+Disallow: /
+
+# 3. Default General Crawlers
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /adminLogin
+Disallow: /api/admin
+Disallow: /fatawa-question-admin
+Disallow: /fatawa-answers-list
+Disallow: /__demo/
+Disallow: /__v112/
+
+Sitemap: https://www.ahlehadeesmumbai.com/sitemap.xml

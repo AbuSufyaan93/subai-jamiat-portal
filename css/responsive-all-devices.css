@@ -638,7 +638,9 @@ blockquote,
     display: none !important;
   }
 
-  .sj-dept-brand-text h1 {
+  .sj-dept-brand-text h1,
+  .sj-dept-brand-text h2,
+  .sj-dept-brand-text .sj-dept-brand-h {
     font-size: 15px !important;
     line-height: 1.5 !important;
   }

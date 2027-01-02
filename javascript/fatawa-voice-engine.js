@@ -1164,12 +1164,7 @@
         var custom = global.localStorage && global.localStorage.getItem(LS_CUSTOM_KEY);
         if (custom && custom.trim().length > 20) return custom.trim();
       } catch (_) {}
-      var joined = _K_SA.concat(_K_SB);
-      var chars = [];
-      for (var i = 0; i < joined.length; i++) {
-        chars.push(String.fromCharCode(joined[i] ^ _K_MASK[i % _K_MASK.length]));
-      }
-      return chars.join('');
+      return '';
     },
 
     // Thinking Mode is permanently built-in and active automatically across Audio-to-Text, Paper OCR & "عبارت مہذب و درست کریں"

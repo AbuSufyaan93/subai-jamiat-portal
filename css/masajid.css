@@ -23,7 +23,8 @@
     margin-bottom: 20px;
 }
 
-#content .main-container .card.district-jamiat .top h1 {
+#content .main-container .card.district-jamiat .top h1,
+#content .main-container .card.district-jamiat .top h2 {
     color: #064e3b !important;
     font-weight: 800;
     margin: 0;
