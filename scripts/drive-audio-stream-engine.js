@@ -124,6 +124,27 @@ class BoundedTempDiskLru {
     this.entries = new Map();
     this.totalBytes = 0;
     this.hits = 0;
+    this.rehydrateFromDisk();
+  }
+  rehydrateFromDisk() {
+    try {
+      if (!fs.existsSync(this.dir)) return;
+      const files = [];
+      for (const name of fs.readdirSync(this.dir)) {
+        if (!name.endsWith('.mp3') || name.startsWith('.inflight_')) continue;
+        const fp = path.join(this.dir, name);
+        const st = fs.statSync(fp);
+        if (st.isFile() && st.size > 1024) {
+          files.push({ fid: name.slice(0, -4), filePath: fp, size: st.size, mtimeMs: st.mtimeMs });
+        }
+      }
+      files.sort((a, b) => a.mtimeMs - b.mtimeMs);
+      for (const f of files) {
+        this.entries.set(f.fid, { filePath: f.filePath, size: f.size });
+        this.totalBytes += f.size;
+      }
+      this.evictIfNeeded('');
+    } catch (_) {}
   }
   get(driveFileId) {
     const rec = this.entries.get(driveFileId);
@@ -417,7 +438,15 @@ function createDriveAudioStreamEngine(options) {
             this.attempt < this.maxAttempts &&
             /rateLimitExceeded|Quota exceeded|429|500|502|503|timeout/i.test(stderrBuf);
           if (isTransient) {
-            const delayMs = 950 + Math.floor(Math.random() * 250);
+            let delayMs = 1400 + Math.floor(Math.random() * 400);
+            const winMatch = /"window_start_time"\s*:\s*"(\d+)"/.exec(stderrBuf);
+            if (winMatch) {
+              const resetAtMs = (Number(winMatch[1]) + 61) * 1000;
+              const waitUntilReset = resetAtMs - Date.now() + 250 + Math.floor(Math.random() * 350);
+              if (waitUntilReset > 0) {
+                delayMs = Math.min(32000, Math.max(1500, waitUntilReset));
+              }
+            }
             setTimeout(() => {
               if (!this.error && !this.done) this.start();
             }, delayMs);
