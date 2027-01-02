@@ -470,12 +470,14 @@ body *::-webkit-scrollbar-thumb:hover {
   align-items: center;
   gap: 40px;
   padding: 20px 30px;
+  min-height: 130px;
   position: relative;
   background-size: cover;
 }
 
 .header2 .image img {
   max-width: 100%;
+  height: auto;
 }
 
 .header2 .image:first-child img {
@@ -486,11 +488,27 @@ body *::-webkit-scrollbar-thumb:hover {
   max-height: 90px;
 }
 
-/* .header2 .image:nth-child(3) img{
+/* Reserve Unified Action Buttons dimensions in <head> CSS to avoid CLS before footer share-interaction.css loads */
+.sj-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
 
-    max-height:110px;
+.sj-action-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
-} */
+@media screen and (min-width: 992px) {
+  .fatawa-portal-nav-container {
+    min-height: 82px;
+  }
+}
 
 .header2 .image img {
   max-width: 100%;
@@ -854,6 +872,7 @@ body *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     column-gap: 10px;
     row-gap: 10px;
+    min-height: 120px;
   }
 
   .header2 .image {
