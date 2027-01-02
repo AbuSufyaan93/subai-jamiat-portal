@@ -73,14 +73,14 @@
 <!-- own animation js file  -->
 <script defer src="../../javascript/animate.js?v=v18"></script>
 <!-- all page title is same -->
-<title>Subai Jamiat Ahle Hadees Mumbai | صوبائی جمعیت اہل حدیث ممبئی</title>
+
 
 <meta name="keywords" content="Subai Jamiat Ahle Hadees , Ahle hadees , ahle hadees mumbai , masajid in mumbai , صوبائی جمعیت اہل حدیث ممبئی ، اہل حدیث ، اہل حدیث ممبئی , Ahle hadees masajid">
 <meta name="description" content="صوبائی جمعیت اہل حدیث ممبئی ایک دعوتی، تربیتی، اصلاحی اور رفاہی مشن ہے اور دنیا میں امن و سلامتی کی مناد ہے۔ اسلام خالص کی دعوت پیش کرنا اس کا امتیاز ہے۔ دین کا صحیح تعارف تعلیم وتربیت، دعوت واصلاح اور رفاہی سر گرمیوں کے ذریعہ انسانیت کی خدمت اس کا مطلوب ہے۔ ان عظیم مقاصد اور منصوبوں کی تکمیل کی جانب بحمد للہ جمعیت رواں دواں ہے اور اللہ تعالیٰ سے مدد اور توفیق کی طالب ہے۔">
 <meta name="language" content="Urdu">
 <meta property="og:site_name" content="صوبائی جمعیت اہل حدیث ممبئی — Subai Jamiat Ahle Hadees Mumbai">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/images/logo-square.png">
+<meta property="og:image" content="/subai-jamiat-portal/images/logo-square.png">
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" />
 
@@ -1305,12 +1305,13 @@
       }
     }
   </style>
-  <link rel="canonical" href="http://127.0.0.1:5000/aljama/articles">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"http://127.0.0.1:5000/#organization","name":"صوبائی جمعیت اہل حدیث ممبئی — Subai Jamiat Ahle Hadees Mumbai","alternateName":"Subai Jamiat Ahle Hadees Mumbai","url":"http://127.0.0.1:5000","logo":"http://127.0.0.1:5000/images/logo-square.png","sameAs":["https://www.facebook.com/subaijamiatahlehadeesmumbai1/","https://twitter.com/JamiatSubai","https://www.youtube.com/@SubaiJamiatAhleHadeesMumbai","https://t.me/SubaiJamiatAhleHadeesMumbai1"]},{"@type":"WebSite","@id":"http://127.0.0.1:5000/#website","url":"http://127.0.0.1:5000","name":"صوبائی جمعیت اہل حدیث ممبئی","inLanguage":"ur","publisher":{"@id":"http://127.0.0.1:5000/#organization"},"potentialAction":{"@type":"SearchAction","target":"http://127.0.0.1:5000/search?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.ahlehadeesmumbai.com/#organization","name":"صوبائی جمعیت اہل حدیث ممبئی — Subai Jamiat Ahle Hadees Mumbai","alternateName":"Subai Jamiat Ahle Hadees Mumbai","url":"https://www.ahlehadeesmumbai.com","logo":"https://www.ahlehadeesmumbai.com/images/logo-square.png","sameAs":["https://www.facebook.com/subaijamiatahlehadeesmumbai1/","https://twitter.com/JamiatSubai","https://www.youtube.com/@SubaiJamiatAhleHadeesMumbai","https://t.me/SubaiJamiatAhleHadeesMumbai1"]},{"@type":"WebSite","@id":"https://www.ahlehadeesmumbai.com/#website","url":"https://www.ahlehadeesmumbai.com","name":"صوبائی جمعیت اہل حدیث ممبئی","inLanguage":"ur","publisher":{"@id":"https://www.ahlehadeesmumbai.com/#organization"},"potentialAction":{"@type":"SearchAction","target":"https://www.ahlehadeesmumbai.com/search?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
+  <link rel="canonical" href="https://www.ahlehadeesmumbai.com/aljama/articles">
 </head>
 
 <body data-active="mujallah">
+    <a href="#magTopicsBackdrop" class="skip-link">براہِ راست اصل مواد پر جائیں</a>
   <!-- Loading overlay removed as per user request -->
 
   <!-- TOP HEADER + SCREENSHOT 1 DEDICATED SUB-NAVBAR -->
@@ -2516,7 +2517,7 @@ body *::-webkit-scrollbar-thumb:hover {
   }
 </style>
 
-<div class="mag-topics-backdrop" id="magTopicsBackdrop" onclick="closeMagTopicsDrawer()"></div>
+<div class="mag-topics-backdrop" id="magTopicsBackdrop" onclick="closeMagTopicsDrawer()" role="main"></div>
 
 <aside class="mag-topics-drawer" id="magTopicsDrawer" aria-label="مجلہ الجماعۃ مکمل مینو و موضوعاتی اشاریہ">
   <div class="mag-drawer-header">
@@ -3273,7 +3274,7 @@ body *::-webkit-scrollbar-thumb:hover {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else {
-      window.location.href = '/aljama?q=' + encodeURIComponent(q) + '#magSearchSection';
+      window.location.href = '/subai-jamiat-portal/aljama?q=' + encodeURIComponent(q) + '#magSearchSection';
     }
   }
 
@@ -3319,10 +3320,10 @@ body *::-webkit-scrollbar-thumb:hover {
 
         <!-- TRANSLUCENT GLASSMORPHIC ROYAL HEADER BANNER (.mag-inner-head) -->
         <div class="mag-inner-head">
-          <h1>
+          <h2>
             <span class="mag-head-ornament-badge"><i class="fa-solid fa-star" style="color: #d97706;"></i> تازہ شمارہ</span>
             <span id="heroFeaturedTitle">نیا شمارہ: الجماعۃ جولائی، اگست ۲۰۲۶ء</span>
-          </h1>
+          </h2>
 
           <!-- QUICK ISSUE SWITCHER IN BANNER -->
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1;">
@@ -4046,10 +4047,10 @@ body *::-webkit-scrollbar-thumb:hover {
 
         <!-- ORNATE BANNER HEADER (.p-mags-inner-head) -->
         <div class="p-mags-inner-head">
-          <h1>
+          <h2>
             <i class="fa-solid fa-layer-group" style="color: var(--mohaddis-gold);"></i>
             <span id="magIssuesSectionHeading">گزشتہ شمارے — مکمل آرکائیو (۲۰۰۷ء تا ۲۰۲۶ء)</span>
-          </h1>
+          </h2>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button type="button" class="mag-head-ornament-badge" style="border:none; cursor:pointer;" onclick="filterPortalByYear('all')">تمام (62)</button>
             <button type="button" class="mag-head-ornament-badge" style="border:none; cursor:pointer; background:#fff;" onclick="switchMagPortalTab('special')">خصوصی شمارے (10)</button>
@@ -7587,7 +7588,7 @@ body *::-webkit-scrollbar-thumb:hover {
     <!-- SUBJECT DIRECTORY (موضوعاتی اشاریہ) -->
     <div id="magSectionCategories" style="margin-bottom: 40px;">
       <div class="p-mags-inner-head" style="min-height: 70px; margin-bottom: 0;">
-        <h1 style="font-size: 21px;"><i class="fa-solid fa-sitemap" style="color: #d97706;"></i> موضوعاتی اشاریہ</h1>
+        <h2 style="font-size: 21px;"><i class="fa-solid fa-sitemap" style="color: #d97706;"></i> موضوعاتی اشاریہ</h2>
         <span style="color: #065f46; font-size: 12.5px; font-weight: 700;">کسی بھی علمی باب پر کلک کر کے اس کے تمام مضامین کا مطالعہ کریں</span>
       </div>
       <div class="p-mags-bdy" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px;">
@@ -7715,9 +7716,9 @@ body *::-webkit-scrollbar-thumb:hover {
     <!-- COMPLETE ARTICLES DIRECTORY (مضامینِ مجلہ) -->
     <div id="magSectionArticles" style="margin-bottom: 40px;">
       <div class="p-mags-inner-head" style="min-height: 70px; margin-bottom: 0;">
-        <h1 style="font-size: 21px;" id="magArticlesSectionHeading">
+        <h2 style="font-size: 21px;" id="magArticlesSectionHeading">
           <i class="fa-solid fa-file-lines" style="color: var(--mohaddis-gold);"></i> فہرستِ مضامینِ مجلہ (یونیکوڈ ٹیکسٹ + PDF)
-        </h1>
+        </h2>
       </div>
       <div class="p-mags-bdy" id="magArticlesListContainer">
         
@@ -9519,7 +9520,7 @@ body *::-webkit-scrollbar-thumb:hover {
     <!-- AUTHORS / WRITERS DIRECTORY (مقالہ نگار و مصنفین) -->
     <div id="magSectionAuthors" style="margin-bottom: 40px;">
       <div class="p-mags-inner-head" style="min-height: 70px; margin-bottom: 0;">
-        <h1 style="font-size: 21px;"><i class="fa-solid fa-feather-pointed" style="color: var(--mohaddis-gold);"></i> مجلہ الجماعۃ کے ممتاز مقالہ نگار اور علمائے کرام</h1>
+        <h2 style="font-size: 21px;"><i class="fa-solid fa-feather-pointed" style="color: var(--mohaddis-gold);"></i> مجلہ الجماعۃ کے ممتاز مقالہ نگار اور علمائے کرام</h2>
       </div>
       <div class="p-mags-bdy" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px;">
         
@@ -9646,7 +9647,7 @@ body *::-webkit-scrollbar-thumb:hover {
     <!-- BOOKMARKS & READING HISTORY (محفوظ مضامین) -->
     <div id="magSectionBookmarks" style="display: none; margin-bottom: 40px;">
       <div class="p-mags-inner-head" style="min-height: 70px; margin-bottom: 0;">
-        <h1 style="font-size: 21px;"><i class="fa-solid fa-bookmark" style="color: var(--mohaddis-gold);"></i> محفوظ شدہ شمارے اور زیرِ مطالعہ ریکارڈ</h1>
+        <h2 style="font-size: 21px;"><i class="fa-solid fa-bookmark" style="color: var(--mohaddis-gold);"></i> محفوظ شدہ شمارے اور زیرِ مطالعہ ریکارڈ</h2>
         <button type="button" class="mag-head-ornament-badge" style="border:none; cursor:pointer;" onclick="clearMagBookmarks()">ریکارڈ صاف کریں</button>
       </div>
       <div class="p-mags-bdy">
@@ -9719,14 +9720,14 @@ body *::-webkit-scrollbar-thumb:hover {
         </div>
 
         <div id="readerPdfPane" style="display: none; flex: 1; height: 100%; min-height: 78vh; padding: 12px;">
-          <iframe id="readerPdfIframe" src="" style="width: 100%; height: 80vh; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;" allow="autoplay"></iframe>
+          <iframe id="readerPdfIframe" src="" style="width: 100%; height: 80vh; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;" allow="autoplay" title="دستاویز پیش نظارہ"></iframe>
         </div>
 
         <div id="readerSplitPane" style="display: none; height: 100%;">
           <div class="mag-split-grid">
             <div style="overflow-y: auto; max-height: 82vh; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px;" id="readerSplitTextCanvas"></div>
             <div>
-              <iframe id="readerSplitPdfIframe" src="" style="width: 100%; height: 82vh; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;" allow="autoplay"></iframe>
+              <iframe id="readerSplitPdfIframe" src="" style="width: 100%; height: 82vh; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;" allow="autoplay" title="دستاویز پیش نظارہ"></iframe>
             </div>
           </div>
         </div>
@@ -9743,7 +9744,7 @@ body *::-webkit-scrollbar-thumb:hover {
       <div class="row justify-content-center">
         <div
           class="footer-1 order-lg-1 order-xl-1 order-md-3 order-sm-4 content col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-          <h1 class="heading">میڈیا اپڈیٹ</h1>
+          <h2 class="heading">میڈیا اپڈیٹ</h2>
 
           <div class="card">
             <div class="map facebook-iframe">
@@ -9785,7 +9786,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
         <div
           class="footer-2 order-lg-2 order-xl-2 order-md-4 order-sm-3 content col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-          <h1 class="heading">مرکزی دفتر و رابطہ</h1>
+          <h2 class="heading">مرکزی دفتر و رابطہ</h2>
 
           <div class="card" dir="rtl" style="text-align:right;">
             <p style="font-weight:700;">صوبائی جمعیت اہل حدیث ممبئی</p>
@@ -9813,7 +9814,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
         <div
           class="footer-3 order-lg-3 order-xl-3 order-md-1 order-sm-2 content col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-          <h1 class="heading">نمایاں مطبوعات و مجلہ</h1>
+          <h2 class="heading">نمایاں مطبوعات و مجلہ</h2>
 
           <div class="card">
             <a href="../../library/publications"> کتاب التوحید </a>
@@ -9840,7 +9841,7 @@ body *::-webkit-scrollbar-thumb:hover {
 
         <div
           class="footer-4 order-lg-4 order-xl-4 order-md-2 order-sm-1 content col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-          <h1 class="heading">مرکزی شعبہ جات</h1>
+          <h2 class="heading">مرکزی شعبہ جات</h2>
 
           <div class="card">
             <a href="../../index.html"> مرکزی سرورق </a>

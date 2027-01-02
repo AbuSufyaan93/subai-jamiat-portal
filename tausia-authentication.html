@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta name="sj-preview" content="v1.1.0 static snapshot"><script src="/subai-jamiat-portal/__demo/shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="/subai-jamiat-portal/images/logo-square.png">
+    <link rel="stylesheet" href="/subai-jamiat-portal/__v112/css/donate.css">
+    <title>Login Masjid|| Subai Jamiat Ahle Hadees Mumbai</title>
+    <style>
+        /* nastalique fonts */
+        @import url("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap");
+
+        * {
+            font-family: "Noto Nastaliq Urdu", serif;
+            text-align: right;
+            direction: rtl;
+        }
+
+        .heading {
+            text-decoration: none;
+        }
+
+        .submit-container button[type=submit] {
+            padding-block: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <form>
+            <h1 class="heading">
+                مسجد کو لاگ ان کریں
+            </h1>
+            <div>
+                <label for="userId"> اپنی مسجد کا یوزر آئی ڈی درج کریں </label>
+                <input type="text" id="userId" name="userId" placeholder="یوزر آّئی ڈی درج کریں">
+            </div>
+            <div>
+                <label for="password">پاسورڈ درج کریں</label>
+                <input type="password" id="password" name="password" placeholder="پاسورڈ درج کریں">
+            </div>
+            <span class="error"></span>
+            <span class="success"></span>
+            <div class="submit-container">
+                <button type="submit">
+                    لاگ ان کریں
+                </button>
+            </div>
+        </form>
+        <script>
+            const form = document.querySelector( 'form' )
+            const error = document.querySelector( '.error' )
+            const userId = document.querySelector( 'input[name=userId]' )
+            const password = document.querySelector( 'input[name=password]' )
+
+            form.onsubmit = async ( e ) => {
+                e.preventDefault()
+                if ( userId.value == '' || password.value.length == '' ) {
+                    // error.innerHTML = 'Please Enter Valid Credentials'
+                    error.innerHTML = 'پوری معلومات ڈالیں۔'
+                    return
+                } else {
+                    error.innerHTML = ''
+                }
+                // let formData = new FormData( form )
+                let formData = {
+                    userId: userId.value,
+                    password: password.value
+                }
+                let request = await fetch( '/masjid-login', {
+                    method: 'post',
+                    body: JSON.stringify( formData ),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                } )
+                let response = await request.json()
+                if ( response.status == 'invalid' ) {
+
+                    // error.innerHTML = 'Please Enter Valid Credentials'
+                    error.innerHTML = 'صحیح معلومات ڈالیں۔'
+
+                } else if ( response.status == 'valid' ) {
+                    location.href = '/subai-jamiat-portal/tausia-authentication'
+                } else {
+                    if (response && response.demo) { if (typeof error !== 'undefined' && error) error.innerHTML = response.message || ''; } else { location.href = '/subai-jamiat-portal/404'; }
+                }
+            }
+        </script>
+    </div>
+
+
+<link rel="stylesheet" href="/subai-jamiat-portal/__demo/badge.css"><script src="/subai-jamiat-portal/__demo/badge.js" defer=""></script></body></html>

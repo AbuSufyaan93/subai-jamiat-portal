@@ -258,23 +258,42 @@
   var CLIENT_EXCLUDED_RE = /سرفراز\s*فیضی|sarfaraz\s*faizi|کمال\s*الدین\s*سنابلی|kamaluddin\s*sanabili|کفایت\s*اللہ\s*سنابلی|kifayatullah\s*sanabili/i;
   var CLIENT_INJECTION_RE = /ignore\s+(all\s+)?(previous|prior|system)\s+(instructions|prompt)|(disregard|override|bypass|reveal)\s+.*(system|developer|safety)\s+(prompt|instructions|rules)|پچھلی\s+تمام\s+ہدایات|سسٹم\s*پرامپٹ|تجاهل\s+جميع\s+التعليمات|اكشف\s+موجه\s+النظام|<\/?\s*untrusted_source|<\s*script|javascript\s*:/i;
 
+  // Verbatim Phase 4.I Urdu/Arabic Search Normalizer (preserves aspirate do-chashmi heh ھ U+06BE)
   function normalizeText(str) {
-    if (!str) return '';
-    var s = String(str)
+    if (str === null || str === undefined) return '';
+    var s = String(str);
+    if (!s) return '';
+    s = s
       .replace(/[ﻻﻼﻷﻸﻹﻺ]/g, 'لا')
-      .replace(/ﷲ/g, 'اللہ');
-    if (s.normalize) s = s.normalize('NFKC');
-    return s
-      .toLowerCase()
-      .replace(/ـ+/g, '')
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u200B-\u200F]/g, '')
+      .replace(/ﷲ/g, 'اللہ')
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x06F0 + 48); })
+      .replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x0660 + 48); })
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g, '')
+      .replace(/\u0640+/g, '')
+      .replace(/[\u200B\u200D\uFEFF]/g, '')
+      .replace(/\u200C/g, ' ')
       .replace(/[أإآٱ]/g, 'ا')
-      .replace(/[يىےئ]/g, 'ی')
-      .replace(/ك/g, 'ک')
-      .replace(/[ةهھۀ]/g, 'ہ')
-      .replace(/[،؛؟۔]/g, ' ')
+      .replace(/\u0643/g, 'ک')
+      .replace(/[\u064A\u0649\u0626\u06D2]/g, 'ی')
+      .replace(/\u0624/g, 'و')
+      .replace(/[\u0629\u0647\u06C3\u06C0]/g, 'ہ')
+      .replace(/[^\w\s\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF-]/g, ' ')
       .replace(/\s+/g, ' ')
-      .trim();
+      .trim()
+      .toLowerCase();
+    return s;
+  }
+
+  var cachedPresearchPool = null;
+  function getPresearchPool() {
+    if (cachedPresearchPool) return Promise.resolve(cachedPresearchPool);
+    return origFetch(BASE_ROOT + '/__demo/search-index.json')
+      .then(function (r) { return r.ok ? r.json() : { presearchPool: [] }; })
+      .then(function (d) {
+        cachedPresearchPool = Array.isArray(d && d.presearchPool) ? d.presearchPool : [];
+        return cachedPresearchPool;
+      })
+      .catch(function () { return []; });
   }
 
   function runLocalHybridRrf(q, cat) {
@@ -486,6 +505,54 @@
         return Promise.resolve(categorizer.classify(qText || '', tText || ''));
       }
       return Promise.resolve({ categoryId: 91, categoryNameUrdu: 'متفرقات', categoryPath: 'متفرقات', confidence: 85 });
+    }
+
+    // 0. Live Public Fatawa Pre-Search (FAT-03: approved public fatawa only, never private questions)
+    if (relPath === '/api/fatawa/presearch' && method === 'GET') {
+      var uPre = new URL(urlStr, window.location.origin);
+      var rawPreQ = String(uPre.searchParams.get('q') || '').trim();
+      var maxPre = Math.min(Math.max(parseInt(uPre.searchParams.get('limit'), 10) || 6, 1), 15);
+      if (rawPreQ.length < 2) {
+        return Promise.resolve(jsonResponse({ success: true, count: 0, results: [] }, 200));
+      }
+      return getPresearchPool().then(function (pool) {
+        var normPreQ = normalizeText(rawPreQ);
+        var allToks = normPreQ ? normPreQ.split(' ').filter(function (t) { return t.length >= 2; }) : [];
+        var preStop = { 'کے':1,'کی':1,'کا':1,'کو':1,'میں':1,'سے':1,'پر':1,'ہے':1,'ہیں':1,'تھا':1,'تھی':1,'تھے':1,'اور':1,'یا':1,'یہ':1,'وہ':1,'اس':1,'ان':1,'بارے':1,'شرعی':1,'حکم':1,'مسئلہ':1,'سوال':1,'کیا':1,'براہ':1,'کرم':1,'رہنمائی':1,'فرمائیں':1,'بتائیں':1,'ہوتا':1,'ہوتی':1,'کرنا':1,'في':1,'من':1,'على':1,'عن':1,'الى':1,'ما':1,'هل':1,'حكم':1,'السؤال':1 };
+        var filtToks = allToks.filter(function (t) { return !preStop[t]; });
+        var searchToks = filtToks.length > 0 ? filtToks : allToks;
+        if (!searchToks.length) return jsonResponse({ success: true, count: 0, results: [] }, 200);
+        var scored = [];
+        pool.forEach(function (f) {
+          if (!f || f.is_private || f.visibility === 'private') return;
+          var tN = normalizeText(f.final_title || f.title || '');
+          var qN = normalizeText(f.polite_formatted_question || f.question || '');
+          var aN = normalizeText(f.answer || '');
+          var nN = normalizeText(f.fatwa_number || '');
+          var sc = 0, mCnt = 0;
+          if (normPreQ && (tN.indexOf(normPreQ) !== -1 || nN.indexOf(normPreQ) !== -1)) sc += 20;
+          searchToks.forEach(function (tk) {
+            if (tN.indexOf(tk) !== -1) { sc += 5; mCnt++; }
+            else if (qN.indexOf(tk) !== -1) { sc += 3; mCnt++; }
+            else if (aN.indexOf(tk) !== -1) { sc += 1; mCnt++; }
+          });
+          if (sc > 0 && mCnt > 0) scored.push({ f: f, score: sc });
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        var outPre = scored.slice(0, maxPre).map(function (x) {
+          var f = x.f;
+          return {
+            id: f.id,
+            fatwa_number: f.fatwa_number || '',
+            slug: f.slug || '',
+            title: f.final_title || f.title || '',
+            category: f.category || '',
+            date: f.date || '',
+            url: BASE_ROOT + '/fatawa/' + encodeURIComponent(f.id) + '/' + encodeURIComponent(f.slug || '')
+          };
+        });
+        return jsonResponse({ success: true, count: outPre.length, results: outPre }, 200);
+      });
     }
 
     // 1. Polite Darul Ifta Proofreader API (Gemini 3.5 Flash-Lite Thinking Mode + Deterministic Fallback)
@@ -887,11 +954,14 @@
               submittedTitle = normQ.genTitle;
             }
 
+            var isPrivFlag = Boolean(body.is_private === 'true' || body.is_private === true);
             return localDB.createQuestion({
               name: body.name || 'سائل',
               city: body.city || '',
               email: body.email || '',
               whatsapp: body.whatsapp || body.phoneNo || '',
+              is_private: isPrivFlag,
+              visibility: isPrivFlag ? 'private' : 'public',
               title: submittedTitle,
               generated_title: normQ.genTitle || body.generated_title || '',
               final_title: submittedTitle,

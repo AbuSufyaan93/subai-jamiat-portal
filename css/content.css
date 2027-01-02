@@ -29,8 +29,10 @@
     /* it will be left in english */
 }
 
-#content .container2 .column .card .top h1 {
+#content .container2 .column .card .top h1,
+#content .container2 .column .card .top h2 {
     font-size: inherit;
+    margin: 0;
 }
 
 #content .container2 .column .card .content {
