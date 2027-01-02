@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>v1.1.2 میں کیا نیا ہے؟ — صوبائی جمعیت اہل حدیث ممبئی ویب سائٹ</title>
+<meta name="description" content="صوبائی جمعیت اہل حدیث ممبئی کی ویب سائٹ کے v1.1.2 ورژن کی تمام اصلاحات، نئے فیچرز، سیکیورٹی، رفتار اور موجودہ لائیو سائٹ سے ناپا گیا موازنہ۔">
+<link rel="icon" href="/subai-jamiat-portal/images/logo-square.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"SJMehr";src:url("/subai-jamiat-portal/fonts/mehr_nastalique.ttf") format("truetype");font-display:swap}
+:root{--g:#0f5132;--g2:#157347;--g3:#e7f3ec;--gold:#c99a2e;--ink:#1d2a24;--muted:#56665e;--line:#dfe9e3;--bg:#f5f9f6;--red:#b42318;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",Tahoma,serif;font-size:17px;line-height:2.15}
+a{color:var(--g2)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #ffc107;outline-offset:3px;border-radius:6px}
+code,kbd{direction:ltr;unicode-bidi:isolate;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;background:#eef5f0;border-radius:6px;padding:1px 7px;color:#0b3d26}
+kbd{border:1px solid #b9cfc2;box-shadow:0 1px 0 #b9cfc2}
+.skip{position:absolute;right:-9999px}.skip:focus{right:12px;top:12px;z-index:10;background:#fff;padding:8px 14px;border-radius:10px}
+header.hero{background:radial-gradient(900px 420px at 85% -20%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#0b3d26,#0f5132 55%,#157347);color:#fff;padding:34px 20px 70px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:62px;height:62px;border-radius:50%;background:#fff;padding:4px}
+.brand b{font-family:"SJMehr","Noto Nastaliq Urdu",serif;font-size:26px;font-weight:400}
+h1{font-family:"SJMehr","Noto Nastaliq Urdu",serif;font-weight:400;font-size:clamp(30px,4.4vw,50px);line-height:1.9;margin:26px 0 6px}
+.lead{max-width:900px;font-size:18px;opacity:.95}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 14px 6px;font-size:15px}
+.pill.ok{background:#ffc107;color:#1b1b1b;border-color:#ffc107}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-radius:12px;padding:8px 18px 12px;font-size:16px}
+.btn.w{background:#fff;color:var(--g)}.btn.o{border:2px solid rgba(255,255,255,.8);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:-46px;position:relative}
+.stat{background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 12px 34px rgba(15,81,50,.12);border-top:4px solid var(--g2)}
+.stat .n{font:700 28px/1.3 system-ui,sans-serif;color:var(--g);direction:ltr;display:block;text-align:right}
+.stat .l{color:var(--muted);font-size:14.5px;line-height:1.9}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,249,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:26px}
+nav.toc ul{list-style:none;display:flex;gap:6px;overflow-x:auto;margin:0;padding:8px 0;scrollbar-width:thin}
+nav.toc a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);padding:2px 12px 6px;border-radius:999px;font-size:15px}
+nav.toc a:hover{background:var(--g3)}
+main section{padding:30px 0 8px}
+h2{font-family:"SJMehr","Noto Nastaliq Urdu",serif;font-weight:400;font-size:clamp(25px,3vw,34px);color:var(--g);margin:0 0 8px;line-height:2}
+h3{margin:0 0 4px;font-size:18px;line-height:2}
+.note{background:#fff8e1;border-right:5px solid var(--gold);border-radius:12px;padding:10px 16px 12px;color:#4d3b0f;font-size:15.5px}
+.warn{background:#fdecea;border-right:5px solid var(--red);border-radius:12px;padding:10px 16px 12px;color:#5c1a14;font-size:15.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px 16px;box-shadow:0 4px 14px rgba(15,81,50,.05)}
+.card p{margin:0;color:var(--muted);font-size:15.5px;line-height:2.05}
+a.card.try{text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.card.try:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,81,50,.14);border-color:#b9d9c6}
+a.card.try h3{color:var(--g2)}
+.feat h3::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g2);margin-left:8px;vertical-align:middle}
+.tag{display:inline-block;font:600 11.5px/18px system-ui,sans-serif;direction:ltr;background:var(--g3);color:var(--g);border-radius:999px;padding:0 8px;vertical-align:middle}
+ul.list{margin:0;padding-inline-start:22px}
+ul.list li{margin:2px 0}
+.tbl{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:#fff;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:6px 12px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+thead th{background:var(--g3);color:var(--g);font-weight:700}
+tr.chg td:last-child{background:#eaf7ef;font-weight:700;color:#0b3d26}
+details.cmp{background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:6px 16px 14px}
+details.cmp summary{cursor:pointer;font-size:19px;padding:6px 0;list-style-position:inside}
+.shots2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:#eef3f0}
+figcaption{font-size:14.5px;color:var(--muted);padding-top:4px;line-height:1.9}
+.shots{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.shot{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px}
+footer{margin-top:40px;background:#0b3d26;color:#d8ebe0;padding:26px 0 36px;font-size:15px}
+footer a{color:#ffd666}
+@media (max-width:720px){.shots2{grid-template-columns:1fr}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}a.card.try{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">براہِ راست اصل مواد پر جائیں</a>
+<header class="hero">
+<div class="wrap">
+<div class="brand"><img src="/subai-jamiat-portal/images/logo-square.png" alt="" width="62" height="62"><b>صوبائی جمعیت اہل حدیث ممبئی</b></div>
+<h1>ویب سائٹ v1.1.2 — کیا نیا ہے اور کیا درست ہوا؟</h1>
+<p class="lead">یہ صفحہ بتاتا ہے کہ اس کام میں ویب سائٹ کے اندر <b>حقیقتاً</b> کیا اصلاحات اور کون سے فیچرز شامل ہوئے۔ ہر دعوے کے ساتھ ثبوت یا خود آزمانے کا لنک دیا گیا ہے۔ نئے شامل شدہ صفحات پر نیچے کونے کا سبز نشان یہیں واپس لاتا ہے۔</p>
+<div class="pills">
+<span class="pill ok">GitHub Actions: ✓ کامیاب</span>
+<span class="pill">خودکار ٹیسٹ: v1.1.0 میں <bdi dir="ltr">108/108</bdi> · v1.1.2 میں HTTP <bdi dir="ltr">83/83</bdi>، یونٹ <bdi dir="ltr">20/20</bdi></span>
+<span class="pill">تاریخ: 2 جنوری 2027</span>
+<span class="pill">ورژن: <bdi dir="ltr">v1.0.0 → v1.1.2</bdi></span>
+</div>
+<div class="cta">
+<a class="btn w" href="/subai-jamiat-portal/">پورٹل کا سرورق</a>
+<a class="btn o" href="#portal">اس پورٹل میں کیا شامل ہوا؟</a>
+<a class="btn o" href="#try">خود آزمائیں</a>
+<a class="btn o" href="#compare">لائیو سائٹ سے موازنہ</a>
+</div>
+</div>
+</header>
+<div class="wrap">
+<div class="stats" role="list">
+<div class="stat" role="listitem"><span class="n">108/108</span><span class="l">خودکار ٹیسٹ پاس (یونٹ 20، HTTP 77، کروم E2E 11)</span></div>
+<div class="stat" role="listitem"><span class="n">22+</span><span class="l">بغیر لاگ اِن کھلنے والے ایڈمن راستے بند کیے</span></div>
+<div class="stat" role="listitem"><span class="n">58 → 14</span><span class="l">npm سیکیورٹی کمزوریاں (76٪ کمی)</span></div>
+<div class="stat" role="listitem"><span class="n">0.41 → 0.03</span><span class="l">مضمون کے صفحے کا CLS (لیب پیمائش)</span></div>
+<div class="stat" role="listitem"><span class="n">47</span><span class="l">صفحات کی اردو/عربی RTL زبان و سمت درست</span></div>
+<div class="stat" role="listitem"><span class="n">196</span><span class="l">فائلوں میں بہتری (<bdi dir="ltr">v1.0.0-baseline…v1.1.0</bdi>)</span></div>
+</div>
+</div>
+<nav class="toc" aria-label="اس صفحے کے حصے"><div class="wrap"><ul>
+<li><a href="#portal">اس پورٹل میں کیا شامل ہوا</a></li><li><a href="#try">خود آزمائیں</a></li><li><a href="#compare">لائیو سائٹ سے موازنہ</a></li><li><a href="#features">نئے فیچرز</a></li><li><a href="#admin">ایڈمن پینل</a></li><li><a href="#fixes">درست شدہ خرابیاں</a></li><li><a href="#security">سیکیورٹی</a></li><li><a href="#perf">رفتار</a></li><li><a href="#seo">SEO و رسائی</a></li><li><a href="#limits">جامد صفحات کی حدود</a></li><li><a href="#next">آگے کیا؟</a></li>
+</ul></div></nav>
+<main id="content" class="wrap">
+
+<section id="portal" aria-labelledby="h-portal">
+<h2 id="h-portal">اس پورٹل میں کیا شامل ہوا؟</h2>
+<p>یہ تبدیلیاں اسی پورٹل (<bdi dir="ltr">abusufyaan93.github.io/subai-jamiat-portal</bdi>) میں <b>صرف اضافے</b> کی صورت میں شامل کی گئی ہیں۔ پورٹل کا کوئی موجودہ صفحہ، فیچر یا ڈیٹا نہ حذف ہوا اور نہ اس پر کچھ لکھا گیا (سوائے سرورق پر اس صفحے کے ایک چھوٹے لنک کے)۔</p>
+<div class="grid">
+<div class="card"><h3>383 نئے صفحات</h3><p>وہ صفحات جو پورٹل پر موجود ہی نہیں تھے، v1.1.2 سرور سے لے کر شامل کیے گئے۔ ان میں سے کئی کے لنک پورٹل پر پہلے سے موجود تھے مگر کھلنے پر 404 آتا تھا۔</p></div>
+<div class="card"><h3>ٹوٹے لنک: 191 → 130</h3><p>پورٹل کے تمام 1476 صفحات کے اندرونی لنک خودکار طور پر جانچے گئے۔ 64 ٹوٹے ہوئے پتے اب درست کھلتے ہیں۔ باقی ٹوٹے لنک پورٹل کے اپنے صفحات میں ہیں (مثلاً غیر موجود تصاویر اور PDF)؛ انہیں الگ منظوری سے درست کیا جا سکتا ہے۔</p></div>
+<div class="card"><h3>209 مشترک صفحات جوں کے توں</h3><p>جو صفحات پورٹل اور v1.1.2 دونوں میں ہیں (جیسے سرورق، مساجد، فتاویٰ، مکتبہ، رابطہ) ان میں پورٹل کا اپنا ورژن برقرار رکھا گیا، کیونکہ ان میں پورٹل کے خاص فیچر ہیں۔ ان پر v1.1.2 کی بہتری نیچے «موازنہ» میں اسکرین شاٹس کے ساتھ دکھائی گئی ہے۔</p></div>
+<div class="card"><h3>پورٹل کے فیچر محفوظ</h3><p>یوٹیوب آٹو سنک (ہر 30 منٹ)، جمعیت ٹیوب، بیانات، علمی معاون، فتاویٰ اسٹوڈیو (آواز/OCR)، ایڈمن صفحات، <code>api/</code>، <code>scripts/</code>، <code>.github/</code> اور <code>sw.js</code> کو ہاتھ نہیں لگایا گیا۔</p></div>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">حصہ</th><th scope="col">پتہ</th><th scope="col">نئے صفحات</th></tr></thead><tbody><tr><td>مساجد کے الگ صفحات</td><td><code dir="ltr">/masjid</code></td><td>219</td></tr><tr><td>عربی پریس ریلیز کی تفصیل</td><td><code dir="ltr">/ar-press-release</code></td><td>38</td></tr><tr><td>مکتبہ (مصنفین، زمرے، فلٹر)</td><td><code dir="ltr">/library</code></td><td>22</td></tr><tr><td>مضامین (زمرے، مصنف، آرکائیو)</td><td><code dir="ltr">/articles</code></td><td>20</td></tr><tr><td>الجماعۃ (زمرے اور فلٹر)</td><td><code dir="ltr">/aljama</code></td><td>14</td></tr><tr><td>آئینہ جمعیت کے فلٹر</td><td><code dir="ltr">/aina-e-jamiat</code></td><td>12</td></tr><tr><td>مساجد کے علاقہ وار فلٹر</td><td><code dir="ltr">/masajid</code></td><td>12</td></tr><tr><td>ویڈیو گیلری کے فلٹر</td><td><code dir="ltr">/video-gallery</code></td><td>12</td></tr><tr><td>الجماعۃ (عربی) فلٹر</td><td><code dir="ltr">/ar-aljama</code></td><td>7</td></tr><tr><td>آئینہ جمعیت (عربی) شمارے</td><td><code dir="ltr">/ar-aina-e-jamiat</code></td><td>6</td></tr><tr><td>پوسٹرز کے فلٹر</td><td><code dir="ltr">/posters</code></td><td>6</td></tr><tr><td>فتاویٰ کے متبادل پتے</td><td><code dir="ltr">/fatawa</code></td><td>4</td></tr><tr><td>__demo</td><td><code dir="ltr">/__demo</code></td><td>1</td></tr><tr><td>ar-book-2</td><td><code dir="ltr">/ar-book-2</code></td><td>1</td></tr><tr><td>ar-book-3</td><td><code dir="ltr">/ar-book-3</code></td><td>1</td></tr><tr><td>ar-book</td><td><code dir="ltr">/ar-book</code></td><td>1</td></tr><tr><td>ask-question</td><td><code dir="ltr">/ask-question</code></td><td>1</td></tr><tr><td>book</td><td><code dir="ltr">/book</code></td><td>1</td></tr><tr><td>changes</td><td><code dir="ltr">/changes</code></td><td>1</td></tr><tr><td>juma-list</td><td><code dir="ltr">/juma-list</code></td><td>1</td></tr><tr><td>masjid-finder</td><td><code dir="ltr">/masjid-finder</code></td><td>1</td></tr><tr><td>mosques</td><td><code dir="ltr">/mosques</code></td><td>1</td></tr><tr><td>tausia-authentication</td><td><code dir="ltr">/tausia-authentication</code></td><td>1</td></tr></tbody></table></div>
+<p class="note">نئے صفحات v1.1.2 کے ڈیزائن میں ہیں، اس لیے ان کا مینو اور فوٹر پورٹل کے صفحات سے کچھ مختلف دکھ سکتا ہے۔ ان کے CSS/JS کی 18 فائلیں، جو پورٹل کی اسی نام کی فائلوں سے مختلف تھیں، الگ فولڈر <code>__v112/</code> میں رکھی گئی ہیں تاکہ پورٹل کے صفحات کی شکل نہ بدلے۔ نئے صفحات فی الحال سرچ انجن سے چھپے ہیں (<code>noindex</code>)۔</p>
+</section>
+
+<section id="try" aria-labelledby="h-try">
+<h2 id="h-try">خود آزمائیں — کہاں کیا دیکھنا ہے</h2>
+<div class="grid"><a class="card try" href="/subai-jamiat-portal/ar-book"><h3>عربی کتب کا صفحہ <span aria-hidden="true">↖</span></h3><p>پورٹل کے <b>36</b> صفحات اس لنک پر جاتے تھے مگر یہاں یہ صفحہ موجود ہی نہیں تھا (404)۔ اصل سرور پر بھی یہ 500 خرابی دیتا تھا — v1.1.1 میں درست ہوا اور اب پورٹل پر کھلتا ہے۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/ar-press-release/makkah-conference-tawasul-takamul-2023-1"><h3>عربی پریس ریلیز کی تفصیل <span aria-hidden="true">↖</span></h3><p>عربی پریس ریلیز کی فہرست میں <b>38</b> خبروں کے لنک تھے، مگر ان کی تفصیل کا کوئی صفحہ پورٹل پر نہیں تھا۔ اب سب صفحات موجود ہیں۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/articles/category/aqeedah-o-manhaj"><h3>مضامین: زمرے اور مصنف <span aria-hidden="true">↖</span></h3><p>مضامین کے صفحے پر زمرہ اور مصنف کے <b>15</b> لنک 404 تھے۔ اب یہ سب کھلتے ہیں۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/ar-aina-e-jamiat/aina-may-july-2023"><h3>آئینہ جمعیت (عربی) کے شمارے <span aria-hidden="true">↖</span></h3><p>عربی «آئینہ جمعیت» کے <b>6</b> شماروں کے لنک 404 تھے۔ اب یہ کھلتے ہیں۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/ask-question"><h3>فتویٰ پوچھیں کا پرانا پتہ <span aria-hidden="true">↖</span></h3><p>فتاویٰ کے <b>8</b> صفحات کا یہ لنک 404 تھا۔ اب یہ کھلتا ہے (جمع کرانا جامد صفحے پر بند ہے)۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/tausia-authentication"><h3>توصیہ کی تصدیق <span aria-hidden="true">↖</span></h3><p>توصیہ کے قواعد والے صفحے کا یہ لنک 404 تھا۔ اب یہ کھلتا ہے (تصدیق کا عمل صرف سرور پر ہوتا ہے)۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/masjid/mas-1790803480739-gf3zh"><h3>کسی مسجد کا صفحہ <span aria-hidden="true">↖</span></h3><p>219 مساجد کے الگ صفحات پہلی بار پورٹل پر: Schema.org <code>Mosque</code> ڈیٹا اور صرف عوامی فون نمبر۔</p></a>
+<a class="card try" href="/subai-jamiat-portal/fatawa/9/hai-me-me-9"><h3>شائع شدہ فتویٰ <span aria-hidden="true">↖</span></h3><p>نیا بٹن «حوالہ کاپی کریں»: صرف مصدقہ معلومات (عنوان، نمبر، مفتی، تاریخ، مستقل لنک) کاپی ہوتی ہیں، کوئی فرضی حوالہ نہیں۔</p></a></div>
+<details class="cmp"><summary>فوری تلاش کا ثبوت: یہاں کی تلاش اور اصل سرور کی تلاش کے نتائج یکساں ہیں ✓</summary>
+<p>فتویٰ کی فوری تلاش (<code>/api/fatawa/presearch</code>) اور مجموعی تلاش (<code>/api/global-search</code>) اس ڈیمو میں براؤزر کے اندر چلتی ہیں۔ ان میں سرور کا <b>وہی</b> اردو/عربی نارملائزر اور وہی اسکورنگ کوڈ استعمال ہوا ہے۔ نیچے دیے گئے الفاظ سے اصل سرور اور اس ڈیمو دونوں کے نتائج ملا کر دیکھے گئے:</p>
+<div class="tbl"><table><thead><tr><th>تلاش کا لفظ</th><th>API</th><th>سرور کے نتائج</th><th>ڈیمو کے نتائج</th><th>موازنہ</th></tr></thead><tbody><tr><td>مدینہ منورہ میں غیر مسلم</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>3</td><td>3</td><td>✓ یکساں</td></tr><tr><td>مدینہ منورہ میں غیر مسلم</td><td><code dir="ltr">/api/global-search</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>مدينة منورة</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>مدينة منورة</td><td><code dir="ltr">/api/global-search</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>جمعة</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>جمعة</td><td><code dir="ltr">/api/global-search</code></td><td>2</td><td>2</td><td>✓ یکساں</td></tr><tr><td>پینشن بیچنا</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>2</td><td>2</td><td>✓ یکساں</td></tr><tr><td>پینشن بیچنا</td><td><code dir="ltr">/api/global-search</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>والد کی مدد</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>والد کی مدد</td><td><code dir="ltr">/api/global-search</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>گناه</td><td><code dir="ltr">/api/fatawa/presearch</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr><tr><td>گناه</td><td><code dir="ltr">/api/global-search</code></td><td>1</td><td>1</td><td>✓ یکساں</td></tr></tbody></table></div>
+<p class="note">«مدينة منورة» (عربی ي اور ة) لکھنے پر بھی «مدینہ منورہ» والا فتویٰ ملتا ہے۔ یہ نارملائزیشن کا کمال ہے، جبکہ «ھ» کو جان بوجھ کر الگ رکھا گیا ہے تاکہ «بھول» اور «بول» آپس میں نہ ملیں۔</p>
+</details>
+</section>
+
+<section id="compare" aria-labelledby="h-compare">
+<h2 id="h-compare">موجودہ لائیو سائٹ بمقابلہ v1.1.2 — ناپا گیا موازنہ</h2>
+<p class="note">یہاں «موجودہ لائیو سائٹ» سے مراد <bdi dir="ltr">ahlehadeesmumbai.com</bdi> ہے، اور «v1.1.2» سے مراد اصل سرور کا نیا ورژن۔ ان میں سے جو صفحات اس پورٹل پر پہلے سے موجود ہیں، وہاں پورٹل کا اپنا ورژن برقرار ہے؛ v1.1.2 کی شکل اسکرین شاٹ میں دیکھی جا سکتی ہے۔</p>
+<p>یہ اعداد 2027-01-02 کو اصل کروم براؤزر میں دونوں سائٹس کھول کر ناپے گئے ہیں۔ سبز رنگ والی قطاروں میں فرق آیا ہے۔</p>
+<p class="note"><b>ایک اہم وضاحت:</b> لائیو سائٹ اس وقت پرانا ورژن چلا رہی ہے۔ نئی مساجد ڈائریکٹری، مکتبہ اور مضامین جیسے کئی حصے پروجیکٹ کے کوڈ (Google Drive) میں پہلے سے موجود تھے، مگر لائیو نہیں ہوئے تھے۔ v1.1.0 میں یہ حصے خرابیوں سے پاک اور محفوظ کر کے شامل کیے گئے ہیں۔ اس کام میں جو کچھ خود بنایا یا درست کیا گیا، اس کی فہرست «نئے فیچرز» اور «درست شدہ خرابیاں» میں ہے۔</p>
+<details class="cmp">
+<summary><span>سرورق (اردو)</span> <code dir="ltr">/</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_home_ur.jpg" alt="موجودہ لائیو سائٹ: سرورق (اردو)"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_home_ur.jpg" alt="v1.1.2: سرورق (اردو)"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>ur / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>5</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>موجود</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>1 (Organization، WebSite)</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✓</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>62 / 62</bdi></td><td><bdi>0 / 46</bdi></td></tr><tr class="chg"><th scope="row">«image not found» والے alt</th><td><bdi>2</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>4</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.032</bdi></td><td><bdi>0.041</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>سرورق (عربی)</span> <code dir="ltr">/ar</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_home_ar.jpg" alt="موجودہ لائیو سائٹ: سرورق (عربی)"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_home_ar.jpg" alt="v1.1.2: سرورق (عربی)"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>ar / —</bdi></td><td><bdi>ar / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>5</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>موجود</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>1 (Organization، WebSite)</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✓</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>62 / 62</bdi></td><td><bdi>86 / 104</bdi></td></tr><tr class="chg"><th scope="row">«image not found» والے alt</th><td><bdi>2</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>4</bdi></td><td><bdi>2</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.094</bdi></td><td><bdi>0.071</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp" open>
+<summary><span>مساجد کی ڈائریکٹری</span> <code dir="ltr">/masajid</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_masajid.jpg" alt="موجودہ لائیو سائٹ: مساجد کی ڈائریکٹری"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_masajid.jpg" alt="v1.1.2: مساجد کی ڈائریکٹری"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>ur / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>5</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class="chg"><th scope="row">میٹا ڈسکرپشن</th><td><bdi>موجود</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>46 / 330</bdi></td><td><bdi>20 / 22</bdi></td></tr><tr class="chg"><th scope="row">«image not found» والے alt</th><td><bdi>2</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>4</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.045</bdi></td><td><bdi>0.021</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>فتویٰ پوچھیں</span> <code dir="ltr">/fatawa</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_fatawa.jpg" alt="موجودہ لائیو سائٹ: فتویٰ پوچھیں"><figcaption>موجودہ لائیو سائٹ → <bdi dir="ltr">/fatawa/</bdi></figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_fatawa.jpg" alt="v1.1.2: فتویٰ پوچھیں"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>ur / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>5</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>موجود</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>46 / 46</bdi></td><td><bdi>3 / 92</bdi></td></tr><tr class="chg"><th scope="row">«image not found» والے alt</th><td><bdi>2</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>4</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.163</bdi></td><td><bdi>0.045</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>پرانا لنک /mosques</span> <code dir="ltr">/mosques</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_mosques.jpg" alt="موجودہ لائیو سائٹ: پرانا لنک /mosques"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_mosques.jpg" alt="v1.1.2: پرانا لنک /mosques"><figcaption>v1.1.2 → <bdi dir="ltr">/masajid</bdi></figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>en / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class=""><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>1</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>0 / 0</bdi></td><td><bdi>20 / 22</bdi></td></tr><tr class=""><th scope="row">«image not found» والے alt</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">بغیر عنوان iframe</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.003</bdi></td><td><bdi>0.021</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>مکتبہ</span> <code dir="ltr">/library</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_library.jpg" alt="موجودہ لائیو سائٹ: مکتبہ"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_library.jpg" alt="v1.1.2: مکتبہ"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>en / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class=""><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>1</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class="chg"><th scope="row">میٹا ڈسکرپشن</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>0 / 0</bdi></td><td><bdi>40 / 42</bdi></td></tr><tr class=""><th scope="row">«image not found» والے alt</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">بغیر عنوان iframe</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0</bdi></td><td><bdi>0.037</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>مضامین</span> <code dir="ltr">/articles</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_articles.jpg" alt="موجودہ لائیو سائٹ: مضامین"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_articles.jpg" alt="v1.1.2: مضامین"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>en / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class=""><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>1</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class="chg"><th scope="row">میٹا ڈسکرپشن</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✓</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>0 / 0</bdi></td><td><bdi>2 / 4</bdi></td></tr><tr class=""><th scope="row">«image not found» والے alt</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">بغیر عنوان iframe</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0</bdi></td><td><bdi>0.001</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>پریس ریلیز</span> <code dir="ltr">/press-release</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_press.jpg" alt="موجودہ لائیو سائٹ: پریس ریلیز"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_press.jpg" alt="v1.1.2: پریس ریلیز"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class=""><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>ur / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>5</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>ur، ar، x-default</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>موجود</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>46 / 46</bdi></td><td><bdi>0 / 30</bdi></td></tr><tr class="chg"><th scope="row">«image not found» والے alt</th><td><bdi>2</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>4</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0.109</bdi></td><td><bdi>0.016</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp">
+<summary><span>عربی کتب کا صفحہ</span> <code dir="ltr">/ar-book</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_ar_book.jpg" alt="موجودہ لائیو سائٹ: عربی کتب کا صفحہ"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_ar_book.jpg" alt="v1.1.2: عربی کتب کا صفحہ"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class="chg"><th scope="row">HTTP اسٹیٹس</th><td><bdi>500</bdi></td><td><bdi>200</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>en / —</bdi></td><td><bdi>ar / rtl</bdi></td></tr><tr class="chg"><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>0</bdi></td><td><bdi>1</bdi></td></tr><tr class="chg"><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class=""><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>موجود</bdi></td></tr><tr class="chg"><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✓ / ✗</bdi></td></tr><tr class="chg"><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>0 / 0</bdi></td><td><bdi>20 / 22</bdi></td></tr><tr class=""><th scope="row">«image not found» والے alt</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class="chg"><th scope="row">بغیر عنوان iframe</th><td><bdi>0</bdi></td><td><bdi>20</bdi></td></tr><tr class="chg"><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0</bdi></td><td><bdi>0.125</bdi></td></tr></tbody></table></div>
+</details>
+<details class="cmp" open>
+<summary><span>غیر موجود صفحہ (404)</span> <code dir="ltr">/yeh-safha-mojood-nahin-123</code></summary>
+<div class="shots2">
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/before_missing.jpg" alt="موجودہ لائیو سائٹ: غیر موجود صفحہ (404)"><figcaption>موجودہ لائیو سائٹ</figcaption></figure>
+<figure><img loading="lazy" width="1366" height="820" src="/subai-jamiat-portal/__demo/shots/after_missing.jpg" alt="v1.1.2: غیر موجود صفحہ (404)"><figcaption>v1.1.2</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th scope="col">پیمائش</th><th scope="col">موجودہ لائیو سائٹ</th><th scope="col">v1.1.2</th></tr></thead><tbody><tr class="chg"><th scope="row">HTTP اسٹیٹس</th><td><bdi>200</bdi></td><td><bdi>404</bdi></td></tr><tr class="chg"><th scope="row">زبان / سمت (lang / dir)</th><td><bdi>en / —</bdi></td><td><bdi>ur / rtl</bdi></td></tr><tr class=""><th scope="row">H1 سرخیوں کی تعداد</th><td><bdi>1</bdi></td><td><bdi>1</bdi></td></tr><tr class=""><th scope="row">Canonical لنک</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">hreflang (اردو↔عربی)</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">میٹا ڈسکرپشن</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">درست JSON-LD (Schema)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">Skip link (کی بورڈ)</th><td><bdi>نہیں</bdi></td><td><bdi>نہیں</bdi></td></tr><tr class=""><th scope="row">nav / main لینڈ مارک</th><td><bdi>✗ / ✗</bdi></td><td><bdi>✗ / ✗</bdi></td></tr><tr class=""><th scope="row">بغیر چوڑائی/اونچائی تصاویر</th><td><bdi>0 / 0</bdi></td><td><bdi>0 / 0</bdi></td></tr><tr class=""><th scope="row">«image not found» والے alt</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">بغیر عنوان iframe</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr><tr class=""><th scope="row">CLS (صفحہ کھسکنا، مشاہدہ)</th><td><bdi>0</bdi></td><td><bdi>0</bdi></td></tr></tbody></table></div>
+</details>
+</section>
+
+<section id="features" aria-labelledby="h-features">
+<h2 id="h-features">اس کام میں شامل کیے گئے نئے فیچرز</h2>
+<h3>عام صارفین کے لیے</h3>
+<div class="grid">
+<div class="card feat"><h3>فتویٰ پوچھنے سے پہلے فوری تلاش <span class="tag">FAT-03</span></h3><p>سوال لکھتے ہی پہلے سے <b>منظور شدہ اور عوامی</b> فتاویٰ نیچے دکھائی دیتے ہیں، تاکہ ایک ہی سوال بار بار نہ آئے۔ نیا سوال بھیجنے میں کوئی رکاوٹ نہیں۔</p></div>
+<div class="card feat"><h3>«سوال نجی رکھیں» <span class="tag">FAT-01</span></h3><p>ذاتی سوال نجی رکھا جا سکتا ہے۔ جواب اور منظوری کے بعد بھی وہ عوامی صفحے، PDF، تلاش اور sitemap میں کبھی نہیں آتا (یہ امانت کا تحفظ ہے)۔</p></div>
+<div class="card feat"><h3>«حوالہ کاپی کریں» بٹن <span class="tag">FAT-04</span></h3><p>فتوے کا حوالہ ایک کلک میں کاپی ہوتا ہے: صرف مصدقہ عنوان، نمبر، مفتی، تاریخ اور مستقل لنک۔ کوئی فرضی معلومات نہیں۔</p></div>
+<div class="card feat"><h3>اردو/عربی املا سے آزاد تلاش <span class="tag">SRCH-01</span></h3><p>ك/ک، ي/ی/ے، ة/ہ، أ/إ/آ، اعراب، تطویل اور ۱۲۳/١٢٣ کے فرق کے باوجود درست نتائج ملتے ہیں۔ محفوظ شدہ دینی متن کا ایک حرف بھی نہیں بدلا جاتا۔</p></div>
+<div class="card feat"><h3>زبان بدلنے پر وہی صفحہ <span class="tag">I18N-01</span></h3><p>اردو اور عربی کے جڑواں صفحات آپس میں جڑے ہیں۔ زبان بدلنے پر صارف سرورق پر نہیں، اسی صفحے کے ترجمے پر پہنچتا ہے۔ فون نمبر اور ای میل RTL متن میں الٹے نہیں ہوتے۔</p></div>
+<div class="card feat"><h3>رسائی (Accessibility) <span class="tag">A11Y-01</span></h3><p>«براہِ راست اصل مواد پر جائیں» لنک، کی بورڈ فوکس کی واضح لکیر، nav/main لینڈ مارکس، ہر تصویر کی درست وضاحت، اور ہر صفحے پر ایک ہی H1۔</p></div>
+<div class="card feat"><h3>حقیقی 404 اور پرانے لنکس کی درست منتقلی <span class="tag">SEO-01</span></h3><p>غلط لنک پر اب حقیقی 404 آتا ہے۔ پرانے پتے <code>/mosques</code> اور <code>/masjid-finder</code> مستقل (301) طور پر <code>/masajid</code> پر جاتے ہیں۔</p></div>
+<div class="card feat"><h3>گوگل کے لیے ساختی ڈیٹا <span class="tag">SEO-01/02</span></h3><p>درست JSON-LD: Organization، WebSite، Article، NewsArticle، Book، Mosque اور BreadcrumbList۔ اس کے ساتھ ایک canonical، اردو↔عربی hreflang، خودکار sitemap اور robots.txt۔</p></div>
+</div>
+<h3 style="margin-top:16px">علمی و انتظامی نظام (ایڈمن پینل)</h3>
+<div class="grid">
+<div class="card feat"><h3>فتویٰ کا مرحلہ وار علمی نظام <span class="tag">FAT-02</span></h3><p>مفتی جواب لکھتا ہے، جواب «زیرِ نظر» جاتا ہے، پھر <b>امیر کی منظوری</b> کے بعد شائع ہوتا ہے۔ مفتی خود شائع نہیں کر سکتا (403)، اور خالی جواب شائع نہیں ہو سکتا۔ ہر قدم کا آڈٹ ریکارڈ محفوظ رہتا ہے۔</p></div>
+<div class="card feat"><h3>جواب کی ہر تبدیلی محفوظ + واپسی <span class="tag">FAT-05</span></h3><p>فتوے کے جواب کا ہر ورژن محفوظ ہوتا ہے۔ امیر کسی پچھلے ورژن پر واپس جا سکتا ہے، اور واپسی سے پہلے موجودہ متن کا اسنیپ شاٹ بھی محفوظ ہو جاتا ہے۔</p></div>
+<div class="card feat"><h3>مساجد کی اصلاحی درخواستوں کی نگرانی <span class="tag">MSJ-01</span></h3><p>عوام کی تجویز کردہ ترمیم پہلے چھپی رہتی ہے اور منظوری کے بعد شائع ہوتی ہے۔ پرانے ڈیٹا پر واپسی ممکن ہے، دو ترامیم کا ٹکراؤ روکا جاتا ہے، اور ہر عمل کا مرکزی آڈٹ لاگ بنتا ہے۔</p></div>
+<div class="card feat"><h3>ادارتی اختیارات <span class="tag">ART-01 · CMS-01</span></h3><p>مضامین کے پچھلے ورژن پر واپسی ممکن ہے۔ ناظم پریس ریلیز براہِ راست شائع نہیں کر سکتا (انفرادی اور اجتماعی دونوں راستے بند)۔ «آئینہ جمعیت» کی فرضی بحالی کی خرابی درست کر دی گئی۔</p></div>
+<div class="card feat"><h3>خودکار شیڈولر <span class="tag">AUT-01</span></h3><p>5 خودکار کام: روزانہ بیک اپ، sitemap کی جانچ، سرچ انڈیکس کی تازگی، ٹوٹے لنکس کی جانچ اور صحت رپورٹ۔ ساتھ میں lock، دوبارہ کوشش اور اسٹیٹس ریکارڈ۔</p></div>
+<div class="card feat"><h3>خودکار ٹیسٹ اور محفوظ CI <span class="tag">TST-01 · CI-01</span></h3><p>108 خودکار ٹیسٹ (جن میں 12 اصل کروم سفر شامل ہیں)۔ ہر تبدیلی پر GitHub Actions میں چلتے ہیں (✓ کامیاب)۔ ڈیپلائے صرف <code>main</code> سے اور ٹیسٹ پاس ہونے کے بعد ممکن ہے۔</p></div>
+</div>
+</section>
+
+<section id="admin" aria-labelledby="h-admin"><h2 id="h-admin">ایڈمن پینل کے نئے علمی و انتظامی نظام (اسکرین شاٹس)</h2>
+<p class="note">ایڈمن پینل لاگ اِن اور سرور کے بغیر نہیں چل سکتا، اس لیے یہ اسکرین شاٹس v1.1.0 کے اصل سرور پر <strong>مصنوعی (synthetic) ٹیسٹ ڈیٹا</strong> سے لیے گئے ہیں — کوئی حقیقی نام، فون یا پاس ورڈ شامل نہیں۔</p>
+<div class="grid shots"><figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_01_ameer_dashboard.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_01_ameer_dashboard.jpg" alt="امیر کا مرکزی ڈیش بورڈ"></a><figcaption><strong>امیر کا مرکزی ڈیش بورڈ</strong> <span class="tag">SEC-04</span><br>لاگ اِن کے بعد امیرِ اعلیٰ کو ان کے عہدے کا مخصوص ڈیش بورڈ ملتا ہے، جس میں حتمی منظوری کے منتظر مسودات، مرکزی منظوری قطار اور دیگر شعبوں کا منظر دیکھنے کا اختیار موجود ہے۔ (تمام ڈیٹا مصنوعی/نمونہ ہے)</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_02_mufti_dashboard.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_02_mufti_dashboard.jpg" alt="مفتی کا علیحدہ ورک اسپیس"></a><figcaption><strong>مفتی کا علیحدہ ورک اسپیس</strong> <span class="tag">SEC-04</span><br>مفتی کے اکاؤنٹ سے لاگ اِن کرنے پر صرف دارالافتاء کا ورک اسپیس کھلتا ہے، جس میں زیرِ جائزہ سوالات اور فتویٰ کی تیاری سے اشاعت تک کے مراحل دکھائے گئے ہیں۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_03_fatawa_under_review.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_03_fatawa_under_review.jpg" alt="مفتی کا جواب: زیرِ غور، غیر شائع"></a><figcaption><strong>مفتی کا جواب: زیرِ غور، غیر شائع</strong> <span class="tag">FAT-02</span><br>مفتی کے جواب محفوظ کرنے کے بعد بھی یہ فتاویٰ «زیرِ غور» حالت میں رہتے ہیں اور شائع شدہ فہرست میں شامل نہیں ہوتے؛ انہیں شائع کرنے کا اختیار صرف امیر کو ہے۔ نوٹ: امیر کی یہ منظوری فی الحال سرور کے API سے ہوتی ہے، اس اسکرین پر اس کا الگ بٹن موجود نہیں۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_04_masjid_edit_queue.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_04_masjid_edit_queue.jpg" alt="مساجد کی اصلاحی تجاویز کی قطار"></a><figcaption><strong>مساجد کی اصلاحی تجاویز کی قطار</strong> <span class="tag">MSJ-01</span><br>عوام کی طرف سے بھیجی گئی اصلاحات براہِ راست شائع نہیں ہوتیں بلکہ پہلے اس قطار میں آتی ہیں؛ زیرِ جائزہ درخواستوں کے ساتھ منظوری (✓) اور مسترد (✗) کے بٹن ہیں، جبکہ منظور شدہ درخواستوں پر صرف موازنہ دستیاب ہے۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_05_masjid_edit_compare.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_05_masjid_edit_compare.jpg" alt="پہلے اور بعد کا تقابلی جائزہ"></a><figcaption><strong>پہلے اور بعد کا تقابلی جائزہ</strong> <span class="tag">MSJ-01</span><br>ہر اصلاحی درخواست میں موجودہ ریکارڈ اور تجویز کردہ تبدیلی آمنے سامنے دکھائی جاتی ہے؛ ایڈمن مکمل منظوری، صرف منتخب فیلڈز کی منظوری یا درخواست مسترد کرنے کا فیصلہ کر سکتا ہے۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_06_masjid_version_rollback.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_06_masjid_version_rollback.jpg" alt="مسجد کے سابقہ ورژنز کی بحالی"></a><figcaption><strong>مسجد کے سابقہ ورژنز کی بحالی</strong> <span class="tag">MSJ-01</span><br>ہر منظور شدہ تبدیلی سے پہلے کا ورژن محفوظ ہو جاتا ہے، جس کے ساتھ وقت اور منظور کنندہ کا نام درج ہوتا ہے؛ «یہ ورژن بحال کریں» کے ذریعے کسی بھی سابقہ حالت کو واپس لایا جا سکتا ہے۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_07_audit_log.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_07_audit_log.jpg" alt="سسٹم ایکٹیویٹی و آڈٹ لاگ"></a><figcaption><strong>سسٹم ایکٹیویٹی و آڈٹ لاگ</strong> <span class="tag">MSJ-01 / CMS-01</span><br>مرکزی آڈٹ ٹریل میں ہر کارروائی، مثلاً پریس ریلیز بنانا اور امیر کو منظوری کے لیے بھیجنا یا مسجد کی اصلاح منظور کرنا، کرنے والے ایڈمن، اس کے عہدے اور وقت کے ساتھ محفوظ ہوتی ہے۔ یہ صفحہ صرف امیر کے لیے ہے۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_08_nazim_press_releases.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_08_nazim_press_releases.jpg" alt="ناظم کی پریس ریلیز: منتظرِ منظوری"></a><figcaption><strong>ناظم کی پریس ریلیز: منتظرِ منظوری</strong> <span class="tag">CMS-01</span><br>ناظم کی تیار کردہ نمونہ پریس ریلیز «منتظرِ منظوری» حالت میں ہے۔ ناظم اسے خود شائع نہیں کر سکتا: اشاعت کی کوشش سرور پر 403 کے ساتھ رد ہو جاتی ہے، اس لیے اسے امیر کو بھیجنا ضروری ہے۔ (یہ فرق سرور کی سطح پر نافذ ہے، بٹن دونوں عہدوں کے لیے ایک جیسے نظر آتے ہیں)</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_09_ameer_approval_center.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_09_ameer_approval_center.jpg" alt="امیر کا حتمی منظوری سینٹر"></a><figcaption><strong>امیر کا حتمی منظوری سینٹر</strong> <span class="tag">CMS-01</span><br>ناظم کی بھیجی ہوئی پریس ریلیز امیر کے منظوری سینٹر میں پہنچ جاتی ہے، جہاں امیر اسے منظور کر سکتے ہیں، ترامیم طلب کر سکتے ہیں، مسترد کر سکتے ہیں یا نوٹ لکھ سکتے ہیں۔</figcaption></figure>
+<figure class="shot"><a href="/subai-jamiat-portal/__demo/admin/admin_10_rbac_access_denied.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1440" height="900" src="/subai-jamiat-portal/__demo/admin/admin_10_rbac_access_denied.jpg" alt="غیر مجاز رسائی پر 403 صفحہ"></a><figcaption><strong>غیر مجاز رسائی پر 403 صفحہ</strong> <span class="tag">SEC-04</span><br>ناظم کے اکاؤنٹ سے امیر کا ڈیش بورڈ کھولنے کی کوشش پر سرور 403 لوٹاتا ہے اور واضح صفحہ دکھاتا ہے، جس میں موجودہ عہدہ، مطلوبہ اجازت اور مانگا گیا صفحہ درج ہوتا ہے۔</figcaption></figure></div></section>
+
+<section id="fixes" aria-labelledby="h-fixes">
+<h2 id="h-fixes">درست کی گئی خرابیاں</h2>
+<div class="card v111"><h3 style="margin-top:0">v1.1.1 اور v1.1.2 — یہ پیش نظارہ بناتے وقت پکڑی گئی خرابیاں <span class="tag">2 جنوری 2027</span></h3><ul class="list">
+<li><b>رازداری (v1.1.2):</b> رابطہ، مساجد اور کتاب کے صفحات کے «Google اکاؤنٹ منتخب کریں» والے خانے میں چند <b>حقیقی افراد کے جی میل پتے پہلے سے لکھے ہوئے</b> تھے، جنہیں کوئی بھی وزیٹر منتخب کر سکتا تھا۔ یہ ہٹا دیے گئے — اب صرف وزیٹر کا اپنا اکاؤنٹ یا اپنا درج کردہ ای میل استعمال ہوتا ہے۔ (سرور پر جعلی گوگل شناخت v1.1.0 سے ہی 401 کے ساتھ رد ہوتی ہے۔) نیا خودکار ٹیسٹ یقینی بناتا ہے کہ عوامی صفحات پر سرکاری پتے کے سوا کوئی ذاتی ای میل نہ آئے۔</li>
+<li><b>عربی کتب کے صفحات</b> (<code>/ar-book</code>، <code>/ar-book-2</code>، <code>/ar-book-3</code>) <b>500 خرابی</b> دیتے تھے — یہ خرابی <b>موجودہ لائیو سائٹ پر بھی ہے</b>۔ وجہ: عربی ہیڈر کو ہجری تاریخ کا ڈیٹا (<code>DynamicData</code>) نہیں ملتا تھا۔ اب تینوں صفحات درست کھلتے ہیں اور خودکار ٹیسٹ میں شامل ہیں۔ <a href="/subai-jamiat-portal/ar-book">خود دیکھیں</a></li>
+<li><b>مکتبہ کا صفحہ</b> (<code>/library</code>) بغیر H1 سرخی کے تھا — اب «جمعیت لائبریری» صفحے کی H1 ہے (ڈیزائن میں کوئی فرق نہیں)۔</li>
+<li>ٹیسٹ: HTTP سوٹ 83/83 اور یونٹ 20/20 کامیاب؛ GitHub پر <code>v1.1.1</code> اور <code>v1.1.2</code> ٹیگ کے ساتھ محفوظ۔</li>
+</ul></div>
+<div class="card" style="margin-top:12px"><h3 style="margin-top:0">v1.1.0 — بنیادی اصلاحات</h3><ul class="list">
+<li><b>سرور کا صاف آغاز:</b> ایک لازمی پیکج (<code>sanitize-html</code>) فہرست میں درج نہیں تھا، اس لیے نئی جگہ پر سرور چلتا ہی نہیں تھا۔ اسے درج کر دیا گیا۔</li>
+<li><b>فتویٰ سوال کا صفحہ</b> (<code>/fatawa-question</code>) <b>500 خرابی</b> سے گر جاتا تھا۔ درست کر دیا گیا۔</li>
+<li><b>کتاب کی تفصیل</b> (<code>/library/book/…</code>) <b>500 خرابی</b> دیتی تھی۔ درست کر دیا گیا۔</li>
+<li><b>مساجد کا صفحہ</b> خالی ڈیٹا پر <b>500</b> دیتا تھا۔ درست کیا گیا، اور پرانے لنکس کو 301 کے ذریعے درست صفحے پر بھیجا گیا۔</li>
+<li>غلط پتوں پر HTTP 200 والا «جعلی 404» آتا تھا۔ اب <b>حقیقی 404</b> آتا ہے۔</li>
+<li>مجموعی تلاش میں مضامین اور فتاویٰ نہیں آتے تھے۔ مکتبہ ایکسپورٹ کا لنک ٹوٹا ہوا تھا۔ دونوں درست کر دیے گئے۔</li>
+<li>«آئینہ جمعیت» میں غیر موجود ورژن کی جعلی «بحالی» ہو جاتی تھی۔ اب صاف بتایا جاتا ہے کہ وہ ورژن موجود نہیں۔</li>
+<li>عربی فوٹر کے ای میل میں ٹائپو تھا، اور JSON-LD میں غلط ڈومین <code>subaijamiat.org</code> لکھا تھا۔ دونوں درست کر دیے گئے۔</li>
+<li>اندرونی صفحات پر <code>./images</code>، <code>./css</code> اور <code>./javascript</code> کے ٹوٹے ہوئے راستے درست کیے گئے۔</li>
+<li>ہر صفحے پر دو <code>&lt;title&gt;</code> اور فوٹر میں چار اضافی H1 تھے۔ اب ہر صفحے پر ایک ہی H1 ہے۔</li>
+</ul></div>
+</section>
+
+<section id="security" aria-labelledby="h-security">
+<h2 id="h-security">سیکیورٹی اور رازداری <span class="tag">OWASP ASVS</span></h2>
+<div class="grid">
+<div class="card"><h3>ایڈمن تحفظ</h3><p>22 سے زیادہ ایڈمن، منظوری، Excel ایکسپورٹ اور CRUD راستے بغیر لاگ اِن کے کھل جاتے تھے۔ اب سب پر لاگ اِن اور عہدے (role) کی جانچ لازمی ہے۔ معطل صارف کا سیشن فوراً ختم ہو جاتا ہے۔</p></div>
+<div class="card"><h3>XSS کا خاتمہ</h3><p>فتویٰ کے جواب، مضامین اور پریس ریلیز میں محفوظ شدہ XSS (Stored XSS) کا خطرہ تھا۔ اصل کروم ٹیسٹ میں یہ پکڑا گیا، اور اب <code>sanitizeRichHtml</code> سے ختم کر دیا گیا ہے۔</p></div>
+<div class="card"><h3>راز اور پاس ورڈ</h3><p>براؤزر کوڈ میں چھپی ہوئی Gemini API key ہٹا دی گئی۔ لاگ اِن صفحے سے ڈیمو پاس ورڈ ہٹائے گئے۔ مقررہ (hardcoded) session secret ختم کیا گیا۔ پاس ورڈ اب PBKDF2 (210k) سے محفوظ ہوتے ہیں۔</p></div>
+<div class="card"><h3>سیشن اور CSRF</h3><p>محفوظ کوکی (HttpOnly، SameSite، Secure)، لاگ اِن پر نیا سیشن، مقررہ وقت پر خودکار اختتام، CSRF ٹوکن اور محفوظ لاگ آؤٹ۔</p></div>
+<div class="card"><h3>اپ لوڈ اور فائلیں</h3><p>صرف اجازت یافتہ تصاویر اور PDF اپ لوڈ ہوتی ہیں (<code>.html</code> اور <code>.svg</code> بند)۔ نجی فائلیں اور رسیدیں عوامی فولڈر سے باہر رکھی جاتی ہیں۔ path traversal کا خطرہ بند کر دیا گیا۔</p></div>
+<div class="card"><h3>دیگر</h3><p>لاگ اِن کی حد (چھٹی ناکام کوشش پر 429)، open redirect اور Host poisoning کی روک تھام، PDF SSRF سے تحفظ، NoSQL injection کی روک تھام، اور کریش سے محفوظ JSON محفوظ کاری۔</p></div>
+</div>
+<p class="note">نجی سوالات، مساجد کے نجی فون اور ترمیمی تاریخ عوامی API سے الگ کر دی گئی ہے۔ رسیدیں صرف نجی اسٹوریج میں رہتی ہیں۔ Drive اور GitHub پر اپ لوڈ شدہ فائلوں میں کوئی <code>.env</code>، حقیقی ڈیٹا بیس یا ذاتی معلومات نہیں ہیں۔</p>
+</section>
+
+<section id="perf" aria-labelledby="h-perf">
+<h2 id="h-perf">رفتار اور استحکام <span class="tag">لیب پیمائش</span></h2>
+<p class="note">یہ اعداد ایک ہی مشین پر کنٹرول شدہ لیب ماحول میں پہلے اور بعد ناپے گئے ہیں۔ یہ حقیقی صارفین کے Core Web Vitals نہیں ہیں (اس کے لیے Search Console تک رسائی درکار ہے)۔</p>
+<div class="tbl"><table><thead><tr><th>صفحہ</th><th>پیمائش</th><th>پہلے (میڈین / p95)</th><th>بعد (میڈین / p95)</th></tr></thead><tbody>
+<tr><td>سرورق</td><td>CLS (کھسکنا)</td><td>0.06 / 0.12</td><td class="chg">0.00 / 0.00</td></tr>
+<tr><td>سرورق</td><td>بغیر سائز تصاویر · رکاوٹی بیرونی CSS</td><td>46 · 4</td><td>0 · 0</td></tr>
+<tr><td>سرورق</td><td>LCP (ms)</td><td>536 / 624</td><td>516 / 568</td></tr>
+<tr><td>فتویٰ تفصیل</td><td>DOM مکمل (ms)</td><td>526.7 / 549.3</td><td>461.1 / 467.9</td></tr>
+<tr><td>کتاب تفصیل</td><td>HTTP · CLS</td><td>500 · 0.13</td><td>200 · 0.00</td></tr>
+<tr><td>مضمون تفصیل</td><td>CLS</td><td>0.41 / 0.42</td><td>0.03 / 0.03</td></tr>
+<tr><td>مساجد</td><td>CLS · DOM مکمل (ms)</td><td>0.13 · 548.8</td><td>0.00 · 445.4</td></tr>
+</tbody></table></div>
+<p>MongoDB پر 9 نئے انڈیکس لگائے گئے (توصیہ کی تلاش <code>COLLSCAN → IXSCAN</code>)۔ service worker کو بہتر کیا گیا، اور نستعلیق فونٹ پہلے سے لوڈ (preload) ہوتا ہے۔</p>
+</section>
+
+<section id="seo" aria-labelledby="h-seo">
+<h2 id="h-seo">SEO، کرالر پالیسی اور RTL</h2>
+<div class="card"><ul class="list">
+<li>تمام اردو صفحات پر <code>lang="ur" dir="rtl"</code> اور عربی صفحات پر <code>lang="ar" dir="rtl"</code>۔ کل 47 ویوز درست کیے گئے۔</li>
+<li>ہر صفحے کا ایک ہی canonical لنک، جو اصل ڈومین سے بنتا ہے اور Host header سے متاثر نہیں ہوتا۔</li>
+<li>خودکار <code>sitemap.xml</code>: صرف منظور شدہ عوامی مواد، درست <code>lastmod</code>۔ کوئی ڈرافٹ، نجی یا ایڈمن صفحہ شامل نہیں۔</li>
+<li><code>robots.txt</code>: گوگل، Bing اور AI سرچ کرالرز کو اجازت ہے، مگر حساس راستے بند ہیں۔ AI ماڈل کی تربیت والے کرالرز ڈیفالٹ طور پر بند ہیں (حتمی فیصلہ آپ کا ہوگا)۔</li>
+<li>یاد رہے: یہ تکنیکی بہتریاں گوگل رینکنگ یا rich results کی ضمانت نہیں ہیں، بلکہ ان کے لیے درست بنیاد فراہم کرتی ہیں۔</li>
+</ul></div>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+<h2 id="h-limits">نئے جامد صفحات کی حدود</h2>
+<div class="card"><ul class="list">
+<li>فتویٰ یا مسجد کی درخواست جمع کرانا، لاگ اِن، ایڈمن پینل، فتویٰ ٹریکنگ، PDF بنانا، آواز سے متن اور اے آئی عنوان یہاں نہیں چلتے۔ ایسا کرنے پر ایک واضح پیغام آتا ہے، اور <b>کوئی ڈیٹا کہیں نہیں بھیجا جاتا</b>۔</li>
+<li>ڈیٹا اسی نسخے کا ہے جو اس کام میں استعمال ہوا۔ اس میں 4 شائع شدہ عوامی فتاویٰ، 219 مساجد اور 54 کتب ہیں۔ لائیو ڈیٹا بیس تک رسائی نہیں تھی۔</li>
+<li>صفحہ بندی یا فلٹر والے بعض صفحات کا صرف پہلا حصہ یہاں موجود ہے۔</li>
+<li>رازداری کے لیے اس نسخے میں ذاتی فون نمبر چھپا دیے گئے ہیں، اس لیے کئی جگہ <bdi dir="ltr">+91 90000 00000</bdi> جیسا نمونہ نمبر دکھے گا۔ دفتر کا سرکاری نمبر اور ای میل اصل ہیں۔</li>
+<li>ایڈمن، رجسٹریشن ڈیٹا، رسیدیں اور نجی اپ لوڈز جان بوجھ کر شامل نہیں کیے گئے۔ ایسے لنک ایک وضاحتی صفحے پر لے جاتے ہیں۔</li>
+</ul></div>
+</section>
+
+<section id="next" aria-labelledby="h-next">
+<h2 id="h-next">آگے کیا؟ — لائیو کرنے سے پہلے آپ کے فیصلے</h2>
+<div class="warn"><b>سب سے پہلے:</b> پرانے ایڈمن پاس ورڈ، <code>.env</code> کی چابیاں، <code>SESSION_SECRET</code>، GitHub PAT اور ہٹائی گئی Gemini key بدل دیں۔ یہ پرانی فائلوں میں موجود تھیں۔</div>
+<div class="card" style="margin-top:12px"><ul class="list">
+<li>پروڈکشن سرور اور ڈیٹا بیس تک رسائی (B-01)۔ اس کے بعد بیک اپ لے کر v1.1.2 لائیو کریں، اور MongoDB انڈیکس چلائیں۔</li>
+<li>اصل GitHub ریپو میں پرانا خطرناک <code>deploy.yml</code> بدلیں (B-03)۔</li>
+<li>Google Search Console تک رسائی (B-02)، تاکہ sitemap جمع ہو اور حقیقی صارفین کی رفتار ناپی جا سکے۔</li>
+<li>ادائیگی (Razorpay/Stripe) اور SMS (Twilio) ابھی بند ہیں (B-04)۔ انہیں کھولنے کا فیصلہ آپ کا ہوگا۔</li>
+<li><b>باقی ماندہ معلوم کمی (ناپی گئی):</b> مکتبہ (<code>/library</code>) کی اکثر کتابی سرورق تصاویر پر چوڑائی/اونچائی درج نہیں (صفحہ لوڈ ہوتے وقت ہلکا سا کھسک سکتا ہے) — اوپر موازنے کی جدول میں یہ صاف نظر آتا ہے۔ سرورق کا ڈیزائن <code>object-fit</code> پر ہے، اس لیے ڈیزائن کی جانچ کے ساتھ اگلے اپڈیٹ میں درست کیا جائے گا۔</li>
+<li>علمی منظوری کا اختیار صرف امیر کے پاس رہے یا ایک الگ «سینئر مفتی» عہدہ بنایا جائے؟ اختیاری MFA اور انگریزی حصے کا فیصلہ بھی باقی ہے۔</li>
+</ul></div>
+</section>
+</main>
+<footer><div class="wrap">
+<p><b>ماخذ کوڈ:</b> <a href="https://github.com/AbuSufyaan93/subai-jamiat-mumbai-v1-1" rel="noopener">GitHub: <bdi dir="ltr">AbuSufyaan93/subai-jamiat-mumbai-v1-1</bdi></a> (پرائیویٹ، صرف مالک لاگ اِن کر کے دیکھ سکتا ہے)۔ <a href="https://github.com/AbuSufyaan93/subai-jamiat-mumbai-v1-1/compare/v1.0.0-baseline...v1.1.2" rel="noopener">تمام تبدیلیاں، لائن بہ لائن</a></p>
+<p><b>مکمل ریلیز پیکج:</b> <a href="https://drive.google.com/drive/folders/1qeTj5rlwQuPBzOSj8zZRT2kMVgK6_UBJ" rel="noopener">Google Drive — 2027-01-01_v1.1.0_final</a></p>
+<p>نئے صفحات خودکار طور پر v1.1.2 کے اصل سرور سے بنا کر اس پورٹل میں شامل کیے گئے ہیں۔ ان صفحات کا عکس <bdi dir="ltr">2027-01-02</bdi> کو لیا گیا۔</p>
+</div></footer>
+</body>
+</html>

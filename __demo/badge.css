@@ -1,0 +1,8 @@
+.sj-preview-badge{position:fixed;left:16px;bottom:16px;z-index:2147483646;display:flex;align-items:center;gap:8px;direction:rtl;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",Tahoma,sans-serif}
+.sj-preview-badge a.sj-pb-main{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0f5132,#157347);color:#fff!important;text-decoration:none!important;padding:10px 16px 12px;border-radius:999px;box-shadow:0 8px 24px rgba(15,81,50,.35);font-size:15px;line-height:1.9;border:2px solid rgba(255,255,255,.65)}
+.sj-preview-badge a.sj-pb-main:hover,.sj-preview-badge a.sj-pb-main:focus-visible{background:linear-gradient(135deg,#0b3d26,#0f5132);outline:3px solid #ffc107;outline-offset:2px}
+.sj-preview-badge .sj-pb-tag{background:#ffc107;color:#1b1b1b;border-radius:999px;padding:0 8px;font:700 12px/20px system-ui,sans-serif;direction:ltr}
+.sj-preview-badge button.sj-pb-close{width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:#0f5132;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer;font:700 16px/30px system-ui,sans-serif}
+.sj-preview-badge button.sj-pb-close:focus-visible{outline:3px solid #ffc107;outline-offset:2px}
+@media print{.sj-preview-badge{display:none}}
+@media (max-width:480px){.sj-preview-badge{left:10px;bottom:10px}.sj-preview-badge a.sj-pb-main{font-size:13px;padding:8px 12px 10px}}

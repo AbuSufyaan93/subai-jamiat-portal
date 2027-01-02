@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>یہ صفحہ پیش نظارے میں دستیاب نہیں — صوبائی جمعیت اہل حدیث ممبئی</title>
+<link rel="preload" href="/subai-jamiat-portal/fonts/mehr_nastalique.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:"SJNastaliq";src:url("/subai-jamiat-portal/fonts/mehr_nastalique.ttf") format("truetype");font-display:swap}
+:root{--g:#0f5132;--g2:#157347;--ink:#1d2a24;--muted:#5b6b63;--bg:#f4f8f5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(1200px 600px at 80% -10%,#d8efe2 0,transparent 60%),var(--bg);color:var(--ink);font-family:"SJNastaliq","Noto Nastaliq Urdu","Jameel Noori Nastaleeq",Tahoma,serif}
+main{max-width:680px;margin:24px;background:#fff;border-radius:24px;padding:36px 32px 40px;box-shadow:0 20px 60px rgba(15,81,50,.12);border-top:6px solid var(--g)}
+h1{margin:0 0 12px;font-size:30px;line-height:2;color:var(--g)}
+p{font-size:18px;line-height:2.2;margin:0 0 14px}
+code{direction:ltr;unicode-bidi:isolate;display:inline-block;background:#eef5f0;border-radius:8px;padding:2px 10px;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace;color:#0b3d26;word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-block;text-decoration:none;padding:10px 20px 14px;border-radius:12px;font-size:17px;line-height:1.9}
+.btn.primary{background:var(--g);color:#fff}.btn.primary:hover{background:var(--g2)}
+.btn.ghost{border:2px solid var(--g);color:var(--g)}
+.btn:focus-visible{outline:3px solid #ffc107;outline-offset:3px}
+ul{margin:0 0 10px;padding-inline-start:22px;font-size:17px;line-height:2.2;color:var(--muted)}
+</style>
+</head>
+<body>
+<main id="main-content">
+<h1>یہ صفحہ اس جامد پیش نظارے میں شامل نہیں</h1>
+<p>آپ نے جو صفحہ کھولا ہے وہ یا تو لاگ اِن/سرور پر منحصر ہے، یا اس میں نجی معلومات ہو سکتی ہیں، اس لیے اسے GitHub Pages والے اس پیش نظارے میں جان بوجھ کر شامل نہیں کیا گیا:</p>
+<p><code id="from">—</code></p>
+<ul>
+<li>ایڈمن پینل، لاگ اِن، رجسٹریشن ڈیٹا، رسیدیں اور اپ لوڈ شدہ نجی فائلیں کبھی پبلک نہیں کی جاتیں۔</li>
+<li>فارم جمع کرنا، فتویٰ کی ٹریکنگ، PDF بنانا اور اے آئی فیچرز صرف اصل سرور پر چلتے ہیں۔</li>
+</ul>
+<div class="actions">
+<a class="btn primary" href="/subai-jamiat-portal/">سرورق پر جائیں</a>
+<a class="btn ghost" href="/subai-jamiat-portal/changes">v1.1.2 میں کیا نیا ہے؟</a>
+<a class="btn ghost" id="live" href="https://www.ahlehadeesmumbai.com/" rel="noopener noreferrer">موجودہ لائیو سائٹ</a>
+</div>
+</main>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search).get('from') || '';
+  if (p && p.charAt(0) === '/') {
+    document.getElementById('from').textContent = p;
+    document.getElementById('live').href = 'https://www.ahlehadeesmumbai.com' + p;
+  }
+})();
+</script>
+</body>
+</html>
