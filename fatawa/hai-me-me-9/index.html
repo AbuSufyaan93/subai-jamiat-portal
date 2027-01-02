@@ -1987,7 +1987,7 @@ body *::-webkit-scrollbar-thumb:hover {
                                                 <i class="fa-solid fa-microphone-lines" style="color: #087a62;"></i>
                                                 <span>سوال کی صوتی آڈیو:</span>
                                             </div>
-                                            <audio controls style="width: 100%; height: 38px;" src="../../uploads/fatawa_attachments/sample-voice.webm"></audio>
+                                            <div class="meta" style="padding:8px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;">صوتی فائل اس جامد نسخے میں منسلک نہیں ہے۔</div>
                                         </div>
                                     
 
@@ -2792,6 +2792,9 @@ body *::-webkit-scrollbar-thumb:hover {
     }
   };
 })();
+</script>
+<script id="static-fatwa-print-helper">
+(function(){try{if(new URLSearchParams(window.location.search).get('print')==='1'){window.addEventListener('load',function(){setTimeout(function(){window.print();},350);});}}catch(e){}})();
 </script>
 </body>
 </html>
