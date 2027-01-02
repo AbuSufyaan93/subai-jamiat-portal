@@ -1,11 +1,31 @@
 {
   "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
   "channelHandle": "@SubaiJamiatAhleHadeesMumbai",
-  "syncedAt": "2027-01-02T00:53:16.916Z",
+  "syncedAt": "2027-01-02T14:45:57.842Z",
   "removedAlertsCount": 0,
-  "latestVideoEmbedUrl": "https://www.youtube.com/embed/-1jZU8oi2Vg",
-  "latestVideoTitle": "لائیو نشریہ — شرح کتاب التوحید",
+  "latestVideoEmbedUrl": "https://www.youtube.com/embed/EtR1890LDis",
+  "latestVideoTitle": "تحفظ اے حقوق کانفرنس — تین جنری ۲۰۲۷",
   "latestVideos": [
+    {
+      "id": "yt-auto-vid-EtR1890LDis",
+      "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
+      "title": "تحفظ اے حقوق کانفرنس — تین جنری ۲۰۲۷",
+      "romanTitle": "Tahaffuz e Huqooq Conference | 3 January 2027 | Jhula Maidan, Mominpura, Byculla",
+      "speaker": "علمائے صوبائی جمعیت اہل حدیث ممبئی",
+      "category": "دعوتِ حق و سالانہ کانفرنسز",
+      "type": "youtube",
+      "videoFormat": "video",
+      "isReel": false,
+      "youtubeId": "EtR1890LDis",
+      "playlistId": "",
+      "duration": "2:53",
+      "date": "2027-01-02",
+      "publishedAt": "2027-01-02T08:55:49+00:00",
+      "urduDate": "۲ جنوری ۲۰۲۷ء",
+      "youtubeViews": 754,
+      "viewsCount": 754,
+      "likesCount": 60
+    },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-vid--1jZU8oi2Vg",
@@ -22,8 +42,8 @@
       "date": "2026-12-31",
       "publishedAt": "2026-12-31T14:44:58+00:00",
       "urduDate": "۳۱ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 512,
-      "viewsCount": 512,
+      "youtubeViews": 538,
+      "viewsCount": 538,
       "likesCount": 15,
       "episodeNumber": "۱۳۳",
       "episodeLabel": "درس نمبر ۱۳۳"
@@ -47,11 +67,15 @@
       "date": "2026-12-30",
       "publishedAt": "2026-12-30T14:51:46+00:00",
       "urduDate": "۳۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 867,
-      "viewsCount": 867,
+      "youtubeViews": 870,
+      "viewsCount": 870,
       "likesCount": 58,
       "episodeNumber": "۱۹",
-      "episodeLabel": "درس نمبر ۱۹"
+      "episodeLabel": "درس نمبر ۱۹",
+      "hasTranscript": true,
+      "transcriptType": "verified_final_timed",
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -72,11 +96,15 @@
       "date": "2026-12-29",
       "publishedAt": "2026-12-29T11:00:20+00:00",
       "urduDate": "۲۹ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 445,
-      "viewsCount": 445,
+      "youtubeViews": 448,
+      "viewsCount": 448,
       "likesCount": 15,
       "episodeNumber": "۷",
-      "episodeLabel": "حصہ ۷"
+      "episodeLabel": "حصہ ۷",
+      "hasTranscript": true,
+      "transcriptType": "verified_final_timed",
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -97,8 +125,8 @@
       "date": "2026-11-20",
       "publishedAt": "2026-12-28T13:30:04+00:00",
       "urduDate": "۲۰ نومبر ۲۰۲۶ء",
-      "youtubeViews": 602,
-      "viewsCount": 602,
+      "youtubeViews": 608,
+      "viewsCount": 608,
       "likesCount": 15,
       "episodeNumber": "",
       "episodeLabel": ""
@@ -106,7 +134,7 @@
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-vid-gRgwm0yVb1I",
-      "title": "اخلاص اور منہجِ سلف — سدرتی ختب",
+      "title": "اخلاص اور منہجِ سلف (صدارتی خطاب — مرکز امام بخاری تلولی) — شیخ عبد السلام سلفی — 2026-12-27",
       "romanTitle": "ikhlas aur Manhaj e Salaf | Sadarati Khetab | Shaikh AbdusSalam Salafi | Markaz Taloli | 27/12/2026",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "عقیدہ و منہجِ سلف",
@@ -122,11 +150,15 @@
       "date": "2026-12-27",
       "publishedAt": "2026-12-28T08:00:04+00:00",
       "urduDate": "۲۷ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 1275,
-      "viewsCount": 1275,
+      "youtubeViews": 1286,
+      "viewsCount": 1286,
       "likesCount": 15,
       "episodeNumber": "",
-      "episodeLabel": ""
+      "episodeLabel": "",
+      "hasTranscript": true,
+      "transcriptType": "verified_final_timed",
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -172,8 +204,8 @@
       "date": "2026-12-04",
       "publishedAt": "2026-12-21T13:30:07+00:00",
       "urduDate": "۴ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 919,
-      "viewsCount": 919,
+      "youtubeViews": 921,
+      "viewsCount": 921,
       "likesCount": 20,
       "episodeNumber": "",
       "episodeLabel": ""
@@ -197,8 +229,8 @@
       "date": "2026-12-21",
       "publishedAt": "2026-12-21T08:00:13+00:00",
       "urduDate": "۲۱ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 675,
-      "viewsCount": 675,
+      "youtubeViews": 676,
+      "viewsCount": 676,
       "likesCount": 15,
       "episodeNumber": "",
       "episodeLabel": ""
@@ -222,8 +254,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T13:30:34+00:00",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 571,
-      "viewsCount": 571,
+      "youtubeViews": 573,
+      "viewsCount": 573,
       "likesCount": 15,
       "episodeNumber": "",
       "episodeLabel": ""
@@ -247,8 +279,8 @@
       "date": "2026-12-20",
       "publishedAt": "2026-12-20T12:00:00.000Z",
       "urduDate": "۲۰ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 839,
-      "viewsCount": 839,
+      "youtubeViews": 841,
+      "viewsCount": 841,
       "likesCount": 49,
       "location": ""
     },
@@ -276,8 +308,10 @@
       "likesCount": 15,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 15
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 15,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -298,13 +332,15 @@
       "date": "2026-11-15",
       "publishedAt": "2026-12-19T12:00:00.000Z",
       "urduDate": "۱۵ نومبر ۲۰۲۶ء",
-      "youtubeViews": 8110,
-      "viewsCount": 8110,
+      "youtubeViews": 8141,
+      "viewsCount": 8141,
       "likesCount": 483,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 103
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 103,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -325,13 +361,15 @@
       "date": "2026-12-18",
       "publishedAt": "2026-12-18T12:00:00.000Z",
       "urduDate": "۱۸ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 476,
-      "viewsCount": 476,
+      "youtubeViews": 478,
+      "viewsCount": 478,
       "likesCount": 28,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 85
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 85,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -357,8 +395,10 @@
       "likesCount": 20,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 86
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 86,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -384,8 +424,10 @@
       "likesCount": 27,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 108
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 108,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -406,13 +448,15 @@
       "date": "2026-12-16",
       "publishedAt": "2026-12-16T12:00:00.000Z",
       "urduDate": "۱۶ دسمبر ۲۰۲۶ء",
-      "youtubeViews": 380,
-      "viewsCount": 380,
+      "youtubeViews": 381,
+      "viewsCount": 381,
       "likesCount": 23,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 66
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 66,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -438,8 +482,10 @@
       "likesCount": 15,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 40
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 40,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -465,8 +511,10 @@
       "likesCount": 22,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 47
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 47,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -492,8 +540,10 @@
       "likesCount": 28,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 52
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 52,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -519,8 +569,10 @@
       "likesCount": 53,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 56
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 56,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -546,8 +598,10 @@
       "likesCount": 24,
       "location": "جامعۃ الرشاد کرلا",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 111
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 111,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -573,13 +627,15 @@
       "likesCount": 37,
       "location": "پونے",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 339
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 339,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-vid-_7xPwDjUZIE",
-      "title": "تلبہ اے علم اور ہملین اے قرآن کی زمدرین — سنبل — ۰۳۱۱۲۶",
+      "title": "طلبۂ علم اور حاملینِ قرآن کی ذمہ داریاں — شیخ عبد السلام سلفی — 2026-11-03",
       "romanTitle": "Talaba e ilm aur Hamileen e Quran Ki Zimmedariyan | Shaikh AbdusSalam Salafi | Sanabil | 03/11/26",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "تفسیر و علومِ قرآن",
@@ -600,8 +656,10 @@
       "likesCount": 31,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 37
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 37,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -628,7 +686,8 @@
       "location": "مسجد جامعۃ الرشاد کرلا",
       "hasTranscript": true,
       "transcriptType": "chapter_outline",
-      "transcriptSegmentsCount": 12
+      "transcriptSegmentsCount": 12,
+      "hasVerifiedTimestamps": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -655,7 +714,8 @@
       "location": "",
       "hasTranscript": true,
       "transcriptType": "chapter_outline",
-      "transcriptSegmentsCount": 15
+      "transcriptSegmentsCount": 15,
+      "hasVerifiedTimestamps": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -735,7 +795,7 @@
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-vid-H_e2N_kSJ24",
-      "title": "ہقیقت اے ابدیت اور بندگی کے تقزے",
+      "title": "حقیقتِ عبدیت اور بندگی کے تقاضے — شیخ عبد السلام سلفی — 2026-11-27",
       "romanTitle": "Haqeeqat e Abdiyat aur Bandagi Ke Taqazay | Shaikh AbdusSalam Salafi | Masjid Hasan Mumbra  27/11/26",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "دعوتِ حق و سالانہ کانفرنسز",
@@ -756,8 +816,10 @@
       "likesCount": 30,
       "location": "مسجد ہسن ممبرا ۲۷۱۱۲۶",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 71
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 71,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -783,8 +845,10 @@
       "likesCount": 23,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 59
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 59,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -813,7 +877,8 @@
       "episodeLabel": "درس نمبر ۲۵",
       "hasTranscript": true,
       "transcriptType": "chapter_outline",
-      "transcriptSegmentsCount": 14
+      "transcriptSegmentsCount": 14,
+      "hasVerifiedTimestamps": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -917,7 +982,8 @@
       "episodeLabel": "حصہ ۲۲",
       "hasTranscript": true,
       "transcriptType": "chapter_outline",
-      "transcriptSegmentsCount": 14
+      "transcriptSegmentsCount": 14,
+      "hasVerifiedTimestamps": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1121,7 +1187,8 @@
       "episodeLabel": "حصہ ۲۱",
       "hasTranscript": true,
       "transcriptType": "chapter_outline",
-      "transcriptSegmentsCount": 13
+      "transcriptSegmentsCount": 13,
+      "hasVerifiedTimestamps": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1147,8 +1214,10 @@
       "likesCount": 57,
       "location": "مسجد دار السلام ممبرا",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 48
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 48,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1270,37 +1339,10 @@
       "likesCount": 93,
       "location": "جامعۃ الرشاد کرلا",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 29
-    },
-    {
-      "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
-      "id": "yt-auto-vid-jqpt9rhGKHQ",
-      "title": "اسماء و صفات کی بابت قرآن کا منہج: نفی اور اثبات",
-      "romanTitle": "Part 9 | Asma wa Sifaat Ki Baabat Quran Ka Manhaj: Nafi aur isbaat | Shaikh inayatullah Madani",
-      "speaker": "فضیلۃ الشیخ عنایت اللہ مدنی حفظہ اللہ",
-      "category": "تفسیر و علومِ قرآن",
-      "type": "youtube",
-      "videoFormat": "video",
-      "isReel": false,
-      "isLiveBroadcast": false,
-      "youtubeId": "jqpt9rhGKHQ",
-      "playlistId": "",
-      "seriesPlaylistId": "",
-      "seriesPlaylistTitle": "",
-      "duration": "16:26",
-      "date": "2026-11-07",
-      "publishedAt": "2026-11-07T12:00:00.000Z",
-      "urduDate": "۷ نومبر ۲۰۲۶ء",
-      "youtubeViews": 1245,
-      "viewsCount": 1245,
-      "likesCount": 75,
-      "location": "",
-      "episodeNumber": "۹",
-      "episodeLabel": "حصہ ۹",
-      "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 46
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 29,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     }
   ],
   "latestReels": [
@@ -1323,13 +1365,15 @@
       "date": "2026-11-10",
       "publishedAt": "2026-11-10T12:00:00.000Z",
       "urduDate": "۱۰ نومبر ۲۰۲۶ء",
-      "youtubeViews": 2764,
-      "viewsCount": 2764,
+      "youtubeViews": 2766,
+      "viewsCount": 2766,
       "likesCount": 165,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1375,13 +1419,15 @@
       "date": "2026-10-28",
       "publishedAt": "2026-10-28T12:00:00.000Z",
       "urduDate": "۲۸ اکتوبر ۲۰۲۶ء",
-      "youtubeViews": 4264,
-      "viewsCount": 4264,
+      "youtubeViews": 4268,
+      "viewsCount": 4268,
       "likesCount": 256,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 9
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 9,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1432,8 +1478,10 @@
       "likesCount": 273,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 4
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 4,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1684,8 +1732,10 @@
       "likesCount": 147,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1706,13 +1756,15 @@
       "date": "2026-07-18",
       "publishedAt": "2026-07-18T12:00:00.000Z",
       "urduDate": "۱۸ جولائی ۲۰۲۶ء",
-      "youtubeViews": 2090,
-      "viewsCount": 2090,
+      "youtubeViews": 2093,
+      "viewsCount": 2093,
       "likesCount": 123,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 9
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 9,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1738,8 +1790,10 @@
       "likesCount": 156,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 6
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 6,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1765,8 +1819,10 @@
       "likesCount": 281,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1792,8 +1848,10 @@
       "likesCount": 105,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 9
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 9,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1819,8 +1877,10 @@
       "likesCount": 90,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 5
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 5,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1846,8 +1906,10 @@
       "likesCount": 158,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1873,8 +1935,10 @@
       "likesCount": 95,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 5
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 5,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1900,8 +1964,10 @@
       "likesCount": 118,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1927,8 +1993,10 @@
       "likesCount": 90,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 9
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 9,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -1949,18 +2017,20 @@
       "date": "2026-06-08",
       "publishedAt": "2026-06-08T12:00:00.000Z",
       "urduDate": "۸ جون ۲۰۲۶ء",
-      "youtubeViews": 1448,
-      "viewsCount": 1448,
+      "youtubeViews": 1449,
+      "viewsCount": 1449,
       "likesCount": 87,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 5
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 5,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-reel-gD4wxyYLlGA",
-      "title": "لوگوں کے ڈر سے حق بیان کرنا نہ چھوڑیں!",
+      "title": "لوگوں کے ڈر سے حق بیان کرنا نہ چھوڑیں (مختصر کلپ)",
       "romanTitle": "Logon Ke Darr Se Haq Bayan Karna Na Chodhein! | Shaikh AbdusSalam Salafi #shorts #haq #salafidawah",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "تزکیہ، اخلاق و اصلاحِ معاشرہ",
@@ -1981,8 +2051,10 @@
       "likesCount": 113,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 5
+      "transcriptType": "verified_booklet_untimed",
+      "transcriptSegmentsCount": 5,
+      "hasVerifiedTimestamps": false,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -2008,8 +2080,10 @@
       "likesCount": 128,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 9
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 9,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -2035,13 +2109,15 @@
       "likesCount": 110,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-reel-ljo5Nsrr8L4",
-      "title": "حقیقی امن و سکون کس کے لیے ہے؟",
+      "title": "امن کس کے لیے (مختصر کلپ)",
       "romanTitle": "Amn Kiske liye? | Shaikh AbdusSalam Salafi #shorts #peace",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "تزکیہ، اخلاق و اصلاحِ معاشرہ",
@@ -2062,8 +2138,10 @@
       "likesCount": 71,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 6
+      "transcriptType": "verified_booklet_untimed",
+      "transcriptSegmentsCount": 6,
+      "hasVerifiedTimestamps": false,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -2114,8 +2192,10 @@
       "likesCount": 71,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 8
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 8,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -2141,8 +2221,10 @@
       "likesCount": 82,
       "location": "",
       "hasTranscript": true,
-      "transcriptType": "verbatim_reviewed",
-      "transcriptSegmentsCount": 7
+      "transcriptType": "verified_final_timed",
+      "transcriptSegmentsCount": 7,
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
@@ -2267,7 +2349,7 @@
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",
       "id": "yt-auto-reel-Va0r0IGjAWI",
-      "title": "عقیدۂ توحید و عظمتِ صحابہ پر مداہنت ممکن نہیں",
+      "title": "شیعہ سنی اتحاد کا نعرہ جھوٹا ہے (مختصر کلپ)",
       "romanTitle": "Shia Sunni ittehad Ka Naara Jhoota Hai | Shaikh AbdusSalam Salafi #shorts #sunni #shia",
       "speaker": "فضیلۃ الشیخ عبد السلام سلفی حفظہ اللہ",
       "category": "تزکیہ، اخلاق و اصلاحِ معاشرہ",
@@ -2286,7 +2368,11 @@
       "youtubeViews": 2085,
       "viewsCount": 2085,
       "likesCount": 125,
-      "location": ""
+      "location": "",
+      "hasTranscript": true,
+      "transcriptType": "verified_booklet_timed",
+      "hasVerifiedTimestamps": true,
+      "hasDriveVerifiedAudio": true
     },
     {
       "channelId": "UCa1cAEfNGnpPnaIqNa_-BJw",

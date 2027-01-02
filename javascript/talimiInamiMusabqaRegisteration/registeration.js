@@ -57,9 +57,9 @@ function getCategoryType(catVal) {
 async function loadData() {
     try {
         const [instRes, mutoonRes, sharahRes] = await Promise.all([
-            fetch('/musabqa-institutions-data'),
-            fetch('/musabqa-mutoon-data'),
-            fetch('/musabqa-sharah-data')
+            fetch('/subai-jamiat-portal/masjid-lists/institutions.json'),
+            fetch('/subai-jamiat-portal/masjid-lists/mutoon_aimma.json'),
+            fetch('/subai-jamiat-portal/masjid-lists/sharah_aimma.json')
         ])
         institutionsData = await instRes.json()
         mutoonData = await mutoonRes.json()
